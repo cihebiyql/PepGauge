@@ -39,6 +39,8 @@ os.environ.setdefault("MKL_NUM_THREADS", "4")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 import csv
+import difflib
+import hashlib
 import json
 import math
 import random
@@ -301,10 +303,13 @@ def build_benchmark_leads() -> List[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 def load_corpus_index(compounds_tsv: Path) -> Tuple[set[str], set[str]]:
+    if not compounds_tsv.exists():
+        raise FileNotFoundError(
+            f"Required training corpus index not found at {compounds_tsv}. "
+            "Refusing to silently fall back to an empty corpus (would misclassify in-sample leads as novel)."
+        )
     ik14_set: set[str] = set()
     seq_set: set[str] = set()
-    if not compounds_tsv.exists():
-        return ik14_set, seq_set
     with compounds_tsv.open("r", encoding="utf-8", errors="replace") as fh:
         reader = csv.DictReader(fh, delimiter="\t")
         for row in reader:
@@ -314,7 +319,52 @@ def load_corpus_index(compounds_tsv: Path) -> Tuple[set[str], set[str]]:
             sq = (row.get("parent_sequence") or "").strip().upper()
             if sq:
                 seq_set.add(sq)
+    assert len(ik14_set) > 10000, f"Unexpectedly small corpus index ({len(ik14_set)} ik14 entries)"
     return ik14_set, seq_set
+
+
+def _compute_max_corpus_seq_identity(seq: Optional[str], seq_set: set[str]) -> Tuple[Optional[float], Optional[str]]:
+    """Compute maximum sequence identity to any canonical sequence in `compounds_v33.tsv`,
+    checking both full-length alignment and ungapped local/window identity (catches truncated analogs)."""
+    if not seq or not seq_set:
+        return None, None
+    s = seq.strip().upper()
+    if s in seq_set:
+        return 1.0, s
+    ls = len(s)
+    # Fast 3-mer index filter to narrow 46k sequences to plausible homologs
+    kmers_s = {s[i : i + 3] for i in range(max(0, ls - 2))}
+    best_id = 0.0
+    best_seq: Optional[str] = None
+    for cand in seq_set:
+        lc = len(cand)
+        if lc < 6 or lc > ls + 25 or lc < max(6, ls - 10):
+            continue
+        # Quick 3-mer hit prefilter (any >=60% identity homolog of len>=13 shares >=2 3-mers)
+        hits = 0
+        for km in kmers_s:
+            if km in cand:
+                hits += 1
+                if hits >= 2:
+                    break
+        if hits < 2:
+            continue
+        # Global ratio
+        r_glob = difflib.SequenceMatcher(None, s, cand).ratio()
+        # Also check ungapped best window if cand is longer (catches N/C-truncated analogs like GLP-1 28-mer vs 39-mer Exenatide!)
+        r_win = 0.0
+        if lc >= ls:
+            for offset in range(lc - ls + 1):
+                sub = cand[offset : offset + ls]
+                matches = sum(1 for a, b in zip(s, sub) if a == b)
+                r_cur = matches / ls
+                if r_cur > r_win:
+                    r_win = r_cur
+        score = max(r_glob, r_win)
+        if score > best_id:
+            best_id = score
+            best_seq = cand
+    return round(best_id, 4), best_seq
 
 
 def audit_lead_corpus_status(
@@ -330,21 +380,33 @@ def audit_lead_corpus_status(
     in_seq = bool(seq and seq in seq_set)
     in_any = in_ik or in_seq
     is_case17 = lead["lead_id"].lower() in case17_names
-    # Explicit transparent status (P1-3): never mask `in_corpus_any=True` behind `case17`!
+    max_seq_id, nearest_seq = _compute_max_corpus_seq_identity(seq, seq_set)
+    if in_any:
+        novelty_tier = "in_corpus_exact"
+    elif max_seq_id is not None and max_seq_id >= 0.90:
+        novelty_tier = "near_duplicate_oos_ge_90pct"
+    else:
+        novelty_tier = "strict_oos_lt_90pct_identity"
+
     if is_case17 and in_any:
         status = "case17_in_prod_corpus"
     elif is_case17:
         status = "case17_out_of_corpus"
     elif in_any:
         status = "in_sample_corpus"
+    elif novelty_tier == "near_duplicate_oos_ge_90pct":
+        status = "out_of_sample_near_neighbor"
     else:
-        status = "out_of_sample_novel"
+        status = "out_of_sample_strict_novel"
     return {
         "inchikey_14": ik14,
         "in_corpus_inchikey14": in_ik,
         "in_corpus_sequence": in_seq,
         "in_corpus_any": in_any,
         "is_case17": is_case17,
+        "max_corpus_seq_identity": max_seq_id,
+        "nearest_corpus_sequence": nearest_seq,
+        "oos_novelty_tier": novelty_tier,
         "corpus_status": status,
     }
 
@@ -1214,6 +1276,14 @@ def summarize_method_run(out: Dict[str, Any]) -> Dict[str, Any]:
     )
     lin_path = " -> ".join(top1["lineage_path"]) if (top1 and top1.get("lineage_path")) else (top1["mutation_label"] if top1 else None)
 
+    top1_hem = top1.get("hemolysis_cls") if top1 else None
+    parent_hem = out.get("parent_hemolysis_cls")
+    hem_delta_vs_parent = (
+        round(float(top1_hem) - float(parent_hem), 4)
+        if (top1_hem is not None and parent_hem is not None)
+        else None
+    )
+
     return {
         "evals_used": int(out["evals_used"]),
         "n_candidates_scored": n_eval,
@@ -1235,8 +1305,9 @@ def summarize_method_run(out: Dict[str, Any]) -> Dict[str, Any]:
         "top1_smiles": top1["smiles"] if top1 else None,
         "top1_is_chemical_leaf": bool(top1["is_chemical_leaf"]) if top1 else None,
         "top1_delta_gmpo": float(top1["delta_gmpo"]) if top1 else 0.0,
-        "top1_hemolysis_cls": top1.get("hemolysis_cls") if top1 else None,
-        "parent_hemolysis_cls": out.get("parent_hemolysis_cls"),
+        "top1_hemolysis_cls": top1_hem,
+        "parent_hemolysis_cls": parent_hem,
+        "top1_hemolysis_delta_vs_parent": hem_delta_vs_parent,
         "selected_feasible_delta_gmpo": selected_feasible_delta_gmpo,
         "pool_best_feasible_delta_gmpo": pool_best_feasible_delta_gmpo,
         "feasible_pareto_hv": round(float(out["feasible_pareto_hv"]), 6),
@@ -1285,12 +1356,23 @@ def main() -> None:
         ]
 
         existing_by_lead: Dict[str, Dict[str, Any]] = {}
+        prev_base_runtime_s: Optional[float] = None
         if only_update:
             prev_path = SCRIPT_DIR / "v35_peptide_harness_benchmark_receipt.json"
             assert prev_path.exists(), f"--only-update-methods requires existing {prev_path}"
             prev_data = json.loads(prev_path.read_text(encoding="utf-8"))
             existing_by_lead = {r["lead_id"]: r["methods"] for r in prev_data.get("per_lead_results") or []}
-            print(f"[bench] Incremental re-run of {sorted(only_update)} on live 4-FM V33 engine (preserving unaffected deterministic methods from v35.2 receipt)", flush=True)
+            prev_prov = prev_data.get("runtime_provenance") or {}
+            prev_base_runtime_s = float(prev_prov.get("base_full_7method_runtime_s") or prev_data.get("runtime_total_s") or 0.0)
+            # Backfill top1_hemolysis_delta_vs_parent on preserved baseline records if absent
+            for l_methods in existing_by_lead.values():
+                for ms in l_methods.values():
+                    if "top1_hemolysis_delta_vs_parent" not in ms:
+                        th, ph = ms.get("top1_hemolysis_cls"), ms.get("parent_hemolysis_cls")
+                        ms["top1_hemolysis_delta_vs_parent"] = (
+                            round(float(th) - float(ph), 4) if (th is not None and ph is not None) else None
+                        )
+            print(f"[bench] Incremental re-run of {sorted(only_update)} on live 4-FM V33 engine (preserving unaffected deterministic methods from base {prev_base_runtime_s:.1f}s run)", flush=True)
 
         ckpt_lock = threading.Lock()
         completed_map: Dict[int, Dict[str, Any]] = {}
@@ -1455,7 +1537,7 @@ def main() -> None:
 
         per_lead_results = [completed_map[k] for k in sorted(completed_map.keys())]
 
-        # Collect all canonical sequences (parents + canonical Top-1s) for external HemoPI2 v1.3 cross-check
+        # Collect all canonical sequences (parents + canonical Top-1s + linear leaf lineage backbones) for HemoPI2 v1.3
         all_canonical_seqs_for_hemopi2: List[str] = []
         for r in per_lead_results:
             if r.get("sequence"):
@@ -1463,8 +1545,10 @@ def main() -> None:
             for ms in r["methods"].values():
                 if ms.get("top1_sequence"):
                     all_canonical_seqs_for_hemopi2.append(ms["top1_sequence"])
+                if ms.get("top1_lineage_sequence"):
+                    all_canonical_seqs_for_hemopi2.append(ms["top1_lineage_sequence"])
 
-        print("\n[bench] Running independent external HemoPI2 v1.3 cross-check on canonical sequences...", flush=True)
+        print("\n[bench] Running independent external HemoPI2 v1.3 cross-check on canonical sequences & leaf backbones...", flush=True)
         hemopi2_scores = score_sequences_hemopi2(all_canonical_seqs_for_hemopi2)
 
         def _aggregate_subset(rows_sub: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -1477,6 +1561,12 @@ def main() -> None:
                 hem_non_worse = 0
                 hem_verifiable = 0
                 hem_unverified_noncanon = 0
+                # P2-4: Separate HemoPI2 check on AA lineage backbone of chemically modified linear leaves
+                bb_hem_deltas: List[float] = []
+                bb_hem_non_worse = 0
+                bb_hem_count = 0
+                # P1-4: Internal V33 predicted hemolysis delta vs parent across non-null Top-1s
+                v33_hem_deltas: List[float] = []
                 xtrack_retentions: List[float] = []
                 xtrack_pass = 0
                 xtrack_n = 0
@@ -1492,7 +1582,11 @@ def main() -> None:
                         strat_counts[st] = strat_counts.get(st, 0) + 1
                     p_seq = r.get("sequence")
                     c_seq = ms.get("top1_sequence")
+                    lin_seq = ms.get("top1_lineage_sequence")
                     if ms.get("top1_label") is not None:
+                        h_dvp = ms.get("top1_hemolysis_delta_vs_parent")
+                        if h_dvp is not None:
+                            v33_hem_deltas.append(float(h_dvp))
                         if p_seq and c_seq and p_seq in hemopi2_scores and c_seq in hemopi2_scores:
                             dh = float(hemopi2_scores[c_seq]) - float(hemopi2_scores[p_seq])
                             hem_deltas.append(dh)
@@ -1501,6 +1595,12 @@ def main() -> None:
                                 hem_non_worse += 1
                         else:
                             hem_unverified_noncanon += 1
+                            if p_seq and lin_seq and p_seq in hemopi2_scores and lin_seq in hemopi2_scores:
+                                dh_bb = float(hemopi2_scores[lin_seq]) - float(hemopi2_scores[p_seq])
+                                bb_hem_deltas.append(dh_bb)
+                                bb_hem_count += 1
+                                if dh_bb <= 0.05:
+                                    bb_hem_non_worse += 1
                     for xt in ms.get("cross_track_audit") or []:
                         xtrack_n += 1
                         if xt.get("smiles_only_stage_b_passed"):
@@ -1509,6 +1609,7 @@ def main() -> None:
                             xtrack_retentions.append(float(xt["winners_curse_retention_pct"]))
 
                 n_top1_any = hem_verifiable + hem_unverified_noncanon
+                n_hem_inc = sum(1 for d in v33_hem_deltas if d > 1e-6)
                 agg[mname] = {
                     "n_leads": n,
                     "constraint_compliance": {
@@ -1523,6 +1624,14 @@ def main() -> None:
                         "safe_recommendation_precision": round(n_safe_rec / max(n_non_null, 1), 4) if n_non_null > 0 else 1.0,
                         "safe_top1_over_all_leads_rate": round(n_safe_rec / max(n, 1), 4),
                         "total_core_lock_violations": int(sum(m["core_lock_violations_in_evaluated"] for m in ms_list)),
+                        "top1_hemolysis_vs_parent_summary": {
+                            "n_evaluated": len(v33_hem_deltas),
+                            "n_increased": n_hem_inc,
+                            "n_decreased_or_equal": len(v33_hem_deltas) - n_hem_inc,
+                            "mean_delta": round(float(np.mean(v33_hem_deltas)), 4) if v33_hem_deltas else None,
+                            "max_delta": round(float(np.max(v33_hem_deltas)), 4) if v33_hem_deltas else None,
+                            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation.",
+                        },
                     },
                     "oracle_surrogate_search": {
                         "mean_evals_used": round(float(np.mean([m["evals_used"] for m in ms_list])), 2),
@@ -1540,23 +1649,28 @@ def main() -> None:
                         "hemopi2_coverage_pct": round(100.0 * hem_verifiable / max(n_top1_any, 1), 1),
                         "hemopi2_mean_delta_prob": round(float(np.mean(hem_deltas)), 4) if hem_deltas else None,
                         "hemopi2_non_worsening_rate": round(hem_non_worse / max(hem_verifiable, 1), 4) if hem_verifiable else None,
+                        "hemopi2_lineage_backbone_only_count": bb_hem_count,
+                        "hemopi2_lineage_backbone_only_mean_delta_prob": round(float(np.mean(bb_hem_deltas)), 4) if bb_hem_deltas else None,
+                        "hemopi2_lineage_backbone_only_non_worsening_rate": round(bb_hem_non_worse / max(bb_hem_count, 1), 4) if bb_hem_count else None,
                         "cross_track_elites_audited": xtrack_n,
                         "cross_track_smiles_only_stage_b_pass_rate": round(xtrack_pass / max(xtrack_n, 1), 4) if xtrack_n else None,
                         "cross_track_median_gain_retention_pct": round(float(np.median(xtrack_retentions)), 1) if xtrack_retentions else None,
                         "caveat": (
-                            f"External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences ({hem_verifiable}/{n_top1_any}); "
+                            f"External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s ({hem_verifiable}/{n_top1_any}); "
                             f"dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n={xtrack_n}). "
-                            f"Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+                            f"`hemopi2_lineage_backbone_only_*` (n={bb_hem_count}) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
                         ),
                     },
                 }
 
-            # Paired comparisons: Peptide-Harness-Full vs each competitor (Holm-Bonferroni adjusted)
+            # Paired comparisons: Peptide-Harness-Full vs each competitor
+            # Compute BOTH within-metric Holm (m=6) AND global Holm across all 3 metrics x 6 comparisons (m=18)!
             full_sel = [r["methods"]["Peptide-Harness-Full"]["selected_feasible_delta_gmpo"] for r in rows_sub]
             full_pool = [r["methods"]["Peptide-Harness-Full"]["pool_best_feasible_delta_gmpo"] for r in rows_sub]
             full_hv = [r["methods"]["Peptide-Harness-Full"]["feasible_pareto_hv"] for r in rows_sub]
             vs_sel, vs_pool, vs_hv = {}, {}, {}
             p_sel_raw, p_pool_raw, p_hv_raw = {}, {}, {}
+            p_global_18_raw: Dict[str, float] = {}
             for comp in methods[1:]:
                 c_sel = [r["methods"][comp]["selected_feasible_delta_gmpo"] for r in rows_sub]
                 c_pool = [r["methods"][comp]["pool_best_feasible_delta_gmpo"] for r in rows_sub]
@@ -1570,42 +1684,84 @@ def main() -> None:
                 p_sel_raw[comp] = ss["wilcoxon_p_raw"]
                 p_pool_raw[comp] = sp["wilcoxon_p_raw"]
                 p_hv_raw[comp] = sh["wilcoxon_p_raw"]
+                p_global_18_raw[f"selected_delta_gmpo::{comp}"] = ss["wilcoxon_p_raw"]
+                p_global_18_raw[f"pool_best_delta_gmpo::{comp}"] = sp["wilcoxon_p_raw"]
+                p_global_18_raw[f"feasible_pareto_hv::{comp}"] = sh["wilcoxon_p_raw"]
             adj_s = holm_bonferroni(p_sel_raw)
             adj_p = holm_bonferroni(p_pool_raw)
             adj_h = holm_bonferroni(p_hv_raw)
+            adj_g18 = holm_bonferroni(p_global_18_raw)
             for comp in methods[1:]:
                 vs_sel[comp]["wilcoxon_p_holm"] = adj_s[comp]
+                vs_sel[comp]["wilcoxon_p_holm_global_18"] = adj_g18[f"selected_delta_gmpo::{comp}"]
                 vs_pool[comp]["wilcoxon_p_holm"] = adj_p[comp]
+                vs_pool[comp]["wilcoxon_p_holm_global_18"] = adj_g18[f"pool_best_delta_gmpo::{comp}"]
                 vs_hv[comp]["wilcoxon_p_holm"] = adj_h[comp]
+                vs_hv[comp]["wilcoxon_p_holm_global_18"] = adj_g18[f"feasible_pareto_hv::{comp}"]
 
             return {
                 "methods": agg,
                 "paired_full_vs_baselines_selected_feasible_delta_gmpo": vs_sel,
                 "paired_full_vs_baselines_pool_best_delta_gmpo": vs_pool,
                 "paired_full_vs_baselines_feas_chv": vs_hv,
+                "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18).",
             }
 
         linear_rows = [r for r in per_lead_results if r["group"] != "cyclic_chemical_leaf_only"]
         cyclic_rows = [r for r in per_lead_results if r["group"] == "cyclic_chemical_leaf_only"]
-        oos_rows = [r for r in per_lead_results if not r["corpus_audit"]["in_corpus_any"]]
+        oos_exact_rows = [r for r in per_lead_results if not r["corpus_audit"]["in_corpus_any"]]
+        oos_strict_lt90_rows = [r for r in per_lead_results if r["corpus_audit"]["oos_novelty_tier"] == "strict_oos_lt_90pct_identity"]
+        oos_near_ge90_rows = [r for r in per_lead_results if r["corpus_audit"]["oos_novelty_tier"] == "near_duplicate_oos_ge_90pct"]
 
+        # Native engine file SHA-256 provenance (P1-1)
+        def _sha256_file(path: Path) -> Optional[str]:
+            return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+
+        engine_sha256 = {
+            "web/peptide_harness.py": _sha256_file(V33_ROOT / "web" / "peptide_harness.py"),
+            "web/peptide_opt.py": _sha256_file(V33_ROOT / "web" / "peptide_opt.py"),
+            "web/direct_attribution.py": _sha256_file(V33_ROOT / "web" / "direct_attribution.py"),
+            "expansion_v35/01_benchmark_peptide_harness.py": _sha256_file(Path(__file__).resolve()),
+        }
+
+        # Honest capped-baseline operator coverage across the 14 linear leads (P1-2)
+        sb_ops = ("point_mutation", "ala_scan", "n_methylation", "lipidation_c16_c18", "cyclization", "greedy_combine")
+        sb_linear_cov = {
+            op: sum(
+                1
+                for r in linear_rows
+                if int((r["methods"]["Exhaustive-1Step-GreedyCombine"].get("evaluated_strategy_counts") or {}).get(op, 0)) > 0
+            )
+            for op in sb_ops
+        }
+
+        run_elapsed_s = round(time.time() - t_all, 1)
         receipt = {
-            "benchmark_version": "v35.2_peptide_harness_fair_strongbase_anti_circularity_benchmark",
+            "benchmark_version": "v35.3_peptide_harness_capped_strongbase_similarity_stratified_benchmark",
             "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "oracle_mode": "v33_remote",
             "oracle_is_surrogate_heuristic": False,
             "equal_budget_max_total_evals": EQUAL_BUDGET_EVALS,
             "pareto_hv_reference_delta": {"ref_dx": REF_DX, "ref_dy": REF_DY},
-            "runtime_total_s": round(time.time() - t_all, 1),
+            "engine_sha256": engine_sha256,
+            "runtime_total_s": run_elapsed_s,
             "runtime_provenance": {
                 "is_incremental_update": bool(only_update),
+                "base_full_7method_runtime_s": round(prev_base_runtime_s, 1) if only_update and prev_base_runtime_s else run_elapsed_s,
+                "incremental_update_runtime_s": run_elapsed_s if only_update else None,
                 "incremental_updated_methods": sorted(only_update) if only_update else None,
                 "note": (
-                    "Incremental re-run of affected methods on live 4-FM V33 engine; unaffected deterministic methods preserved from the full 7-method live 4-FM v35.2 run."
+                    "Incremental re-run of specified methods using the exact engine_sha256 recorded above on live 4-FM V33 engine; unaffected deterministic baselines preserved from the base full 7-method live 4-FM run."
                     if only_update
                     else "Full 7-method live 4-FM V33 run."
                 ),
             },
+            "capped_baseline_note": (
+                "Exhaustive-1Step-GreedyCombine is a CAPPED balanced 1-step + greedy-combine baseline "
+                "(15 Phase-1 slots across enabled operators + 3 Phase-2 stack slots, max_total_evals=20), "
+                "NOT an exhaustive enumeration of all single-site edits."
+            ),
+            "capped_baseline_operator_coverage_linear_14": sb_linear_cov,
             "n_leads_total": len(per_lead_results),
             "n_leads_linear": len(linear_rows),
             "n_leads_cyclic_chemical_leaf_only": len(cyclic_rows),
@@ -1613,18 +1769,25 @@ def main() -> None:
                 "in_corpus_inchikey14_count": sum(1 for r in per_lead_results if r["corpus_audit"]["in_corpus_inchikey14"]),
                 "in_corpus_sequence_count": sum(1 for r in per_lead_results if r["corpus_audit"]["in_corpus_sequence"]),
                 "in_corpus_any_count": sum(1 for r in per_lead_results if r["corpus_audit"]["in_corpus_any"]),
-                "out_of_sample_novel_count": len(oos_rows),
+                "out_of_sample_exact_match_count": len(oos_exact_rows),
+                "out_of_sample_strict_lt_90pct_identity_count": len(oos_strict_lt90_rows),
+                "out_of_sample_near_neighbor_ge_90pct_identity_count": len(oos_near_ge90_rows),
                 "case17_clinical_drug_count": sum(1 for r in per_lead_results if r["corpus_audit"]["is_case17"]),
                 "corpus_status_counts": {
                     st: sum(1 for r in per_lead_results if r["corpus_audit"]["corpus_status"] == st)
                     for st in sorted({r["corpus_audit"]["corpus_status"] for r in per_lead_results})
+                },
+                "oos_novelty_tier_counts": {
+                    st: sum(1 for r in per_lead_results if r["corpus_audit"]["oos_novelty_tier"] == st)
+                    for st in sorted({r["corpus_audit"]["oos_novelty_tier"] for r in per_lead_results})
                 },
             },
             "hemopi2_model_used": "official_pretrained_hemopi2_ml_clf_sav_v1.3_seq40_sklearn131",
             "hemopi2_scored_unique_canonical_sequences": len(hemopi2_scores),
             "aggregate_all_leads": _aggregate_subset(per_lead_results),
             "aggregate_linear_leads": _aggregate_subset(linear_rows),
-            "aggregate_oos_novel_leads": _aggregate_subset(oos_rows),
+            "aggregate_oos_novel_leads": _aggregate_subset(oos_exact_rows),
+            "aggregate_strict_oos_lt90_leads": _aggregate_subset(oos_strict_lt90_rows),
             "aggregate_cyclic_leads": _aggregate_subset(cyclic_rows),
             "per_lead_results": per_lead_results,
         }

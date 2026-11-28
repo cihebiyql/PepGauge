@@ -142,6 +142,7 @@ class HarnessJobManager:
 
         self._lock = threading.Lock()
         self._jobs: OrderedDict[str, _HarnessJobRecord] = OrderedDict()
+        self._active_sync: dict[str, tuple[str, str]] = {}
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="omnipanel-harness")
 
     def _prune_locked(self) -> None:
@@ -197,16 +198,53 @@ class HarnessJobManager:
                 raise HarnessClientBusyError(
                     "Source IP already has an active Peptide-Harness job. Only 1 concurrent optimization job per IP is permitted."
                 )
+        for s_cid, s_ip in self._active_sync.values():
+            if s_cid == client_id:
+                raise HarnessClientBusyError(
+                    "Client already has an active synchronous Peptide-Harness request. Wait for completion first."
+                )
+            if client_ip and s_ip == client_ip:
+                raise HarnessClientBusyError(
+                    "Source IP already has an active synchronous Peptide-Harness request. Only 1 concurrent optimization per IP is permitted."
+                )
 
     def has_active_for(self, client_id: str, client_ip: str) -> bool:
-        """Check whether `client_id` or `client_ip` already has an active async Harness job (used by sync route)."""
+        """Check whether `client_id` or `client_ip` already has an active async or sync Harness run."""
         with self._lock:
             self._prune_locked()
             for r in self._jobs.values():
                 if r.status in ("queued", "running"):
                     if r.client_id == client_id or (client_ip and r.client_ip == client_ip):
                         return True
+            for s_cid, s_ip in self._active_sync.values():
+                if s_cid == client_id or (client_ip and s_ip == client_ip):
+                    return True
             return False
+
+    def acquire_sync_slot(self, client_id: str, client_ip: str) -> str:
+        """Atomically reserve an active per-client/per-IP slot for a synchronous Peptide-Harness call."""
+        with self._lock:
+            self._prune_locked()
+            for r in self._jobs.values():
+                if r.status in ("queued", "running"):
+                    if r.client_id == client_id or (client_ip and r.client_ip == client_ip):
+                        raise HarnessClientBusyError(
+                            "Client or source IP already has an active async Peptide-Harness job; wait for completion or cancel it first."
+                        )
+            for s_cid, s_ip in self._active_sync.values():
+                if s_cid == client_id or (client_ip and s_ip == client_ip):
+                    raise HarnessClientBusyError(
+                        "Client or source IP already has an active synchronous Peptide-Harness request."
+                    )
+            token = f"sync_{uuid.uuid4().hex[:12]}"
+            self._active_sync[token] = (client_id, client_ip)
+            return token
+
+    def release_sync_slot(self, token: Optional[str]) -> None:
+        if not token:
+            return
+        with self._lock:
+            self._active_sync.pop(token, None)
 
     def submit_job(
         self,

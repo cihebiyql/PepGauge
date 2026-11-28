@@ -544,13 +544,16 @@ def post_peptide_harness_sync(
     """
     client_id = _require_strict_client_id(x_client_id)
     client_ip = _extract_client_ip(request)
-    if harness_job_manager.has_active_for(client_id, client_ip):
+    try:
+        sync_token = harness_job_manager.acquire_sync_slot(client_id, client_ip)
+    except HarnessClientBusyError as exc:
         raise HTTPException(
             status_code=429,
-            detail="Client or source IP already has an active async Peptide-Harness job; wait for completion or cancel it first.",
+            detail=str(exc),
             headers={"Retry-After": "10"},
-        )
+        ) from exc
     if not _harness_sync_sem.acquire(blocking=False):
+        harness_job_manager.release_sync_slot(sync_token)
         raise HTTPException(
             status_code=429,
             detail="Another synchronous Peptide-Harness request is currently running; use async POST /api/v1/peptide-harness/jobs or retry shortly.",
@@ -604,6 +607,7 @@ def post_peptide_harness_sync(
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     finally:
         _harness_sync_sem.release()
+        harness_job_manager.release_sync_slot(sync_token)
 
 
 @app.post("/api/v1/batch-screen", response_model=BatchScreenResponse, tags=["Batch"])

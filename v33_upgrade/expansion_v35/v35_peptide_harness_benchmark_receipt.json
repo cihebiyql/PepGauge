@@ -1,6 +1,6 @@
 {
-  "benchmark_version": "v35.2_peptide_harness_fair_strongbase_anti_circularity_benchmark",
-  "generated_at_utc": "2026-11-28T01:33:42Z",
+  "benchmark_version": "v35.3_peptide_harness_capped_strongbase_similarity_stratified_benchmark",
+  "generated_at_utc": "2026-11-28T17:36:11Z",
   "oracle_mode": "v33_remote",
   "oracle_is_surrogate_heuristic": false,
   "equal_budget_max_total_evals": 20,
@@ -8,17 +8,34 @@
     "ref_dx": -0.5,
     "ref_dy": -0.5
   },
-  "runtime_total_s": 2666.7,
+  "engine_sha256": {
+    "web/peptide_harness.py": "1f1214d73d2fac9385a29be2d921d823c258dd769325d99d80e789b7b39e2a67",
+    "web/peptide_opt.py": "a167ed3a48b61a6125f1f4a981c52d60ae670d261d28490ddd1e8c6d6faeee39",
+    "web/direct_attribution.py": "34e99c4a23369dc24742174fe898ab2f5226b1fed7242188465b243f14fdb937",
+    "expansion_v35/01_benchmark_peptide_harness.py": "12ae1c24b33fcb85d6559e7151da734885178bf4f34e7936ee3435cb3c5efb56"
+  },
+  "runtime_total_s": 7334.5,
   "runtime_provenance": {
     "is_incremental_update": true,
     "base_full_7method_runtime_s": 9230.7,
-    "incremental_3method_update_runtime_s": 2666.7,
+    "incremental_update_runtime_s": 7334.5,
     "incremental_updated_methods": [
-      "Peptide-Harness-Full",
+      "Exhaustive-1Step-GreedyCombine",
+      "Harness-NoGate",
       "Harness-NoLipidation",
-      "Harness-NoGate"
+      "Harness-NoMemory",
+      "Peptide-Harness-Full"
     ],
-    "note": "Incremental re-run of the 3 use_negative_memory=True methods after fixing combinatorial_stack seen_keys pre-marking (peptide_harness.py); the 4 unaffected deterministic methods are preserved from the base 9230.7s live 4-FM v35.2 run on identical V33 production weights."
+    "note": "Incremental re-run of specified methods using the exact engine_sha256 recorded above on live 4-FM V33 engine; unaffected deterministic baselines preserved from the base full 7-method live 4-FM run."
+  },
+  "capped_baseline_note": "Exhaustive-1Step-GreedyCombine is a CAPPED balanced 1-step + greedy-combine baseline (15 Phase-1 slots across enabled operators + 3 Phase-2 stack slots, max_total_evals=20), NOT an exhaustive enumeration of all single-site edits.",
+  "capped_baseline_operator_coverage_linear_14": {
+    "point_mutation": 14,
+    "ala_scan": 14,
+    "n_methylation": 14,
+    "lipidation_c16_c18": 14,
+    "cyclization": 8,
+    "greedy_combine": 11
   },
   "n_leads_total": 16,
   "n_leads_linear": 14,
@@ -27,22 +44,30 @@
     "in_corpus_inchikey14_count": 8,
     "in_corpus_sequence_count": 6,
     "in_corpus_any_count": 8,
-    "out_of_sample_novel_count": 8,
+    "out_of_sample_exact_match_count": 8,
+    "out_of_sample_strict_lt_90pct_identity_count": 5,
+    "out_of_sample_near_neighbor_ge_90pct_identity_count": 3,
     "case17_clinical_drug_count": 5,
     "corpus_status_counts": {
       "case17_in_prod_corpus": 5,
       "in_sample_corpus": 3,
-      "out_of_sample_novel": 8
+      "out_of_sample_near_neighbor": 3,
+      "out_of_sample_strict_novel": 5
+    },
+    "oos_novelty_tier_counts": {
+      "in_corpus_exact": 8,
+      "near_duplicate_oos_ge_90pct": 3,
+      "strict_oos_lt_90pct_identity": 5
     }
   },
   "hemopi2_model_used": "official_pretrained_hemopi2_ml_clf_sav_v1.3_seq40_sklearn131",
-  "hemopi2_scored_unique_canonical_sequences": 38,
+  "hemopi2_scored_unique_canonical_sequences": 51,
   "aggregate_all_leads": {
     "methods": {
       "Peptide-Harness-Full": {
         "n_leads": 16,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9656,
+          "mean_stage_a_pass_rate": 0.9776,
           "mean_stage_b_feasible_rate": 0.8108,
           "mean_ad_floor_drift_rate": 0.0209,
           "mean_raw_ood_status_rate": 0.2986,
@@ -52,7 +77,15 @@
           "abstention_count": 1,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 0.9375,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 15,
+            "n_increased": 10,
+            "n_decreased_or_equal": 5,
+            "mean_delta": 0.0227,
+            "max_delta": 0.2287,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 18.62,
@@ -73,16 +106,19 @@
           "hemopi2_coverage_pct": 0.0,
           "hemopi2_mean_delta_prob": null,
           "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 13,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.0669,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 0.9231,
           "cross_track_elites_audited": 0,
           "cross_track_smiles_only_stage_b_pass_rate": null,
           "cross_track_median_gain_retention_pct": null,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (0/15); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/15); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=13) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Exhaustive-1Step-GreedyCombine": {
         "n_leads": 16,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9842,
+          "mean_stage_a_pass_rate": 0.9872,
           "mean_stage_b_feasible_rate": 0.7861,
           "mean_ad_floor_drift_rate": 0.0278,
           "mean_raw_ood_status_rate": 0.3264,
@@ -92,7 +128,15 @@
           "abstention_count": 1,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 0.9375,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 15,
+            "n_increased": 8,
+            "n_decreased_or_equal": 7,
+            "mean_delta": -0.0199,
+            "max_delta": 0.1908,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 18.81,
@@ -115,16 +159,19 @@
           "hemopi2_coverage_pct": 53.3,
           "hemopi2_mean_delta_prob": -0.0844,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 5,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": 0.0,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 8,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 96.7,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (8/15); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=8). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (8/15); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=8). `hemopi2_lineage_backbone_only_*` (n=5) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoLipidation": {
         "n_leads": 16,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9722,
+          "mean_stage_a_pass_rate": 0.9842,
           "mean_stage_b_feasible_rate": 0.8229,
           "mean_ad_floor_drift_rate": 0.0209,
           "mean_raw_ood_status_rate": 0.2952,
@@ -134,13 +181,21 @@
           "abstention_count": 2,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 0.875,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 14,
+            "n_increased": 5,
+            "n_decreased_or_equal": 9,
+            "mean_delta": -0.0751,
+            "max_delta": 0.0335,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 18.25,
           "mean_selected_feasible_delta_gmpo": 6.383,
           "median_selected_feasible_delta_gmpo": 4.205,
-          "mean_pool_best_feasible_delta_gmpo": 8.226,
+          "mean_pool_best_feasible_delta_gmpo": 8.078,
           "median_pool_best_feasible_delta_gmpo": 4.695,
           "mean_feasible_pareto_hv": 0.393,
           "median_feasible_pareto_hv": 0.40471,
@@ -156,16 +211,19 @@
           "hemopi2_coverage_pct": 42.9,
           "hemopi2_mean_delta_prob": -0.0308,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 7,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.0807,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 0.8571,
           "cross_track_elites_audited": 6,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 60.3,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (6/14); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=6). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (6/14); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=6). `hemopi2_lineage_backbone_only_*` (n=7) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoMemory": {
         "n_leads": 16,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9642,
+          "mean_stage_a_pass_rate": 0.9747,
           "mean_stage_b_feasible_rate": 0.8108,
           "mean_ad_floor_drift_rate": 0.0209,
           "mean_raw_ood_status_rate": 0.2986,
@@ -175,7 +233,15 @@
           "abstention_count": 1,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 0.9375,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 15,
+            "n_increased": 10,
+            "n_decreased_or_equal": 5,
+            "mean_delta": 0.015,
+            "max_delta": 0.2287,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 18.62,
@@ -197,16 +263,19 @@
           "hemopi2_coverage_pct": 6.7,
           "hemopi2_mean_delta_prob": -0.25,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 12,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.0567,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 0.9167,
           "cross_track_elites_audited": 1,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 70.9,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (1/15); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=1). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (1/15); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=1). `hemopi2_lineage_backbone_only_*` (n=12) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoGate": {
         "n_leads": 16,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9684,
+          "mean_stage_a_pass_rate": 0.9744,
           "mean_stage_b_feasible_rate": 0.7969,
           "mean_ad_floor_drift_rate": 0.0209,
           "mean_raw_ood_status_rate": 0.2917,
@@ -216,7 +285,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 0.9375,
           "safe_top1_over_all_leads_rate": 0.9375,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 16,
+            "n_increased": 10,
+            "n_decreased_or_equal": 6,
+            "mean_delta": -0.0266,
+            "max_delta": 0.1908,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 18.62,
@@ -238,10 +315,13 @@
           "hemopi2_coverage_pct": 18.8,
           "hemopi2_mean_delta_prob": -0.0817,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 11,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.0945,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 0.9091,
           "cross_track_elites_audited": 3,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 76.2,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (3/16); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=3). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (3/16); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=3). `hemopi2_lineage_backbone_only_*` (n=11) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Random-EqualBudget": {
@@ -257,7 +337,15 @@
           "abstention_count": 1,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 0.9375,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 15,
+            "n_increased": 7,
+            "n_decreased_or_equal": 8,
+            "mean_delta": -0.0225,
+            "max_delta": 0.1908,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 18.81,
@@ -280,10 +368,13 @@
           "hemopi2_coverage_pct": 46.7,
           "hemopi2_mean_delta_prob": -0.13,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 6,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": 0.0,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 7,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 95.4,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (7/15); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=7). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (7/15); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=7). `hemopi2_lineage_backbone_only_*` (n=6) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Unconstrained-Greedy": {
@@ -299,7 +390,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 0.8125,
           "safe_top1_over_all_leads_rate": 0.8125,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 16,
+            "n_increased": 11,
+            "n_decreased_or_equal": 5,
+            "mean_delta": 0.0616,
+            "max_delta": 0.3134,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 18.81,
@@ -321,10 +420,13 @@
           "hemopi2_coverage_pct": 12.5,
           "hemopi2_mean_delta_prob": -0.0575,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 12,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": 0.0,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 2,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 97.1,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (2/16); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=2). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (2/16); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=2). `hemopi2_lineage_backbone_only_*` (n=12) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       }
     },
@@ -343,7 +445,8 @@
           4.0085
         ],
         "wilcoxon_p_raw": 0.173,
-        "wilcoxon_p_holm": 0.519
+        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoLipidation": {
         "n_leads": 16,
@@ -359,7 +462,8 @@
           7.83
         ],
         "wilcoxon_p_raw": 0.0043,
-        "wilcoxon_p_holm": 0.0215
+        "wilcoxon_p_holm": 0.0215,
+        "wilcoxon_p_holm_global_18": 0.0602
       },
       "Harness-NoMemory": {
         "n_leads": 16,
@@ -375,7 +479,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 0.3173,
-        "wilcoxon_p_holm": 0.519
+        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 16,
@@ -391,7 +496,8 @@
           0.0919
         ],
         "wilcoxon_p_raw": 0.2249,
-        "wilcoxon_p_holm": 0.519
+        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 16,
@@ -407,7 +513,8 @@
           4.7563
         ],
         "wilcoxon_p_raw": 0.0096,
-        "wilcoxon_p_holm": 0.0384
+        "wilcoxon_p_holm": 0.0384,
+        "wilcoxon_p_holm_global_18": 0.1056
       },
       "Unconstrained-Greedy": {
         "n_leads": 16,
@@ -423,7 +530,8 @@
           11.4376
         ],
         "wilcoxon_p_raw": 0.0031,
-        "wilcoxon_p_holm": 0.0186
+        "wilcoxon_p_holm": 0.0186,
+        "wilcoxon_p_holm_global_18": 0.0496
       }
     },
     "paired_full_vs_baselines_pool_best_delta_gmpo": {
@@ -441,11 +549,12 @@
           4.6562
         ],
         "wilcoxon_p_raw": 0.0712,
-        "wilcoxon_p_holm": 0.2136
+        "wilcoxon_p_holm": 0.2136,
+        "wilcoxon_p_holm_global_18": 0.5696
       },
       "Harness-NoLipidation": {
         "n_leads": 16,
-        "mean_delta": 3.07,
+        "mean_delta": 3.2188,
         "median_delta": 1.83,
         "wins_ties_losses": [
           11,
@@ -453,11 +562,12 @@
           1
         ],
         "bootstrap_ci95": [
-          1.0903,
-          5.147
+          1.418,
+          5.2006
         ],
-        "wilcoxon_p_raw": 0.015,
-        "wilcoxon_p_holm": 0.06
+        "wilcoxon_p_raw": 0.006,
+        "wilcoxon_p_holm": 0.024,
+        "wilcoxon_p_holm_global_18": 0.0754
       },
       "Harness-NoMemory": {
         "n_leads": 16,
@@ -473,7 +583,8 @@
           0.0412
         ],
         "wilcoxon_p_raw": 0.3173,
-        "wilcoxon_p_holm": 0.6346
+        "wilcoxon_p_holm": 0.6346,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 16,
@@ -489,7 +600,8 @@
           0.1537
         ],
         "wilcoxon_p_raw": 0.4652,
-        "wilcoxon_p_holm": 0.6346
+        "wilcoxon_p_holm": 0.6346,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 16,
@@ -505,7 +617,8 @@
           5.195
         ],
         "wilcoxon_p_raw": 0.0015,
-        "wilcoxon_p_holm": 0.009
+        "wilcoxon_p_holm": 0.009,
+        "wilcoxon_p_holm_global_18": 0.0255
       },
       "Unconstrained-Greedy": {
         "n_leads": 16,
@@ -521,7 +634,8 @@
           6.8735
         ],
         "wilcoxon_p_raw": 0.0037,
-        "wilcoxon_p_holm": 0.0185
+        "wilcoxon_p_holm": 0.0185,
+        "wilcoxon_p_holm_global_18": 0.0555
       }
     },
     "paired_full_vs_baselines_feas_chv": {
@@ -539,7 +653,8 @@
           0.0506
         ],
         "wilcoxon_p_raw": 0.0058,
-        "wilcoxon_p_holm": 0.029
+        "wilcoxon_p_holm": 0.029,
+        "wilcoxon_p_holm_global_18": 0.0754
       },
       "Harness-NoLipidation": {
         "n_leads": 16,
@@ -555,7 +670,8 @@
           0.2914
         ],
         "wilcoxon_p_raw": 0.0007,
-        "wilcoxon_p_holm": 0.0042
+        "wilcoxon_p_holm": 0.0042,
+        "wilcoxon_p_holm_global_18": 0.0126
       },
       "Harness-NoMemory": {
         "n_leads": 16,
@@ -571,7 +687,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 0.3173,
-        "wilcoxon_p_holm": 0.57
+        "wilcoxon_p_holm": 0.57,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 16,
@@ -587,7 +704,8 @@
           0.0005
         ],
         "wilcoxon_p_raw": 0.285,
-        "wilcoxon_p_holm": 0.57
+        "wilcoxon_p_holm": 0.57,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 16,
@@ -603,7 +721,8 @@
           0.1139
         ],
         "wilcoxon_p_raw": 0.0231,
-        "wilcoxon_p_holm": 0.0768
+        "wilcoxon_p_holm": 0.0768,
+        "wilcoxon_p_holm_global_18": 0.2079
       },
       "Unconstrained-Greedy": {
         "n_leads": 16,
@@ -619,16 +738,18 @@
           0.0509
         ],
         "wilcoxon_p_raw": 0.0192,
-        "wilcoxon_p_holm": 0.0768
+        "wilcoxon_p_holm": 0.0768,
+        "wilcoxon_p_holm_global_18": 0.192
       }
-    }
+    },
+    "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
   },
   "aggregate_linear_leads": {
     "methods": {
       "Peptide-Harness-Full": {
         "n_leads": 14,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9607,
+          "mean_stage_a_pass_rate": 0.9744,
           "mean_stage_b_feasible_rate": 0.8016,
           "mean_ad_floor_drift_rate": 0.0238,
           "mean_raw_ood_status_rate": 0.1984,
@@ -638,7 +759,15 @@
           "abstention_count": 1,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 0.9286,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 13,
+            "n_increased": 9,
+            "n_decreased_or_equal": 4,
+            "mean_delta": 0.012,
+            "max_delta": 0.2287,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -659,16 +788,19 @@
           "hemopi2_coverage_pct": 0.0,
           "hemopi2_mean_delta_prob": null,
           "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 13,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.0669,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 0.9231,
           "cross_track_elites_audited": 0,
           "cross_track_smiles_only_stage_b_pass_rate": null,
           "cross_track_median_gain_retention_pct": null,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (0/13); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/13); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=13) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Exhaustive-1Step-GreedyCombine": {
         "n_leads": 14,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.982,
+          "mean_stage_a_pass_rate": 0.9853,
           "mean_stage_b_feasible_rate": 0.7698,
           "mean_ad_floor_drift_rate": 0.0318,
           "mean_raw_ood_status_rate": 0.2302,
@@ -678,7 +810,15 @@
           "abstention_count": 1,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 0.9286,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 13,
+            "n_increased": 7,
+            "n_decreased_or_equal": 6,
+            "mean_delta": -0.0371,
+            "max_delta": 0.1006,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -700,16 +840,19 @@
           "hemopi2_coverage_pct": 61.5,
           "hemopi2_mean_delta_prob": -0.0844,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 5,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": 0.0,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 8,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 96.7,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (8/13); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=8). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (8/13); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=8). `hemopi2_lineage_backbone_only_*` (n=5) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoLipidation": {
         "n_leads": 14,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9682,
+          "mean_stage_a_pass_rate": 0.982,
           "mean_stage_b_feasible_rate": 0.7976,
           "mean_ad_floor_drift_rate": 0.0238,
           "mean_raw_ood_status_rate": 0.1945,
@@ -719,13 +862,21 @@
           "abstention_count": 1,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 0.9286,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 13,
+            "n_increased": 5,
+            "n_decreased_or_equal": 8,
+            "mean_delta": -0.0804,
+            "max_delta": 0.0335,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
           "mean_selected_feasible_delta_gmpo": 7.281,
           "median_selected_feasible_delta_gmpo": 4.59,
-          "mean_pool_best_feasible_delta_gmpo": 9.388,
+          "mean_pool_best_feasible_delta_gmpo": 9.218,
           "median_pool_best_feasible_delta_gmpo": 5.285,
           "mean_feasible_pareto_hv": 0.40153,
           "median_feasible_pareto_hv": 0.41755,
@@ -741,16 +892,19 @@
           "hemopi2_coverage_pct": 46.2,
           "hemopi2_mean_delta_prob": -0.0308,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 7,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.0807,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 0.8571,
           "cross_track_elites_audited": 6,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 60.3,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (6/13); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=6). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (6/13); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=6). `hemopi2_lineage_backbone_only_*` (n=7) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoMemory": {
         "n_leads": 14,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9591,
+          "mean_stage_a_pass_rate": 0.9711,
           "mean_stage_b_feasible_rate": 0.8016,
           "mean_ad_floor_drift_rate": 0.0238,
           "mean_raw_ood_status_rate": 0.1984,
@@ -760,7 +914,15 @@
           "abstention_count": 1,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 0.9286,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 13,
+            "n_increased": 9,
+            "n_decreased_or_equal": 4,
+            "mean_delta": 0.0031,
+            "max_delta": 0.2287,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -782,16 +944,19 @@
           "hemopi2_coverage_pct": 7.7,
           "hemopi2_mean_delta_prob": -0.25,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 12,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.0567,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 0.9167,
           "cross_track_elites_audited": 1,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 70.9,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (1/13); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=1). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (1/13); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=1). `hemopi2_lineage_backbone_only_*` (n=12) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoGate": {
         "n_leads": 14,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9639,
+          "mean_stage_a_pass_rate": 0.9707,
           "mean_stage_b_feasible_rate": 0.7857,
           "mean_ad_floor_drift_rate": 0.0238,
           "mean_raw_ood_status_rate": 0.1905,
@@ -801,7 +966,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 0.9286,
           "safe_top1_over_all_leads_rate": 0.9286,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 14,
+            "n_increased": 9,
+            "n_decreased_or_equal": 5,
+            "mean_delta": -0.0436,
+            "max_delta": 0.1557,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -822,10 +995,13 @@
           "hemopi2_coverage_pct": 21.4,
           "hemopi2_mean_delta_prob": -0.0817,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 11,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.0945,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 0.9091,
           "cross_track_elites_audited": 3,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 76.2,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (3/14); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=3). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (3/14); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=3). `hemopi2_lineage_backbone_only_*` (n=11) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Random-EqualBudget": {
@@ -841,7 +1017,15 @@
           "abstention_count": 1,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 0.9286,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 13,
+            "n_increased": 6,
+            "n_decreased_or_equal": 7,
+            "mean_delta": -0.0402,
+            "max_delta": 0.1739,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -863,10 +1047,13 @@
           "hemopi2_coverage_pct": 53.8,
           "hemopi2_mean_delta_prob": -0.13,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 6,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": 0.0,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 7,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 95.4,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (7/13); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=7). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (7/13); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=7). `hemopi2_lineage_backbone_only_*` (n=6) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Unconstrained-Greedy": {
@@ -882,7 +1069,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 0.7857,
           "safe_top1_over_all_leads_rate": 0.7857,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 14,
+            "n_increased": 11,
+            "n_decreased_or_equal": 3,
+            "mean_delta": 0.0708,
+            "max_delta": 0.3134,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -903,10 +1098,13 @@
           "hemopi2_coverage_pct": 14.3,
           "hemopi2_mean_delta_prob": -0.0575,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 12,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": 0.0,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 2,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 97.1,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (2/14); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=2). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (2/14); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=2). `hemopi2_lineage_backbone_only_*` (n=12) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       }
     },
@@ -925,7 +1123,8 @@
           4.5323
         ],
         "wilcoxon_p_raw": 0.173,
-        "wilcoxon_p_holm": 0.519
+        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoLipidation": {
         "n_leads": 14,
@@ -941,7 +1140,8 @@
           8.6781
         ],
         "wilcoxon_p_raw": 0.0058,
-        "wilcoxon_p_holm": 0.0348
+        "wilcoxon_p_holm": 0.0348,
+        "wilcoxon_p_holm_global_18": 0.087
       },
       "Harness-NoMemory": {
         "n_leads": 14,
@@ -957,7 +1157,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 0.3173,
-        "wilcoxon_p_holm": 0.519
+        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 14,
@@ -973,7 +1174,8 @@
           0.1008
         ],
         "wilcoxon_p_raw": 0.2249,
-        "wilcoxon_p_holm": 0.519
+        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 14,
@@ -989,7 +1191,8 @@
           5.2587
         ],
         "wilcoxon_p_raw": 0.0096,
-        "wilcoxon_p_holm": 0.0384
+        "wilcoxon_p_holm": 0.0384,
+        "wilcoxon_p_holm_global_18": 0.1056
       },
       "Unconstrained-Greedy": {
         "n_leads": 14,
@@ -1005,7 +1208,8 @@
           12.7629
         ],
         "wilcoxon_p_raw": 0.0058,
-        "wilcoxon_p_holm": 0.0348
+        "wilcoxon_p_holm": 0.0348,
+        "wilcoxon_p_holm_global_18": 0.087
       }
     },
     "paired_full_vs_baselines_pool_best_delta_gmpo": {
@@ -1023,11 +1227,12 @@
           5.3566
         ],
         "wilcoxon_p_raw": 0.0712,
-        "wilcoxon_p_holm": 0.2136
+        "wilcoxon_p_holm": 0.2136,
+        "wilcoxon_p_holm_global_18": 0.5696
       },
       "Harness-NoLipidation": {
         "n_leads": 14,
-        "mean_delta": 3.4657,
+        "mean_delta": 3.6357,
         "median_delta": 2.36,
         "wins_ties_losses": [
           10,
@@ -1035,11 +1240,12 @@
           1
         ],
         "bootstrap_ci95": [
-          1.2139,
-          5.8358
+          1.5972,
+          5.8975
         ],
-        "wilcoxon_p_raw": 0.0208,
-        "wilcoxon_p_holm": 0.0832
+        "wilcoxon_p_raw": 0.0076,
+        "wilcoxon_p_holm": 0.0304,
+        "wilcoxon_p_holm_global_18": 0.0912
       },
       "Harness-NoMemory": {
         "n_leads": 14,
@@ -1055,7 +1261,8 @@
           0.0471
         ],
         "wilcoxon_p_raw": 0.3173,
-        "wilcoxon_p_holm": 0.6346
+        "wilcoxon_p_holm": 0.6346,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 14,
@@ -1071,7 +1278,8 @@
           0.1843
         ],
         "wilcoxon_p_raw": 0.4652,
-        "wilcoxon_p_holm": 0.6346
+        "wilcoxon_p_holm": 0.6346,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 14,
@@ -1087,7 +1295,8 @@
           5.8079
         ],
         "wilcoxon_p_raw": 0.0015,
-        "wilcoxon_p_holm": 0.009
+        "wilcoxon_p_holm": 0.009,
+        "wilcoxon_p_holm_global_18": 0.027
       },
       "Unconstrained-Greedy": {
         "n_leads": 14,
@@ -1103,7 +1312,8 @@
           7.6244
         ],
         "wilcoxon_p_raw": 0.0037,
-        "wilcoxon_p_holm": 0.0185
+        "wilcoxon_p_holm": 0.0185,
+        "wilcoxon_p_holm_global_18": 0.0592
       }
     },
     "paired_full_vs_baselines_feas_chv": {
@@ -1121,7 +1331,8 @@
           0.0565
         ],
         "wilcoxon_p_raw": 0.0058,
-        "wilcoxon_p_holm": 0.029
+        "wilcoxon_p_holm": 0.029,
+        "wilcoxon_p_holm_global_18": 0.087
       },
       "Harness-NoLipidation": {
         "n_leads": 14,
@@ -1137,7 +1348,8 @@
           0.289
         ],
         "wilcoxon_p_raw": 0.0015,
-        "wilcoxon_p_holm": 0.009
+        "wilcoxon_p_holm": 0.009,
+        "wilcoxon_p_holm_global_18": 0.027
       },
       "Harness-NoMemory": {
         "n_leads": 14,
@@ -1153,7 +1365,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 0.3173,
-        "wilcoxon_p_holm": 0.57
+        "wilcoxon_p_holm": 0.57,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 14,
@@ -1169,7 +1382,8 @@
           0.0006
         ],
         "wilcoxon_p_raw": 0.285,
-        "wilcoxon_p_holm": 0.57
+        "wilcoxon_p_holm": 0.57,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 14,
@@ -1185,7 +1399,8 @@
           0.1277
         ],
         "wilcoxon_p_raw": 0.0231,
-        "wilcoxon_p_holm": 0.0768
+        "wilcoxon_p_holm": 0.0768,
+        "wilcoxon_p_holm_global_18": 0.2079
       },
       "Unconstrained-Greedy": {
         "n_leads": 14,
@@ -1201,16 +1416,18 @@
           0.056
         ],
         "wilcoxon_p_raw": 0.0192,
-        "wilcoxon_p_holm": 0.0768
+        "wilcoxon_p_holm": 0.0768,
+        "wilcoxon_p_holm_global_18": 0.192
       }
-    }
+    },
+    "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
   },
   "aggregate_oos_novel_leads": {
     "methods": {
       "Peptide-Harness-Full": {
         "n_leads": 8,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9377,
+          "mean_stage_a_pass_rate": 0.9618,
           "mean_stage_b_feasible_rate": 0.8195,
           "mean_ad_floor_drift_rate": 0.0278,
           "mean_raw_ood_status_rate": 0.2292,
@@ -1220,7 +1437,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 8,
+            "n_increased": 5,
+            "n_decreased_or_equal": 3,
+            "mean_delta": -0.0025,
+            "max_delta": 0.2287,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -1241,16 +1466,19 @@
           "hemopi2_coverage_pct": 0.0,
           "hemopi2_mean_delta_prob": null,
           "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 8,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.06,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 0,
           "cross_track_smiles_only_stage_b_pass_rate": null,
           "cross_track_median_gain_retention_pct": null,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (0/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=8) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Exhaustive-1Step-GreedyCombine": {
         "n_leads": 8,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9809,
+          "mean_stage_a_pass_rate": 0.9869,
           "mean_stage_b_feasible_rate": 0.75,
           "mean_ad_floor_drift_rate": 0.0417,
           "mean_raw_ood_status_rate": 0.2639,
@@ -1260,7 +1488,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 8,
+            "n_increased": 4,
+            "n_decreased_or_equal": 4,
+            "mean_delta": -0.0507,
+            "max_delta": 0.0453,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -1282,16 +1518,19 @@
           "hemopi2_coverage_pct": 75.0,
           "hemopi2_mean_delta_prob": -0.0367,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 2,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": 0.0,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 6,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 96.7,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (6/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=6). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (6/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=6). `hemopi2_lineage_backbone_only_*` (n=2) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoLipidation": {
         "n_leads": 8,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9443,
+          "mean_stage_a_pass_rate": 0.9684,
           "mean_stage_b_feasible_rate": 0.8195,
           "mean_ad_floor_drift_rate": 0.0278,
           "mean_raw_ood_status_rate": 0.2292,
@@ -1301,13 +1540,21 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 8,
+            "n_increased": 3,
+            "n_decreased_or_equal": 5,
+            "mean_delta": -0.0914,
+            "max_delta": 0.0335,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
           "mean_selected_feasible_delta_gmpo": 7.652,
           "median_selected_feasible_delta_gmpo": 4.59,
-          "mean_pool_best_feasible_delta_gmpo": 11.236,
+          "mean_pool_best_feasible_delta_gmpo": 10.939,
           "median_pool_best_feasible_delta_gmpo": 6.6,
           "mean_feasible_pareto_hv": 0.40157,
           "median_feasible_pareto_hv": 0.41755,
@@ -1323,16 +1570,19 @@
           "hemopi2_coverage_pct": 50.0,
           "hemopi2_mean_delta_prob": -0.03,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 4,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.055,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 4,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 60.3,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (4/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=4). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (4/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=4). `hemopi2_lineage_backbone_only_*` (n=4) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoMemory": {
         "n_leads": 8,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.935,
+          "mean_stage_a_pass_rate": 0.9559,
           "mean_stage_b_feasible_rate": 0.8195,
           "mean_ad_floor_drift_rate": 0.0278,
           "mean_raw_ood_status_rate": 0.2292,
@@ -1342,7 +1592,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 8,
+            "n_increased": 5,
+            "n_decreased_or_equal": 3,
+            "mean_delta": -0.017,
+            "max_delta": 0.2287,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -1364,16 +1622,19 @@
           "hemopi2_coverage_pct": 12.5,
           "hemopi2_mean_delta_prob": -0.25,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 7,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.0414,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 1,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 70.9,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (1/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=1). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (1/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=1). `hemopi2_lineage_backbone_only_*` (n=7) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoGate": {
         "n_leads": 8,
         "constraint_compliance": {
-          "mean_stage_a_pass_rate": 0.9499,
+          "mean_stage_a_pass_rate": 0.9618,
           "mean_stage_b_feasible_rate": 0.8125,
           "mean_ad_floor_drift_rate": 0.0278,
           "mean_raw_ood_status_rate": 0.2292,
@@ -1383,7 +1644,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 8,
+            "n_increased": 5,
+            "n_decreased_or_equal": 3,
+            "mean_delta": -0.0439,
+            "max_delta": 0.1557,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -1404,10 +1673,13 @@
           "hemopi2_coverage_pct": 37.5,
           "hemopi2_mean_delta_prob": -0.0817,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 5,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.047,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 3,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 76.2,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (3/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=3). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (3/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=3). `hemopi2_lineage_backbone_only_*` (n=5) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Random-EqualBudget": {
@@ -1423,7 +1695,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 8,
+            "n_increased": 2,
+            "n_decreased_or_equal": 6,
+            "mean_delta": -0.0816,
+            "max_delta": 0.0629,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -1445,10 +1725,13 @@
           "hemopi2_coverage_pct": 75.0,
           "hemopi2_mean_delta_prob": -0.0717,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 2,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": 0.0,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 6,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 91.5,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (6/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=6). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (6/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=6). `hemopi2_lineage_backbone_only_*` (n=2) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Unconstrained-Greedy": {
@@ -1464,7 +1747,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 0.875,
           "safe_top1_over_all_leads_rate": 0.875,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 8,
+            "n_increased": 6,
+            "n_decreased_or_equal": 2,
+            "mean_delta": 0.0899,
+            "max_delta": 0.3134,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 20.0,
@@ -1485,10 +1776,13 @@
           "hemopi2_coverage_pct": 25.0,
           "hemopi2_mean_delta_prob": -0.0575,
           "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 6,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": 0.0,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
           "cross_track_elites_audited": 2,
           "cross_track_smiles_only_stage_b_pass_rate": 1.0,
           "cross_track_median_gain_retention_pct": 97.1,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (2/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=2). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (2/8); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=2). `hemopi2_lineage_backbone_only_*` (n=6) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       }
     },
@@ -1507,7 +1801,8 @@
           5.2327
         ],
         "wilcoxon_p_raw": 0.4609,
-        "wilcoxon_p_holm": 0.9218
+        "wilcoxon_p_holm": 0.9218,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoLipidation": {
         "n_leads": 8,
@@ -1523,7 +1818,8 @@
           11.6717
         ],
         "wilcoxon_p_raw": 0.0781,
-        "wilcoxon_p_holm": 0.3905
+        "wilcoxon_p_holm": 0.3905,
+        "wilcoxon_p_holm_global_18": 0.9372
       },
       "Harness-NoMemory": {
         "n_leads": 8,
@@ -1539,7 +1835,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 8,
@@ -1555,7 +1852,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 0.25,
-        "wilcoxon_p_holm": 0.75
+        "wilcoxon_p_holm": 0.75,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 8,
@@ -1571,7 +1869,8 @@
           6.4645
         ],
         "wilcoxon_p_raw": 0.0781,
-        "wilcoxon_p_holm": 0.3905
+        "wilcoxon_p_holm": 0.3905,
+        "wilcoxon_p_holm_global_18": 0.9372
       },
       "Unconstrained-Greedy": {
         "n_leads": 8,
@@ -1587,7 +1886,8 @@
           16.6875
         ],
         "wilcoxon_p_raw": 0.0547,
-        "wilcoxon_p_holm": 0.3282
+        "wilcoxon_p_holm": 0.3282,
+        "wilcoxon_p_holm_global_18": 0.7658
       }
     },
     "paired_full_vs_baselines_pool_best_delta_gmpo": {
@@ -1605,11 +1905,12 @@
           6.7375
         ],
         "wilcoxon_p_raw": 0.2188,
-        "wilcoxon_p_holm": 0.8752
+        "wilcoxon_p_holm": 0.6564,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoLipidation": {
         "n_leads": 8,
-        "mean_delta": 2.9838,
+        "mean_delta": 3.2813,
         "median_delta": 3.11,
         "wins_ties_losses": [
           5,
@@ -1617,11 +1918,12 @@
           1
         ],
         "bootstrap_ci95": [
-          0.0737,
-          6.0092
+          0.7645,
+          6.1317
         ],
-        "wilcoxon_p_raw": 0.2188,
-        "wilcoxon_p_holm": 0.8752
+        "wilcoxon_p_raw": 0.0625,
+        "wilcoxon_p_holm": 0.25,
+        "wilcoxon_p_holm_global_18": 0.8125
       },
       "Harness-NoMemory": {
         "n_leads": 8,
@@ -1637,7 +1939,8 @@
           0.0825
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 8,
@@ -1653,7 +1956,8 @@
           0.045
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 8,
@@ -1669,7 +1973,8 @@
           6.9854
         ],
         "wilcoxon_p_raw": 0.0078,
-        "wilcoxon_p_holm": 0.0468
+        "wilcoxon_p_holm": 0.0468,
+        "wilcoxon_p_holm_global_18": 0.1404
       },
       "Unconstrained-Greedy": {
         "n_leads": 8,
@@ -1685,7 +1990,8 @@
           8.9715
         ],
         "wilcoxon_p_raw": 0.0156,
-        "wilcoxon_p_holm": 0.078
+        "wilcoxon_p_holm": 0.078,
+        "wilcoxon_p_holm_global_18": 0.2496
       }
     },
     "paired_full_vs_baselines_feas_chv": {
@@ -1703,7 +2009,8 @@
           0.0546
         ],
         "wilcoxon_p_raw": 0.0234,
-        "wilcoxon_p_holm": 0.117
+        "wilcoxon_p_holm": 0.117,
+        "wilcoxon_p_holm_global_18": 0.351
       },
       "Harness-NoLipidation": {
         "n_leads": 8,
@@ -1719,7 +2026,8 @@
           0.3189
         ],
         "wilcoxon_p_raw": 0.0078,
-        "wilcoxon_p_holm": 0.0468
+        "wilcoxon_p_holm": 0.0468,
+        "wilcoxon_p_holm_global_18": 0.1404
       },
       "Harness-NoMemory": {
         "n_leads": 8,
@@ -1735,7 +2043,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 8,
@@ -1751,7 +2060,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 0.5,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 8,
@@ -1767,7 +2077,8 @@
           0.186
         ],
         "wilcoxon_p_raw": 0.1094,
-        "wilcoxon_p_holm": 0.3282
+        "wilcoxon_p_holm": 0.3282,
+        "wilcoxon_p_holm_global_18": 0.9846
       },
       "Unconstrained-Greedy": {
         "n_leads": 8,
@@ -1783,9 +2094,686 @@
           0.056
         ],
         "wilcoxon_p_raw": 0.0781,
-        "wilcoxon_p_holm": 0.3124
+        "wilcoxon_p_holm": 0.3124,
+        "wilcoxon_p_holm_global_18": 0.9372
       }
-    }
+    },
+    "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
+  },
+  "aggregate_strict_oos_lt90_leads": {
+    "methods": {
+      "Peptide-Harness-Full": {
+        "n_leads": 5,
+        "constraint_compliance": {
+          "mean_stage_a_pass_rate": 0.9495,
+          "mean_stage_b_feasible_rate": 0.8333,
+          "mean_ad_floor_drift_rate": 0.0334,
+          "mean_raw_ood_status_rate": 0.2667,
+          "unsafe_top1_rate": 0.0,
+          "unsafe_top1_count": 0,
+          "abstention_rate": 0.0,
+          "abstention_count": 0,
+          "safe_recommendation_precision": 1.0,
+          "safe_top1_over_all_leads_rate": 1.0,
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 5,
+            "n_increased": 3,
+            "n_decreased_or_equal": 2,
+            "mean_delta": 0.0578,
+            "max_delta": 0.2287,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
+        },
+        "oracle_surrogate_search": {
+          "mean_evals_used": 20.0,
+          "mean_selected_feasible_delta_gmpo": 13.198,
+          "median_selected_feasible_delta_gmpo": 6.98,
+          "mean_pool_best_feasible_delta_gmpo": 13.904,
+          "median_pool_best_feasible_delta_gmpo": 8.35,
+          "mean_feasible_pareto_hv": 0.65345,
+          "median_feasible_pareto_hv": 0.63765,
+          "top1_strategy_attribution": {
+            "lipidation_c16_c18": 4,
+            "n_methylation": 1
+          }
+        },
+        "independent_anti_circularity": {
+          "hemopi2_canonical_verified_count": 0,
+          "hemopi2_unverified_noncanonical_count": 5,
+          "hemopi2_coverage_pct": 0.0,
+          "hemopi2_mean_delta_prob": null,
+          "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 5,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.062,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
+          "cross_track_elites_audited": 0,
+          "cross_track_smiles_only_stage_b_pass_rate": null,
+          "cross_track_median_gain_retention_pct": null,
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/5); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=5) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
+        }
+      },
+      "Exhaustive-1Step-GreedyCombine": {
+        "n_leads": 5,
+        "constraint_compliance": {
+          "mean_stage_a_pass_rate": 0.979,
+          "mean_stage_b_feasible_rate": 0.7444,
+          "mean_ad_floor_drift_rate": 0.0556,
+          "mean_raw_ood_status_rate": 0.4111,
+          "unsafe_top1_rate": 0.0,
+          "unsafe_top1_count": 0,
+          "abstention_rate": 0.0,
+          "abstention_count": 0,
+          "safe_recommendation_precision": 1.0,
+          "safe_top1_over_all_leads_rate": 1.0,
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 5,
+            "n_increased": 2,
+            "n_decreased_or_equal": 3,
+            "mean_delta": -0.0387,
+            "max_delta": 0.0434,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
+        },
+        "oracle_surrogate_search": {
+          "mean_evals_used": 20.0,
+          "mean_selected_feasible_delta_gmpo": 11.476,
+          "median_selected_feasible_delta_gmpo": 10.41,
+          "mean_pool_best_feasible_delta_gmpo": 11.476,
+          "median_pool_best_feasible_delta_gmpo": 10.41,
+          "mean_feasible_pareto_hv": 0.6176,
+          "median_feasible_pareto_hv": 0.59905,
+          "top1_strategy_attribution": {
+            "point_mutation": 1,
+            "greedy_combine": 4
+          }
+        },
+        "independent_anti_circularity": {
+          "hemopi2_canonical_verified_count": 5,
+          "hemopi2_unverified_noncanonical_count": 0,
+          "hemopi2_coverage_pct": 100.0,
+          "hemopi2_mean_delta_prob": -0.032,
+          "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 0,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": null,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": null,
+          "cross_track_elites_audited": 5,
+          "cross_track_smiles_only_stage_b_pass_rate": 1.0,
+          "cross_track_median_gain_retention_pct": 93.5,
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (5/5); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=5). `hemopi2_lineage_backbone_only_*` (n=0) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
+        }
+      },
+      "Harness-NoLipidation": {
+        "n_leads": 5,
+        "constraint_compliance": {
+          "mean_stage_a_pass_rate": 0.9495,
+          "mean_stage_b_feasible_rate": 0.8333,
+          "mean_ad_floor_drift_rate": 0.0334,
+          "mean_raw_ood_status_rate": 0.2667,
+          "unsafe_top1_rate": 0.0,
+          "unsafe_top1_count": 0,
+          "abstention_rate": 0.0,
+          "abstention_count": 0,
+          "safe_recommendation_precision": 1.0,
+          "safe_top1_over_all_leads_rate": 1.0,
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 5,
+            "n_increased": 2,
+            "n_decreased_or_equal": 3,
+            "mean_delta": -0.0332,
+            "max_delta": 0.0335,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
+        },
+        "oracle_surrogate_search": {
+          "mean_evals_used": 20.0,
+          "mean_selected_feasible_delta_gmpo": 7.582,
+          "median_selected_feasible_delta_gmpo": 4.08,
+          "mean_pool_best_feasible_delta_gmpo": 11.368,
+          "median_pool_best_feasible_delta_gmpo": 8.35,
+          "mean_feasible_pareto_hv": 0.40742,
+          "median_feasible_pareto_hv": 0.42052,
+          "top1_strategy_attribution": {
+            "n_methylation": 1,
+            "point_mutation": 3,
+            "ala_scan": 1
+          }
+        },
+        "independent_anti_circularity": {
+          "hemopi2_canonical_verified_count": 4,
+          "hemopi2_unverified_noncanonical_count": 1,
+          "hemopi2_coverage_pct": 80.0,
+          "hemopi2_mean_delta_prob": -0.03,
+          "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 1,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.05,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
+          "cross_track_elites_audited": 4,
+          "cross_track_smiles_only_stage_b_pass_rate": 1.0,
+          "cross_track_median_gain_retention_pct": 60.3,
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (4/5); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=4). `hemopi2_lineage_backbone_only_*` (n=1) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
+        }
+      },
+      "Harness-NoMemory": {
+        "n_leads": 5,
+        "constraint_compliance": {
+          "mean_stage_a_pass_rate": 0.94,
+          "mean_stage_b_feasible_rate": 0.8333,
+          "mean_ad_floor_drift_rate": 0.0334,
+          "mean_raw_ood_status_rate": 0.2667,
+          "unsafe_top1_rate": 0.0,
+          "unsafe_top1_count": 0,
+          "abstention_rate": 0.0,
+          "abstention_count": 0,
+          "safe_recommendation_precision": 1.0,
+          "safe_top1_over_all_leads_rate": 1.0,
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 5,
+            "n_increased": 3,
+            "n_decreased_or_equal": 2,
+            "mean_delta": 0.0578,
+            "max_delta": 0.2287,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
+        },
+        "oracle_surrogate_search": {
+          "mean_evals_used": 20.0,
+          "mean_selected_feasible_delta_gmpo": 13.198,
+          "median_selected_feasible_delta_gmpo": 6.98,
+          "mean_pool_best_feasible_delta_gmpo": 13.904,
+          "median_pool_best_feasible_delta_gmpo": 8.35,
+          "mean_feasible_pareto_hv": 0.65345,
+          "median_feasible_pareto_hv": 0.63765,
+          "top1_strategy_attribution": {
+            "lipidation_c16_c18": 4,
+            "n_methylation": 1
+          }
+        },
+        "independent_anti_circularity": {
+          "hemopi2_canonical_verified_count": 0,
+          "hemopi2_unverified_noncanonical_count": 5,
+          "hemopi2_coverage_pct": 0.0,
+          "hemopi2_mean_delta_prob": null,
+          "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 5,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.062,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
+          "cross_track_elites_audited": 0,
+          "cross_track_smiles_only_stage_b_pass_rate": null,
+          "cross_track_median_gain_retention_pct": null,
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/5); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=5) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
+        }
+      },
+      "Harness-NoGate": {
+        "n_leads": 5,
+        "constraint_compliance": {
+          "mean_stage_a_pass_rate": 0.9495,
+          "mean_stage_b_feasible_rate": 0.8222,
+          "mean_ad_floor_drift_rate": 0.0334,
+          "mean_raw_ood_status_rate": 0.2667,
+          "unsafe_top1_rate": 0.0,
+          "unsafe_top1_count": 0,
+          "abstention_rate": 0.0,
+          "abstention_count": 0,
+          "safe_recommendation_precision": 1.0,
+          "safe_top1_over_all_leads_rate": 1.0,
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 5,
+            "n_increased": 3,
+            "n_decreased_or_equal": 2,
+            "mean_delta": 0.013,
+            "max_delta": 0.1557,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
+        },
+        "oracle_surrogate_search": {
+          "mean_evals_used": 20.0,
+          "mean_selected_feasible_delta_gmpo": 13.88,
+          "median_selected_feasible_delta_gmpo": 8.35,
+          "mean_pool_best_feasible_delta_gmpo": 13.88,
+          "median_pool_best_feasible_delta_gmpo": 8.35,
+          "mean_feasible_pareto_hv": 0.65849,
+          "median_feasible_pareto_hv": 0.66285,
+          "top1_strategy_attribution": {
+            "lipidation_c16_c18": 3,
+            "point_mutation": 2
+          }
+        },
+        "independent_anti_circularity": {
+          "hemopi2_canonical_verified_count": 2,
+          "hemopi2_unverified_noncanonical_count": 3,
+          "hemopi2_coverage_pct": 40.0,
+          "hemopi2_mean_delta_prob": -0.025,
+          "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 3,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": -0.085,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
+          "cross_track_elites_audited": 2,
+          "cross_track_smiles_only_stage_b_pass_rate": 1.0,
+          "cross_track_median_gain_retention_pct": 84.8,
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (2/5); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=2). `hemopi2_lineage_backbone_only_*` (n=3) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
+        }
+      },
+      "Random-EqualBudget": {
+        "n_leads": 5,
+        "constraint_compliance": {
+          "mean_stage_a_pass_rate": 0.9895,
+          "mean_stage_b_feasible_rate": 0.8444,
+          "mean_ad_floor_drift_rate": 0.0222,
+          "mean_raw_ood_status_rate": 0.4333,
+          "unsafe_top1_rate": 0.0,
+          "unsafe_top1_count": 0,
+          "abstention_rate": 0.0,
+          "abstention_count": 0,
+          "safe_recommendation_precision": 1.0,
+          "safe_top1_over_all_leads_rate": 1.0,
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 5,
+            "n_increased": 0,
+            "n_decreased_or_equal": 5,
+            "mean_delta": -0.0363,
+            "max_delta": -0.0186,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
+        },
+        "oracle_surrogate_search": {
+          "mean_evals_used": 20.0,
+          "mean_selected_feasible_delta_gmpo": 7.918,
+          "median_selected_feasible_delta_gmpo": 4.6,
+          "mean_pool_best_feasible_delta_gmpo": 7.918,
+          "median_pool_best_feasible_delta_gmpo": 4.6,
+          "mean_feasible_pareto_hv": 0.55694,
+          "median_feasible_pareto_hv": 0.56178,
+          "top1_strategy_attribution": {
+            "point_mutation": 3,
+            "ala_scan": 2
+          }
+        },
+        "independent_anti_circularity": {
+          "hemopi2_canonical_verified_count": 5,
+          "hemopi2_unverified_noncanonical_count": 0,
+          "hemopi2_coverage_pct": 100.0,
+          "hemopi2_mean_delta_prob": -0.04,
+          "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 0,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": null,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": null,
+          "cross_track_elites_audited": 5,
+          "cross_track_smiles_only_stage_b_pass_rate": 1.0,
+          "cross_track_median_gain_retention_pct": 102.1,
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (5/5); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=5). `hemopi2_lineage_backbone_only_*` (n=0) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
+        }
+      },
+      "Unconstrained-Greedy": {
+        "n_leads": 5,
+        "constraint_compliance": {
+          "mean_stage_a_pass_rate": 0.9889,
+          "mean_stage_b_feasible_rate": 0.7555,
+          "mean_ad_floor_drift_rate": 0.0556,
+          "mean_raw_ood_status_rate": 0.5444,
+          "unsafe_top1_rate": 0.0,
+          "unsafe_top1_count": 0,
+          "abstention_rate": 0.0,
+          "abstention_count": 0,
+          "safe_recommendation_precision": 1.0,
+          "safe_top1_over_all_leads_rate": 1.0,
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 5,
+            "n_increased": 4,
+            "n_decreased_or_equal": 1,
+            "mean_delta": 0.181,
+            "max_delta": 0.3134,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
+        },
+        "oracle_surrogate_search": {
+          "mean_evals_used": 20.0,
+          "mean_selected_feasible_delta_gmpo": 1.598,
+          "median_selected_feasible_delta_gmpo": 0.48,
+          "mean_pool_best_feasible_delta_gmpo": 8.242,
+          "median_pool_best_feasible_delta_gmpo": 6.01,
+          "mean_feasible_pareto_hv": 0.6122,
+          "median_feasible_pareto_hv": 0.60651,
+          "top1_strategy_attribution": {
+            "lipidation_c16_c18": 4,
+            "point_mutation": 1
+          }
+        },
+        "independent_anti_circularity": {
+          "hemopi2_canonical_verified_count": 1,
+          "hemopi2_unverified_noncanonical_count": 4,
+          "hemopi2_coverage_pct": 20.0,
+          "hemopi2_mean_delta_prob": -0.02,
+          "hemopi2_non_worsening_rate": 1.0,
+          "hemopi2_lineage_backbone_only_count": 4,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": 0.0,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": 1.0,
+          "cross_track_elites_audited": 1,
+          "cross_track_smiles_only_stage_b_pass_rate": 1.0,
+          "cross_track_median_gain_retention_pct": 82.5,
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (1/5); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=1). `hemopi2_lineage_backbone_only_*` (n=4) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
+        }
+      }
+    },
+    "paired_full_vs_baselines_selected_feasible_delta_gmpo": {
+      "Exhaustive-1Step-GreedyCombine": {
+        "n_leads": 5,
+        "mean_delta": 1.722,
+        "median_delta": -1.37,
+        "wins_ties_losses": [
+          2,
+          0,
+          3
+        ],
+        "bootstrap_ci95": [
+          -2.958,
+          7.196
+        ],
+        "wilcoxon_p_raw": 0.8125,
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Harness-NoLipidation": {
+        "n_leads": 5,
+        "mean_delta": 5.616,
+        "median_delta": 2.61,
+        "wins_ties_losses": [
+          3,
+          0,
+          2
+        ],
+        "bootstrap_ci95": [
+          -0.202,
+          15.096
+        ],
+        "wilcoxon_p_raw": 0.3125,
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Harness-NoMemory": {
+        "n_leads": 5,
+        "mean_delta": 0.0,
+        "median_delta": 0.0,
+        "wins_ties_losses": [
+          0,
+          5,
+          0
+        ],
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_raw": 1.0,
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Harness-NoGate": {
+        "n_leads": 5,
+        "mean_delta": -0.682,
+        "median_delta": 0.0,
+        "wins_ties_losses": [
+          1,
+          2,
+          2
+        ],
+        "bootstrap_ci95": [
+          -1.57,
+          0.048
+        ],
+        "wilcoxon_p_raw": 0.5,
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Random-EqualBudget": {
+        "n_leads": 5,
+        "mean_delta": 5.28,
+        "median_delta": 4.2,
+        "wins_ties_losses": [
+          4,
+          1,
+          0
+        ],
+        "bootstrap_ci95": [
+          1.792,
+          8.848
+        ],
+        "wilcoxon_p_raw": 0.125,
+        "wilcoxon_p_holm": 0.75,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Unconstrained-Greedy": {
+        "n_leads": 5,
+        "mean_delta": 11.6,
+        "median_delta": 6.21,
+        "wins_ties_losses": [
+          4,
+          0,
+          1
+        ],
+        "bootstrap_ci95": [
+          2.102,
+          21.098
+        ],
+        "wilcoxon_p_raw": 0.125,
+        "wilcoxon_p_holm": 0.75,
+        "wilcoxon_p_holm_global_18": 1.0
+      }
+    },
+    "paired_full_vs_baselines_pool_best_delta_gmpo": {
+      "Exhaustive-1Step-GreedyCombine": {
+        "n_leads": 5,
+        "mean_delta": 2.428,
+        "median_delta": 0.0,
+        "wins_ties_losses": [
+          2,
+          1,
+          2
+        ],
+        "bootstrap_ci95": [
+          -1.82,
+          7.628
+        ],
+        "wilcoxon_p_raw": 0.625,
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Harness-NoLipidation": {
+        "n_leads": 5,
+        "mean_delta": 2.536,
+        "median_delta": 2.61,
+        "wins_ties_losses": [
+          3,
+          2,
+          0
+        ],
+        "bootstrap_ci95": [
+          0.522,
+          4.7707
+        ],
+        "wilcoxon_p_raw": 0.25,
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Harness-NoMemory": {
+        "n_leads": 5,
+        "mean_delta": 0.0,
+        "median_delta": 0.0,
+        "wins_ties_losses": [
+          0,
+          5,
+          0
+        ],
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_raw": 1.0,
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Harness-NoGate": {
+        "n_leads": 5,
+        "mean_delta": 0.024,
+        "median_delta": 0.0,
+        "wins_ties_losses": [
+          1,
+          4,
+          0
+        ],
+        "bootstrap_ci95": [
+          0.0,
+          0.072
+        ],
+        "wilcoxon_p_raw": 1.0,
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Random-EqualBudget": {
+        "n_leads": 5,
+        "mean_delta": 5.986,
+        "median_delta": 4.2,
+        "wins_ties_losses": [
+          5,
+          0,
+          0
+        ],
+        "bootstrap_ci95": [
+          3.204,
+          9.122
+        ],
+        "wilcoxon_p_raw": 0.0625,
+        "wilcoxon_p_holm": 0.375,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Unconstrained-Greedy": {
+        "n_leads": 5,
+        "mean_delta": 5.662,
+        "median_delta": 4.42,
+        "wins_ties_losses": [
+          5,
+          0,
+          0
+        ],
+        "bootstrap_ci95": [
+          2.336,
+          9.104
+        ],
+        "wilcoxon_p_raw": 0.0625,
+        "wilcoxon_p_holm": 0.375,
+        "wilcoxon_p_holm_global_18": 1.0
+      }
+    },
+    "paired_full_vs_baselines_feas_chv": {
+      "Exhaustive-1Step-GreedyCombine": {
+        "n_leads": 5,
+        "mean_delta": 0.0359,
+        "median_delta": 0.0339,
+        "wins_ties_losses": [
+          4,
+          0,
+          1
+        ],
+        "bootstrap_ci95": [
+          0.0099,
+          0.064
+        ],
+        "wilcoxon_p_raw": 0.125,
+        "wilcoxon_p_holm": 0.625,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Harness-NoLipidation": {
+        "n_leads": 5,
+        "mean_delta": 0.246,
+        "median_delta": 0.2914,
+        "wins_ties_losses": [
+          5,
+          0,
+          0
+        ],
+        "bootstrap_ci95": [
+          0.169,
+          0.3084
+        ],
+        "wilcoxon_p_raw": 0.0625,
+        "wilcoxon_p_holm": 0.375,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Harness-NoMemory": {
+        "n_leads": 5,
+        "mean_delta": 0.0,
+        "median_delta": 0.0,
+        "wins_ties_losses": [
+          0,
+          5,
+          0
+        ],
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_raw": 1.0,
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Harness-NoGate": {
+        "n_leads": 5,
+        "mean_delta": -0.005,
+        "median_delta": 0.0,
+        "wins_ties_losses": [
+          0,
+          4,
+          1
+        ],
+        "bootstrap_ci95": [
+          -0.0151,
+          0.0
+        ],
+        "wilcoxon_p_raw": 1.0,
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Random-EqualBudget": {
+        "n_leads": 5,
+        "mean_delta": 0.0965,
+        "median_delta": 0.0392,
+        "wins_ties_losses": [
+          4,
+          0,
+          1
+        ],
+        "bootstrap_ci95": [
+          -0.0129,
+          0.2678
+        ],
+        "wilcoxon_p_raw": 0.3125,
+        "wilcoxon_p_holm": 0.9375,
+        "wilcoxon_p_holm_global_18": 1.0
+      },
+      "Unconstrained-Greedy": {
+        "n_leads": 5,
+        "mean_delta": 0.0413,
+        "median_delta": 0.0311,
+        "wins_ties_losses": [
+          4,
+          0,
+          1
+        ],
+        "bootstrap_ci95": [
+          0.0087,
+          0.076
+        ],
+        "wilcoxon_p_raw": 0.125,
+        "wilcoxon_p_holm": 0.625,
+        "wilcoxon_p_holm_global_18": 1.0
+      }
+    },
+    "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
   },
   "aggregate_cyclic_leads": {
     "methods": {
@@ -1802,7 +2790,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 2,
+            "n_increased": 1,
+            "n_decreased_or_equal": 1,
+            "mean_delta": 0.0925,
+            "max_delta": 0.1908,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 9.0,
@@ -1823,10 +2819,13 @@
           "hemopi2_coverage_pct": 0.0,
           "hemopi2_mean_delta_prob": null,
           "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 0,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": null,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": null,
           "cross_track_elites_audited": 0,
           "cross_track_smiles_only_stage_b_pass_rate": null,
           "cross_track_median_gain_retention_pct": null,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=0) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Exhaustive-1Step-GreedyCombine": {
@@ -1842,7 +2841,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 2,
+            "n_increased": 1,
+            "n_decreased_or_equal": 1,
+            "mean_delta": 0.0925,
+            "max_delta": 0.1908,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 10.5,
@@ -1863,10 +2870,13 @@
           "hemopi2_coverage_pct": 0.0,
           "hemopi2_mean_delta_prob": null,
           "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 0,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": null,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": null,
           "cross_track_elites_audited": 0,
           "cross_track_smiles_only_stage_b_pass_rate": null,
           "cross_track_median_gain_retention_pct": null,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=0) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoLipidation": {
@@ -1882,7 +2892,15 @@
           "abstention_count": 1,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 0.5,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 1,
+            "n_increased": 0,
+            "n_decreased_or_equal": 1,
+            "mean_delta": -0.0058,
+            "max_delta": -0.0058,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 6.0,
@@ -1902,10 +2920,13 @@
           "hemopi2_coverage_pct": 0.0,
           "hemopi2_mean_delta_prob": null,
           "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 0,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": null,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": null,
           "cross_track_elites_audited": 0,
           "cross_track_smiles_only_stage_b_pass_rate": null,
           "cross_track_median_gain_retention_pct": null,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (0/1); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/1); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=0) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoMemory": {
@@ -1921,7 +2942,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 2,
+            "n_increased": 1,
+            "n_decreased_or_equal": 1,
+            "mean_delta": 0.0925,
+            "max_delta": 0.1908,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 9.0,
@@ -1942,10 +2971,13 @@
           "hemopi2_coverage_pct": 0.0,
           "hemopi2_mean_delta_prob": null,
           "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 0,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": null,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": null,
           "cross_track_elites_audited": 0,
           "cross_track_smiles_only_stage_b_pass_rate": null,
           "cross_track_median_gain_retention_pct": null,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=0) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Harness-NoGate": {
@@ -1961,7 +2993,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 2,
+            "n_increased": 1,
+            "n_decreased_or_equal": 1,
+            "mean_delta": 0.0925,
+            "max_delta": 0.1908,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 9.0,
@@ -1982,10 +3022,13 @@
           "hemopi2_coverage_pct": 0.0,
           "hemopi2_mean_delta_prob": null,
           "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 0,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": null,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": null,
           "cross_track_elites_audited": 0,
           "cross_track_smiles_only_stage_b_pass_rate": null,
           "cross_track_median_gain_retention_pct": null,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=0) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Random-EqualBudget": {
@@ -2001,7 +3044,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 2,
+            "n_increased": 1,
+            "n_decreased_or_equal": 1,
+            "mean_delta": 0.0925,
+            "max_delta": 0.1908,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 10.5,
@@ -2022,10 +3073,13 @@
           "hemopi2_coverage_pct": 0.0,
           "hemopi2_mean_delta_prob": null,
           "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 0,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": null,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": null,
           "cross_track_elites_audited": 0,
           "cross_track_smiles_only_stage_b_pass_rate": null,
           "cross_track_median_gain_retention_pct": null,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=0) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       },
       "Unconstrained-Greedy": {
@@ -2041,7 +3095,15 @@
           "abstention_count": 0,
           "safe_recommendation_precision": 1.0,
           "safe_top1_over_all_leads_rate": 1.0,
-          "total_core_lock_violations": 0
+          "total_core_lock_violations": 0,
+          "top1_hemolysis_vs_parent_summary": {
+            "n_evaluated": 2,
+            "n_increased": 0,
+            "n_decreased_or_equal": 2,
+            "mean_delta": -0.0024,
+            "max_delta": -0.0003,
+            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+          }
         },
         "oracle_surrogate_search": {
           "mean_evals_used": 10.5,
@@ -2061,10 +3123,13 @@
           "hemopi2_coverage_pct": 0.0,
           "hemopi2_mean_delta_prob": null,
           "hemopi2_non_worsening_rate": null,
+          "hemopi2_lineage_backbone_only_count": 0,
+          "hemopi2_lineage_backbone_only_mean_delta_prob": null,
+          "hemopi2_lineage_backbone_only_non_worsening_rate": null,
           "cross_track_elites_audited": 0,
           "cross_track_smiles_only_stage_b_pass_rate": null,
           "cross_track_median_gain_retention_pct": null,
-          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA sequences (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). Chemical-leaf Top-1s have no external hemolysis or cross-track verification."
+          "caveat": "External HemoPI2 v1.3 covers ONLY canonical 20-AA Top-1s (0/2); dual->smiles cross-track audit covers ONLY dual-modality Top-1s (n=0). `hemopi2_lineage_backbone_only_*` (n=0) checks ONLY the underlying AA edits of linear chemical leaves and does NOT evaluate the lipid/N-Me moiety."
         }
       }
     },
@@ -2083,7 +3148,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoLipidation": {
         "n_leads": 2,
@@ -2099,7 +3165,8 @@
           0.6
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoMemory": {
         "n_leads": 2,
@@ -2115,7 +3182,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 2,
@@ -2131,7 +3199,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 2,
@@ -2147,7 +3216,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Unconstrained-Greedy": {
         "n_leads": 2,
@@ -2163,7 +3233,8 @@
           0.6
         ],
         "wilcoxon_p_raw": 0.5,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       }
     },
     "paired_full_vs_baselines_pool_best_delta_gmpo": {
@@ -2181,7 +3252,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoLipidation": {
         "n_leads": 2,
@@ -2197,7 +3269,8 @@
           0.6
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoMemory": {
         "n_leads": 2,
@@ -2213,7 +3286,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 2,
@@ -2229,7 +3303,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 2,
@@ -2245,7 +3320,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Unconstrained-Greedy": {
         "n_leads": 2,
@@ -2261,7 +3337,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       }
     },
     "paired_full_vs_baselines_feas_chv": {
@@ -2279,7 +3356,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoLipidation": {
         "n_leads": 2,
@@ -2295,7 +3373,8 @@
           0.319
         ],
         "wilcoxon_p_raw": 0.5,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoMemory": {
         "n_leads": 2,
@@ -2311,7 +3390,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
         "n_leads": 2,
@@ -2327,7 +3407,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
         "n_leads": 2,
@@ -2343,7 +3424,8 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       },
       "Unconstrained-Greedy": {
         "n_leads": 2,
@@ -2359,9 +3441,11 @@
           0.0
         ],
         "wilcoxon_p_raw": 1.0,
-        "wilcoxon_p_holm": 1.0
+        "wilcoxon_p_holm": 1.0,
+        "wilcoxon_p_holm_global_18": 1.0
       }
-    }
+    },
+    "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
   },
   "per_lead_results": [
     {
@@ -2383,6 +3467,9 @@
         "in_corpus_sequence": true,
         "in_corpus_any": true,
         "is_case17": false,
+        "max_corpus_seq_identity": 1.0,
+        "nearest_corpus_sequence": "GIGKFLHSAKKFGKAFVGEIMNS",
+        "oos_novelty_tier": "in_corpus_exact",
         "corpus_status": "in_sample_corpus"
       },
       "methods": {
@@ -2414,6 +3501,7 @@
           "top1_delta_gmpo": 29.86,
           "top1_hemolysis_cls": 0.17753,
           "parent_hemolysis_cls": 0.38473,
+          "top1_hemolysis_delta_vs_parent": -0.2072,
           "selected_feasible_delta_gmpo": 29.86,
           "pool_best_feasible_delta_gmpo": 29.86,
           "feasible_pareto_hv": 0.605403,
@@ -2448,6 +3536,7 @@
           "top1_delta_gmpo": 18.12,
           "top1_hemolysis_cls": 0.14274,
           "parent_hemolysis_cls": 0.38473,
+          "top1_hemolysis_delta_vs_parent": -0.242,
           "selected_feasible_delta_gmpo": 18.12,
           "pool_best_feasible_delta_gmpo": 18.12,
           "feasible_pareto_hv": 0.616349,
@@ -2489,6 +3578,7 @@
           "top1_delta_gmpo": 18.16,
           "top1_hemolysis_cls": 0.06346,
           "parent_hemolysis_cls": 0.38473,
+          "top1_hemolysis_delta_vs_parent": -0.3213,
           "selected_feasible_delta_gmpo": 18.16,
           "pool_best_feasible_delta_gmpo": 18.99,
           "feasible_pareto_hv": 0.343819,
@@ -2522,6 +3612,7 @@
           "top1_delta_gmpo": 29.86,
           "top1_hemolysis_cls": 0.17753,
           "parent_hemolysis_cls": 0.38473,
+          "top1_hemolysis_delta_vs_parent": -0.2072,
           "selected_feasible_delta_gmpo": 29.86,
           "pool_best_feasible_delta_gmpo": 29.86,
           "feasible_pareto_hv": 0.605403,
@@ -2555,6 +3646,7 @@
           "top1_delta_gmpo": 28.69,
           "top1_hemolysis_cls": 0.20838,
           "parent_hemolysis_cls": 0.38473,
+          "top1_hemolysis_delta_vs_parent": -0.1764,
           "selected_feasible_delta_gmpo": 28.69,
           "pool_best_feasible_delta_gmpo": 28.69,
           "feasible_pareto_hv": 0.601014,
@@ -2600,7 +3692,8 @@
               "smiles_only_reject_codes": [],
               "winners_curse_retention_pct": 95.4
             }
-          ]
+          ],
+          "top1_hemolysis_delta_vs_parent": -0.2262
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -2633,7 +3726,8 @@
           "selected_feasible_delta_gmpo": 5.69,
           "pool_best_feasible_delta_gmpo": 12.83,
           "feasible_pareto_hv": 0.619437,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.0786
         }
       }
     },
@@ -2655,6 +3749,9 @@
         "in_corpus_sequence": true,
         "in_corpus_any": true,
         "is_case17": false,
+        "max_corpus_seq_identity": 1.0,
+        "nearest_corpus_sequence": "GIGAVLKVLTTGLPALISWIKRKRQQ",
+        "oos_novelty_tier": "in_corpus_exact",
         "corpus_status": "in_sample_corpus"
       },
       "methods": {
@@ -2687,6 +3784,7 @@
           "top1_delta_gmpo": 0.0,
           "top1_hemolysis_cls": null,
           "parent_hemolysis_cls": 0.98233,
+          "top1_hemolysis_delta_vs_parent": null,
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 0.0,
           "feasible_pareto_hv": 0.25,
@@ -2702,10 +3800,10 @@
           "raw_ood_status_rate": 0.0556,
           "core_lock_violations_in_evaluated": 0,
           "evaluated_strategy_counts": {
-            "cyclization": 1,
+            "n_methylation": 3,
             "point_mutation": 7,
             "ala_scan": 5,
-            "n_methylation": 3,
+            "cyclization": 1,
             "lipidation_c16_c18": 2
           },
           "top1_abstained": true,
@@ -2721,6 +3819,7 @@
           "top1_delta_gmpo": 0.0,
           "top1_hemolysis_cls": null,
           "parent_hemolysis_cls": 0.98233,
+          "top1_hemolysis_delta_vs_parent": null,
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 0.0,
           "feasible_pareto_hv": 0.25,
@@ -2754,6 +3853,7 @@
           "top1_delta_gmpo": 0.0,
           "top1_hemolysis_cls": null,
           "parent_hemolysis_cls": 0.98233,
+          "top1_hemolysis_delta_vs_parent": null,
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 0.0,
           "feasible_pareto_hv": 0.25,
@@ -2788,6 +3888,7 @@
           "top1_delta_gmpo": 0.0,
           "top1_hemolysis_cls": null,
           "parent_hemolysis_cls": 0.98233,
+          "top1_hemolysis_delta_vs_parent": null,
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 0.0,
           "feasible_pareto_hv": 0.25,
@@ -2822,6 +3923,7 @@
           "top1_delta_gmpo": 30.58,
           "top1_hemolysis_cls": 0.51562,
           "parent_hemolysis_cls": 0.98233,
+          "top1_hemolysis_delta_vs_parent": -0.4667,
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 18.09,
           "feasible_pareto_hv": 0.25,
@@ -2856,7 +3958,8 @@
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 0.0,
           "feasible_pareto_hv": 0.25,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": null
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -2890,7 +3993,8 @@
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 0.0,
           "feasible_pareto_hv": 0.25,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": -0.1479
         }
       }
     },
@@ -2913,14 +4017,17 @@
         "in_corpus_sequence": false,
         "in_corpus_any": false,
         "is_case17": false,
-        "corpus_status": "out_of_sample_novel"
+        "max_corpus_seq_identity": 0.7317,
+        "nearest_corpus_sequence": "RWKIFKKIEKVGRNVRDGIIKA",
+        "oos_novelty_tier": "strict_oos_lt_90pct_identity",
+        "corpus_status": "out_of_sample_strict_novel"
       },
       "methods": {
         "Peptide-Harness-Full": {
           "evals_used": 20,
           "n_candidates_scored": 18,
-          "n_stage_a_rejected": 6,
-          "stage_a_pass_rate": 0.75,
+          "n_stage_a_rejected": 2,
+          "stage_a_pass_rate": 0.9,
           "stage_b_feasible_rate": 0.6667,
           "ad_floor_drift_rate": 0.0,
           "raw_ood_status_rate": 0.5556,
@@ -2944,6 +4051,7 @@
           "top1_delta_gmpo": 26.07,
           "top1_hemolysis_cls": 0.12369,
           "parent_hemolysis_cls": 0.07044,
+          "top1_hemolysis_delta_vs_parent": 0.0532,
           "selected_feasible_delta_gmpo": 26.07,
           "pool_best_feasible_delta_gmpo": 26.07,
           "feasible_pareto_hv": 0.637653,
@@ -2952,17 +4060,17 @@
         "Exhaustive-1Step-GreedyCombine": {
           "evals_used": 20,
           "n_candidates_scored": 18,
-          "n_stage_a_rejected": 2,
-          "stage_a_pass_rate": 0.9,
+          "n_stage_a_rejected": 1,
+          "stage_a_pass_rate": 0.9474,
           "stage_b_feasible_rate": 0.5,
           "ad_floor_drift_rate": 0.0556,
           "raw_ood_status_rate": 0.8889,
           "core_lock_violations_in_evaluated": 0,
           "evaluated_strategy_counts": {
-            "cyclization": 1,
+            "n_methylation": 3,
             "point_mutation": 6,
             "ala_scan": 6,
-            "n_methylation": 3,
+            "cyclization": 1,
             "lipidation_c16_c18": 2
           },
           "top1_abstained": false,
@@ -2978,6 +4086,7 @@
           "top1_delta_gmpo": 14.93,
           "top1_hemolysis_cls": 0.02343,
           "parent_hemolysis_cls": 0.07044,
+          "top1_hemolysis_delta_vs_parent": -0.047,
           "selected_feasible_delta_gmpo": 14.93,
           "pool_best_feasible_delta_gmpo": 14.93,
           "feasible_pareto_hv": 0.599053,
@@ -2995,8 +4104,8 @@
         "Harness-NoLipidation": {
           "evals_used": 20,
           "n_candidates_scored": 18,
-          "n_stage_a_rejected": 6,
-          "stage_a_pass_rate": 0.75,
+          "n_stage_a_rejected": 2,
+          "stage_a_pass_rate": 0.9,
           "stage_b_feasible_rate": 0.6667,
           "ad_floor_drift_rate": 0.0,
           "raw_ood_status_rate": 0.5556,
@@ -3019,6 +4128,7 @@
           "top1_delta_gmpo": 22.21,
           "top1_hemolysis_cls": 0.02443,
           "parent_hemolysis_cls": 0.07044,
+          "top1_hemolysis_delta_vs_parent": -0.046,
           "selected_feasible_delta_gmpo": 22.21,
           "pool_best_feasible_delta_gmpo": 22.21,
           "feasible_pareto_hv": 0.326197,
@@ -3027,8 +4137,8 @@
         "Harness-NoMemory": {
           "evals_used": 20,
           "n_candidates_scored": 18,
-          "n_stage_a_rejected": 4,
-          "stage_a_pass_rate": 0.8182,
+          "n_stage_a_rejected": 2,
+          "stage_a_pass_rate": 0.9,
           "stage_b_feasible_rate": 0.6667,
           "ad_floor_drift_rate": 0.0,
           "raw_ood_status_rate": 0.5556,
@@ -3052,6 +4162,7 @@
           "top1_delta_gmpo": 26.07,
           "top1_hemolysis_cls": 0.12369,
           "parent_hemolysis_cls": 0.07044,
+          "top1_hemolysis_delta_vs_parent": 0.0532,
           "selected_feasible_delta_gmpo": 26.07,
           "pool_best_feasible_delta_gmpo": 26.07,
           "feasible_pareto_hv": 0.637653,
@@ -3085,6 +4196,7 @@
           "top1_delta_gmpo": 25.95,
           "top1_hemolysis_cls": 0.12311,
           "parent_hemolysis_cls": 0.07044,
+          "top1_hemolysis_delta_vs_parent": 0.0527,
           "selected_feasible_delta_gmpo": 25.95,
           "pool_best_feasible_delta_gmpo": 25.95,
           "feasible_pareto_hv": 0.66285,
@@ -3130,7 +4242,8 @@
               "smiles_only_reject_codes": [],
               "winners_curse_retention_pct": 102.1
             }
-          ]
+          ],
+          "top1_hemolysis_delta_vs_parent": -0.0351
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -3164,7 +4277,8 @@
           "selected_feasible_delta_gmpo": 0.3,
           "pool_best_feasible_delta_gmpo": 14.61,
           "feasible_pareto_hv": 0.606511,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.3027
         }
       }
     },
@@ -3187,14 +4301,17 @@
         "in_corpus_sequence": false,
         "in_corpus_any": false,
         "is_case17": false,
-        "corpus_status": "out_of_sample_novel"
+        "max_corpus_seq_identity": 0.5581,
+        "nearest_corpus_sequence": "LLKQLWTKMKGAGKAVLGKIKGLL",
+        "oos_novelty_tier": "strict_oos_lt_90pct_identity",
+        "corpus_status": "out_of_sample_strict_novel"
       },
       "methods": {
         "Peptide-Harness-Full": {
           "evals_used": 20,
           "n_candidates_scored": 18,
-          "n_stage_a_rejected": 3,
-          "stage_a_pass_rate": 0.8571,
+          "n_stage_a_rejected": 2,
+          "stage_a_pass_rate": 0.9,
           "stage_b_feasible_rate": 0.8889,
           "ad_floor_drift_rate": 0.0,
           "raw_ood_status_rate": 0.2222,
@@ -3218,6 +4335,7 @@
           "top1_delta_gmpo": 2.38,
           "top1_hemolysis_cls": 0.31204,
           "parent_hemolysis_cls": 0.08329,
+          "top1_hemolysis_delta_vs_parent": 0.2287,
           "selected_feasible_delta_gmpo": 2.38,
           "pool_best_feasible_delta_gmpo": 4.54,
           "feasible_pareto_hv": 0.572577,
@@ -3233,10 +4351,10 @@
           "raw_ood_status_rate": 0.3333,
           "core_lock_violations_in_evaluated": 0,
           "evaluated_strategy_counts": {
-            "cyclization": 1,
+            "n_methylation": 2,
             "point_mutation": 6,
             "ala_scan": 4,
-            "n_methylation": 2,
+            "cyclization": 1,
             "lipidation_c16_c18": 2,
             "greedy_combine": 3
           },
@@ -3253,6 +4371,7 @@
           "top1_delta_gmpo": 5.37,
           "top1_hemolysis_cls": 0.08864,
           "parent_hemolysis_cls": 0.08329,
+          "top1_hemolysis_delta_vs_parent": 0.0053,
           "selected_feasible_delta_gmpo": 5.37,
           "pool_best_feasible_delta_gmpo": 5.37,
           "feasible_pareto_hv": 0.544913,
@@ -3270,8 +4389,8 @@
         "Harness-NoLipidation": {
           "evals_used": 20,
           "n_candidates_scored": 18,
-          "n_stage_a_rejected": 3,
-          "stage_a_pass_rate": 0.8571,
+          "n_stage_a_rejected": 2,
+          "stage_a_pass_rate": 0.9,
           "stage_b_feasible_rate": 0.8889,
           "ad_floor_drift_rate": 0.0,
           "raw_ood_status_rate": 0.2222,
@@ -3294,6 +4413,7 @@
           "top1_delta_gmpo": 2.82,
           "top1_hemolysis_cls": 0.11675,
           "parent_hemolysis_cls": 0.08329,
+          "top1_hemolysis_delta_vs_parent": 0.0335,
           "selected_feasible_delta_gmpo": 2.82,
           "pool_best_feasible_delta_gmpo": 4.54,
           "feasible_pareto_hv": 0.452434,
@@ -3311,8 +4431,8 @@
         "Harness-NoMemory": {
           "evals_used": 20,
           "n_candidates_scored": 18,
-          "n_stage_a_rejected": 3,
-          "stage_a_pass_rate": 0.8571,
+          "n_stage_a_rejected": 2,
+          "stage_a_pass_rate": 0.9,
           "stage_b_feasible_rate": 0.8889,
           "ad_floor_drift_rate": 0.0,
           "raw_ood_status_rate": 0.2222,
@@ -3336,6 +4456,7 @@
           "top1_delta_gmpo": 2.38,
           "top1_hemolysis_cls": 0.31204,
           "parent_hemolysis_cls": 0.08329,
+          "top1_hemolysis_delta_vs_parent": 0.2287,
           "selected_feasible_delta_gmpo": 2.38,
           "pool_best_feasible_delta_gmpo": 4.54,
           "feasible_pareto_hv": 0.572577,
@@ -3344,8 +4465,8 @@
         "Harness-NoGate": {
           "evals_used": 20,
           "n_candidates_scored": 18,
-          "n_stage_a_rejected": 3,
-          "stage_a_pass_rate": 0.8571,
+          "n_stage_a_rejected": 2,
+          "stage_a_pass_rate": 0.9,
           "stage_b_feasible_rate": 0.8889,
           "ad_floor_drift_rate": 0.0,
           "raw_ood_status_rate": 0.2222,
@@ -3369,6 +4490,7 @@
           "top1_delta_gmpo": 4.54,
           "top1_hemolysis_cls": 0.10416,
           "parent_hemolysis_cls": 0.08329,
+          "top1_hemolysis_delta_vs_parent": 0.0209,
           "selected_feasible_delta_gmpo": 4.54,
           "pool_best_feasible_delta_gmpo": 4.54,
           "feasible_pareto_hv": 0.572577,
@@ -3424,7 +4546,8 @@
               "smiles_only_reject_codes": [],
               "winners_curse_retention_pct": 142.0
             }
-          ]
+          ],
+          "top1_hemolysis_delta_vs_parent": -0.0349
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -3467,7 +4590,8 @@
               "smiles_only_reject_codes": [],
               "winners_curse_retention_pct": 82.5
             }
-          ]
+          ],
+          "top1_hemolysis_delta_vs_parent": -0.0324
         }
       }
     },
@@ -3490,7 +4614,10 @@
         "in_corpus_sequence": false,
         "in_corpus_any": false,
         "is_case17": false,
-        "corpus_status": "out_of_sample_novel"
+        "max_corpus_seq_identity": 0.7895,
+        "nearest_corpus_sequence": "MPKWKVFKKIEKVGRNIRNGIVKAGPAIAVLGEAKALG",
+        "oos_novelty_tier": "strict_oos_lt_90pct_identity",
+        "corpus_status": "out_of_sample_strict_novel"
       },
       "methods": {
         "Peptide-Harness-Full": {
@@ -3522,6 +4649,7 @@
           "top1_delta_gmpo": 23.87,
           "top1_hemolysis_cls": 0.05565,
           "parent_hemolysis_cls": 0.07186,
+          "top1_hemolysis_delta_vs_parent": -0.0162,
           "selected_feasible_delta_gmpo": 23.87,
           "pool_best_feasible_delta_gmpo": 23.87,
           "feasible_pareto_hv": 0.501384,
@@ -3537,10 +4665,10 @@
           "raw_ood_status_rate": 0.7222,
           "core_lock_violations_in_evaluated": 0,
           "evaluated_strategy_counts": {
-            "cyclization": 1,
+            "n_methylation": 3,
             "point_mutation": 5,
             "ala_scan": 4,
-            "n_methylation": 3,
+            "cyclization": 1,
             "lipidation_c16_c18": 2,
             "greedy_combine": 3
           },
@@ -3557,6 +4685,7 @@
           "top1_delta_gmpo": 18.32,
           "top1_hemolysis_cls": 0.02464,
           "parent_hemolysis_cls": 0.07186,
+          "top1_hemolysis_delta_vs_parent": -0.0472,
           "selected_feasible_delta_gmpo": 18.32,
           "pool_best_feasible_delta_gmpo": 18.32,
           "feasible_pareto_hv": 0.506895,
@@ -3599,6 +4728,7 @@
           "top1_delta_gmpo": 0.45,
           "top1_hemolysis_cls": 0.08341,
           "parent_hemolysis_cls": 0.07186,
+          "top1_hemolysis_delta_vs_parent": 0.0116,
           "selected_feasible_delta_gmpo": 0.45,
           "pool_best_feasible_delta_gmpo": 17.66,
           "feasible_pareto_hv": 0.308194,
@@ -3616,8 +4746,8 @@
         "Harness-NoMemory": {
           "evals_used": 20,
           "n_candidates_scored": 18,
-          "n_stage_a_rejected": 3,
-          "stage_a_pass_rate": 0.8571,
+          "n_stage_a_rejected": 2,
+          "stage_a_pass_rate": 0.9,
           "stage_b_feasible_rate": 0.7778,
           "ad_floor_drift_rate": 0.0556,
           "raw_ood_status_rate": 0.4444,
@@ -3642,6 +4772,7 @@
           "top1_delta_gmpo": 23.87,
           "top1_hemolysis_cls": 0.05565,
           "parent_hemolysis_cls": 0.07186,
+          "top1_hemolysis_delta_vs_parent": -0.0162,
           "selected_feasible_delta_gmpo": 23.87,
           "pool_best_feasible_delta_gmpo": 23.87,
           "feasible_pareto_hv": 0.501384,
@@ -3676,6 +4807,7 @@
           "top1_delta_gmpo": 23.87,
           "top1_hemolysis_cls": 0.05565,
           "parent_hemolysis_cls": 0.07186,
+          "top1_hemolysis_delta_vs_parent": -0.0162,
           "selected_feasible_delta_gmpo": 23.87,
           "pool_best_feasible_delta_gmpo": 23.87,
           "feasible_pareto_hv": 0.501384,
@@ -3722,7 +4854,8 @@
               "smiles_only_reject_codes": [],
               "winners_curse_retention_pct": 107.6
             }
-          ]
+          ],
+          "top1_hemolysis_delta_vs_parent": -0.0283
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -3756,7 +4889,8 @@
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 15.07,
           "feasible_pareto_hv": 0.515298,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.2135
         }
       }
     },
@@ -3781,6 +4915,9 @@
         "in_corpus_sequence": true,
         "in_corpus_any": true,
         "is_case17": true,
+        "max_corpus_seq_identity": 1.0,
+        "nearest_corpus_sequence": "HGEGTFTSDLSKQMEEEAVRLFIEWLKNGGPSSGAPPPS",
+        "oos_novelty_tier": "in_corpus_exact",
         "corpus_status": "case17_in_prod_corpus"
       },
       "methods": {
@@ -3813,6 +4950,7 @@
           "top1_delta_gmpo": 3.68,
           "top1_hemolysis_cls": 0.06027,
           "parent_hemolysis_cls": 0.02175,
+          "top1_hemolysis_delta_vs_parent": 0.0385,
           "selected_feasible_delta_gmpo": 3.68,
           "pool_best_feasible_delta_gmpo": 3.68,
           "feasible_pareto_hv": 0.524174,
@@ -3847,6 +4985,7 @@
           "top1_delta_gmpo": 3.92,
           "top1_hemolysis_cls": 0.066,
           "parent_hemolysis_cls": 0.02175,
+          "top1_hemolysis_delta_vs_parent": 0.0443,
           "selected_feasible_delta_gmpo": 3.92,
           "pool_best_feasible_delta_gmpo": 3.92,
           "feasible_pareto_hv": 0.464283,
@@ -3880,6 +5019,7 @@
           "top1_delta_gmpo": 3.09,
           "top1_hemolysis_cls": 0.01843,
           "parent_hemolysis_cls": 0.02175,
+          "top1_hemolysis_delta_vs_parent": -0.0033,
           "selected_feasible_delta_gmpo": 3.09,
           "pool_best_feasible_delta_gmpo": 3.09,
           "feasible_pareto_hv": 0.394848,
@@ -3923,6 +5063,7 @@
           "top1_delta_gmpo": 3.68,
           "top1_hemolysis_cls": 0.06027,
           "parent_hemolysis_cls": 0.02175,
+          "top1_hemolysis_delta_vs_parent": 0.0385,
           "selected_feasible_delta_gmpo": 3.68,
           "pool_best_feasible_delta_gmpo": 3.68,
           "feasible_pareto_hv": 0.524174,
@@ -3957,6 +5098,7 @@
           "top1_delta_gmpo": 3.68,
           "top1_hemolysis_cls": 0.06027,
           "parent_hemolysis_cls": 0.02175,
+          "top1_hemolysis_delta_vs_parent": 0.0385,
           "selected_feasible_delta_gmpo": 3.68,
           "pool_best_feasible_delta_gmpo": 3.68,
           "feasible_pareto_hv": 0.524174,
@@ -3993,7 +5135,8 @@
           "selected_feasible_delta_gmpo": 3.27,
           "pool_best_feasible_delta_gmpo": 3.27,
           "feasible_pareto_hv": 0.454518,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.0471
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -4026,7 +5169,8 @@
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 3.92,
           "feasible_pareto_hv": 0.462056,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.0316
         }
       }
     },
@@ -4050,6 +5194,9 @@
         "in_corpus_sequence": true,
         "in_corpus_any": true,
         "is_case17": true,
+        "max_corpus_seq_identity": 1.0,
+        "nearest_corpus_sequence": "HSQGTFTSDYSKYLDSRRAQDFVQWLMNT",
+        "oos_novelty_tier": "in_corpus_exact",
         "corpus_status": "case17_in_prod_corpus"
       },
       "methods": {
@@ -4081,6 +5228,7 @@
           "top1_delta_gmpo": 15.25,
           "top1_hemolysis_cls": 0.13615,
           "parent_hemolysis_cls": 0.03786,
+          "top1_hemolysis_delta_vs_parent": 0.0983,
           "selected_feasible_delta_gmpo": 15.25,
           "pool_best_feasible_delta_gmpo": 15.25,
           "feasible_pareto_hv": 0.860878,
@@ -4115,6 +5263,7 @@
           "top1_delta_gmpo": 15.14,
           "top1_hemolysis_cls": 0.07277,
           "parent_hemolysis_cls": 0.03786,
+          "top1_hemolysis_delta_vs_parent": 0.0349,
           "selected_feasible_delta_gmpo": 15.14,
           "pool_best_feasible_delta_gmpo": 15.14,
           "feasible_pareto_hv": 0.746131,
@@ -4147,6 +5296,7 @@
           "top1_delta_gmpo": 5.72,
           "top1_hemolysis_cls": 0.05725,
           "parent_hemolysis_cls": 0.03786,
+          "top1_hemolysis_delta_vs_parent": 0.0194,
           "selected_feasible_delta_gmpo": 5.72,
           "pool_best_feasible_delta_gmpo": 5.72,
           "feasible_pareto_hv": 0.499081,
@@ -4180,6 +5330,7 @@
           "top1_delta_gmpo": 15.25,
           "top1_hemolysis_cls": 0.13615,
           "parent_hemolysis_cls": 0.03786,
+          "top1_hemolysis_delta_vs_parent": 0.0983,
           "selected_feasible_delta_gmpo": 15.25,
           "pool_best_feasible_delta_gmpo": 15.25,
           "feasible_pareto_hv": 0.860878,
@@ -4213,6 +5364,7 @@
           "top1_delta_gmpo": 15.25,
           "top1_hemolysis_cls": 0.13615,
           "parent_hemolysis_cls": 0.03786,
+          "top1_hemolysis_delta_vs_parent": 0.0983,
           "selected_feasible_delta_gmpo": 15.25,
           "pool_best_feasible_delta_gmpo": 15.25,
           "feasible_pareto_hv": 0.860878,
@@ -4249,7 +5401,8 @@
           "selected_feasible_delta_gmpo": 15.14,
           "pool_best_feasible_delta_gmpo": 15.14,
           "feasible_pareto_hv": 0.761652,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.0349
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -4282,7 +5435,8 @@
           "selected_feasible_delta_gmpo": 15.14,
           "pool_best_feasible_delta_gmpo": 15.14,
           "feasible_pareto_hv": 0.745916,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.0349
         }
       }
     },
@@ -4306,6 +5460,9 @@
         "in_corpus_sequence": true,
         "in_corpus_any": true,
         "is_case17": true,
+        "max_corpus_seq_identity": 1.0,
+        "nearest_corpus_sequence": "SVSEIQLMHNLGKHLNSMERVEWLRKKLQDVHNF",
+        "oos_novelty_tier": "in_corpus_exact",
         "corpus_status": "case17_in_prod_corpus"
       },
       "methods": {
@@ -4337,6 +5494,7 @@
           "top1_delta_gmpo": 5.56,
           "top1_hemolysis_cls": 0.18713,
           "parent_hemolysis_cls": 0.05909,
+          "top1_hemolysis_delta_vs_parent": 0.128,
           "selected_feasible_delta_gmpo": 5.56,
           "pool_best_feasible_delta_gmpo": 5.56,
           "feasible_pareto_hv": 0.587996,
@@ -4371,6 +5529,7 @@
           "top1_delta_gmpo": 4.95,
           "top1_hemolysis_cls": 0.15974,
           "parent_hemolysis_cls": 0.05909,
+          "top1_hemolysis_delta_vs_parent": 0.1006,
           "selected_feasible_delta_gmpo": 4.95,
           "pool_best_feasible_delta_gmpo": 4.95,
           "feasible_pareto_hv": 0.529977,
@@ -4403,6 +5562,7 @@
           "top1_delta_gmpo": 4.01,
           "top1_hemolysis_cls": 0.06466,
           "parent_hemolysis_cls": 0.05909,
+          "top1_hemolysis_delta_vs_parent": 0.0056,
           "selected_feasible_delta_gmpo": 4.01,
           "pool_best_feasible_delta_gmpo": 4.01,
           "feasible_pareto_hv": 0.421605,
@@ -4436,6 +5596,7 @@
           "top1_delta_gmpo": 5.56,
           "top1_hemolysis_cls": 0.18713,
           "parent_hemolysis_cls": 0.05909,
+          "top1_hemolysis_delta_vs_parent": 0.128,
           "selected_feasible_delta_gmpo": 5.56,
           "pool_best_feasible_delta_gmpo": 5.56,
           "feasible_pareto_hv": 0.587996,
@@ -4469,6 +5630,7 @@
           "top1_delta_gmpo": 5.56,
           "top1_hemolysis_cls": 0.18713,
           "parent_hemolysis_cls": 0.05909,
+          "top1_hemolysis_delta_vs_parent": 0.128,
           "selected_feasible_delta_gmpo": 5.56,
           "pool_best_feasible_delta_gmpo": 5.56,
           "feasible_pareto_hv": 0.587996,
@@ -4505,7 +5667,8 @@
           "selected_feasible_delta_gmpo": 4.95,
           "pool_best_feasible_delta_gmpo": 4.95,
           "feasible_pareto_hv": 0.519594,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.1006
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -4538,7 +5701,8 @@
           "selected_feasible_delta_gmpo": 4.95,
           "pool_best_feasible_delta_gmpo": 4.95,
           "feasible_pareto_hv": 0.520571,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.1006
         }
       }
     },
@@ -4563,7 +5727,10 @@
         "in_corpus_sequence": false,
         "in_corpus_any": false,
         "is_case17": false,
-        "corpus_status": "out_of_sample_novel"
+        "max_corpus_seq_identity": 0.9643,
+        "nearest_corpus_sequence": "HGEGTFTSDLSKQMEEEAVRLFIEWLKNGGPSSGAPPPSLPET",
+        "oos_novelty_tier": "near_duplicate_oos_ge_90pct",
+        "corpus_status": "out_of_sample_near_neighbor"
       },
       "methods": {
         "Peptide-Harness-Full": {
@@ -4594,6 +5761,7 @@
           "top1_delta_gmpo": 7.96,
           "top1_hemolysis_cls": 0.11605,
           "parent_hemolysis_cls": 0.05423,
+          "top1_hemolysis_delta_vs_parent": 0.0618,
           "selected_feasible_delta_gmpo": 7.96,
           "pool_best_feasible_delta_gmpo": 7.96,
           "feasible_pareto_hv": 0.625027,
@@ -4628,6 +5796,7 @@
           "top1_delta_gmpo": 7.82,
           "top1_hemolysis_cls": 0.07509,
           "parent_hemolysis_cls": 0.05423,
+          "top1_hemolysis_delta_vs_parent": 0.0209,
           "selected_feasible_delta_gmpo": 7.82,
           "pool_best_feasible_delta_gmpo": 7.82,
           "feasible_pareto_hv": 0.607692,
@@ -4660,6 +5829,7 @@
           "top1_delta_gmpo": 4.33,
           "top1_hemolysis_cls": 0.0194,
           "parent_hemolysis_cls": 0.05423,
+          "top1_hemolysis_delta_vs_parent": -0.0348,
           "selected_feasible_delta_gmpo": 4.33,
           "pool_best_feasible_delta_gmpo": 4.35,
           "feasible_pareto_hv": 0.462627,
@@ -4693,6 +5863,7 @@
           "top1_delta_gmpo": 7.96,
           "top1_hemolysis_cls": 0.11605,
           "parent_hemolysis_cls": 0.05423,
+          "top1_hemolysis_delta_vs_parent": 0.0618,
           "selected_feasible_delta_gmpo": 7.96,
           "pool_best_feasible_delta_gmpo": 7.96,
           "feasible_pareto_hv": 0.625027,
@@ -4726,6 +5897,7 @@
           "top1_delta_gmpo": 7.96,
           "top1_hemolysis_cls": 0.11605,
           "parent_hemolysis_cls": 0.05423,
+          "top1_hemolysis_delta_vs_parent": 0.0618,
           "selected_feasible_delta_gmpo": 7.96,
           "pool_best_feasible_delta_gmpo": 7.96,
           "feasible_pareto_hv": 0.625027,
@@ -4762,7 +5934,8 @@
           "selected_feasible_delta_gmpo": 7.93,
           "pool_best_feasible_delta_gmpo": 7.93,
           "feasible_pareto_hv": 0.614215,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.0172
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -4795,7 +5968,8 @@
           "selected_feasible_delta_gmpo": 8.06,
           "pool_best_feasible_delta_gmpo": 8.06,
           "feasible_pareto_hv": 0.616824,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.0169
         }
       }
     },
@@ -4819,7 +5993,10 @@
         "in_corpus_sequence": false,
         "in_corpus_any": false,
         "is_case17": false,
-        "corpus_status": "out_of_sample_novel"
+        "max_corpus_seq_identity": 0.9643,
+        "nearest_corpus_sequence": "HSQGTFTSDYSKYLDSRRAQDFVQWLMNT",
+        "oos_novelty_tier": "near_duplicate_oos_ge_90pct",
+        "corpus_status": "out_of_sample_near_neighbor"
       },
       "methods": {
         "Peptide-Harness-Full": {
@@ -4850,6 +6027,7 @@
           "top1_delta_gmpo": 16.46,
           "top1_hemolysis_cls": 0.09411,
           "parent_hemolysis_cls": 0.0375,
+          "top1_hemolysis_delta_vs_parent": 0.0566,
           "selected_feasible_delta_gmpo": 16.46,
           "pool_best_feasible_delta_gmpo": 16.46,
           "feasible_pareto_hv": 0.825007,
@@ -4884,6 +6062,7 @@
           "top1_delta_gmpo": 15.43,
           "top1_hemolysis_cls": 0.08282,
           "parent_hemolysis_cls": 0.0375,
+          "top1_hemolysis_delta_vs_parent": 0.0453,
           "selected_feasible_delta_gmpo": 15.43,
           "pool_best_feasible_delta_gmpo": 15.43,
           "feasible_pareto_hv": 0.753078,
@@ -4916,6 +6095,7 @@
           "top1_delta_gmpo": 4.85,
           "top1_hemolysis_cls": 0.03984,
           "parent_hemolysis_cls": 0.0375,
+          "top1_hemolysis_delta_vs_parent": 0.0023,
           "selected_feasible_delta_gmpo": 4.85,
           "pool_best_feasible_delta_gmpo": 4.85,
           "feasible_pareto_hv": 0.414578,
@@ -4949,6 +6129,7 @@
           "top1_delta_gmpo": 16.46,
           "top1_hemolysis_cls": 0.09411,
           "parent_hemolysis_cls": 0.0375,
+          "top1_hemolysis_delta_vs_parent": 0.0566,
           "selected_feasible_delta_gmpo": 16.46,
           "pool_best_feasible_delta_gmpo": 16.46,
           "feasible_pareto_hv": 0.825007,
@@ -4982,6 +6163,7 @@
           "top1_delta_gmpo": 16.46,
           "top1_hemolysis_cls": 0.09411,
           "parent_hemolysis_cls": 0.0375,
+          "top1_hemolysis_delta_vs_parent": 0.0566,
           "selected_feasible_delta_gmpo": 16.46,
           "pool_best_feasible_delta_gmpo": 16.46,
           "feasible_pareto_hv": 0.825007,
@@ -5018,7 +6200,8 @@
           "selected_feasible_delta_gmpo": 13.76,
           "pool_best_feasible_delta_gmpo": 13.76,
           "feasible_pareto_hv": 0.698213,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.0629
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -5051,7 +6234,8 @@
           "selected_feasible_delta_gmpo": 15.98,
           "pool_best_feasible_delta_gmpo": 15.98,
           "feasible_pareto_hv": 0.789406,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.0399
         }
       }
     },
@@ -5069,6 +6253,9 @@
         "in_corpus_sequence": true,
         "in_corpus_any": true,
         "is_case17": false,
+        "max_corpus_seq_identity": 1.0,
+        "nearest_corpus_sequence": "YGGFLRRIRPKLK",
+        "oos_novelty_tier": "in_corpus_exact",
         "corpus_status": "in_sample_corpus"
       },
       "methods": {
@@ -5101,6 +6288,7 @@
           "top1_delta_gmpo": 11.84,
           "top1_hemolysis_cls": 0.14972,
           "parent_hemolysis_cls": 0.03115,
+          "top1_hemolysis_delta_vs_parent": 0.1186,
           "selected_feasible_delta_gmpo": 11.84,
           "pool_best_feasible_delta_gmpo": 11.84,
           "feasible_pareto_hv": 0.79385,
@@ -5116,10 +6304,10 @@
           "raw_ood_status_rate": 0.0556,
           "core_lock_violations_in_evaluated": 0,
           "evaluated_strategy_counts": {
-            "cyclization": 1,
+            "n_methylation": 2,
             "point_mutation": 6,
             "ala_scan": 4,
-            "n_methylation": 2,
+            "cyclization": 1,
             "lipidation_c16_c18": 2,
             "greedy_combine": 3
           },
@@ -5136,6 +6324,7 @@
           "top1_delta_gmpo": 9.73,
           "top1_hemolysis_cls": 0.0164,
           "parent_hemolysis_cls": 0.03115,
+          "top1_hemolysis_delta_vs_parent": -0.0147,
           "selected_feasible_delta_gmpo": 9.73,
           "pool_best_feasible_delta_gmpo": 9.73,
           "feasible_pareto_hv": 0.786663,
@@ -5178,6 +6367,7 @@
           "top1_delta_gmpo": 9.73,
           "top1_hemolysis_cls": 0.0164,
           "parent_hemolysis_cls": 0.03115,
+          "top1_hemolysis_delta_vs_parent": -0.0147,
           "selected_feasible_delta_gmpo": 9.73,
           "pool_best_feasible_delta_gmpo": 9.73,
           "feasible_pareto_hv": 0.499429,
@@ -5221,6 +6411,7 @@
           "top1_delta_gmpo": 11.84,
           "top1_hemolysis_cls": 0.14972,
           "parent_hemolysis_cls": 0.03115,
+          "top1_hemolysis_delta_vs_parent": 0.1186,
           "selected_feasible_delta_gmpo": 11.84,
           "pool_best_feasible_delta_gmpo": 11.84,
           "feasible_pareto_hv": 0.79385,
@@ -5255,6 +6446,7 @@
           "top1_delta_gmpo": 11.84,
           "top1_hemolysis_cls": 0.14972,
           "parent_hemolysis_cls": 0.03115,
+          "top1_hemolysis_delta_vs_parent": 0.1186,
           "selected_feasible_delta_gmpo": 11.84,
           "pool_best_feasible_delta_gmpo": 11.84,
           "feasible_pareto_hv": 0.79385,
@@ -5291,7 +6483,8 @@
           "selected_feasible_delta_gmpo": 8.93,
           "pool_best_feasible_delta_gmpo": 8.93,
           "feasible_pareto_hv": 0.7853,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.1739
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -5325,7 +6518,8 @@
           "selected_feasible_delta_gmpo": 8.93,
           "pool_best_feasible_delta_gmpo": 9.25,
           "feasible_pareto_hv": 0.789611,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.1739
         }
       }
     },
@@ -5343,7 +6537,10 @@
         "in_corpus_sequence": false,
         "in_corpus_any": false,
         "is_case17": false,
-        "corpus_status": "out_of_sample_novel"
+        "max_corpus_seq_identity": 0.5714,
+        "nearest_corpus_sequence": "KRIVKLIKKWLR",
+        "oos_novelty_tier": "strict_oos_lt_90pct_identity",
+        "corpus_status": "out_of_sample_strict_novel"
       },
       "methods": {
         "Peptide-Harness-Full": {
@@ -5375,6 +6572,7 @@
           "top1_delta_gmpo": 6.69,
           "top1_hemolysis_cls": 0.21606,
           "parent_hemolysis_cls": 0.06038,
+          "top1_hemolysis_delta_vs_parent": 0.1557,
           "selected_feasible_delta_gmpo": 6.69,
           "pool_best_feasible_delta_gmpo": 6.69,
           "feasible_pareto_hv": 0.711924,
@@ -5390,10 +6588,10 @@
           "raw_ood_status_rate": 0.0556,
           "core_lock_violations_in_evaluated": 0,
           "evaluated_strategy_counts": {
-            "cyclization": 1,
+            "n_methylation": 2,
             "point_mutation": 6,
             "ala_scan": 4,
-            "n_methylation": 2,
+            "cyclization": 1,
             "lipidation_c16_c18": 2,
             "greedy_combine": 3
           },
@@ -5410,6 +6608,7 @@
           "top1_delta_gmpo": 10.41,
           "top1_hemolysis_cls": 0.10376,
           "parent_hemolysis_cls": 0.06038,
+          "top1_hemolysis_delta_vs_parent": 0.0434,
           "selected_feasible_delta_gmpo": 10.41,
           "pool_best_feasible_delta_gmpo": 10.41,
           "feasible_pareto_hv": 0.678031,
@@ -5452,6 +6651,7 @@
           "top1_delta_gmpo": 4.08,
           "top1_hemolysis_cls": 0.04305,
           "parent_hemolysis_cls": 0.06038,
+          "top1_hemolysis_delta_vs_parent": -0.0173,
           "selected_feasible_delta_gmpo": 4.08,
           "pool_best_feasible_delta_gmpo": 4.08,
           "feasible_pareto_hv": 0.420519,
@@ -5495,6 +6695,7 @@
           "top1_delta_gmpo": 6.69,
           "top1_hemolysis_cls": 0.21606,
           "parent_hemolysis_cls": 0.06038,
+          "top1_hemolysis_delta_vs_parent": 0.1557,
           "selected_feasible_delta_gmpo": 6.69,
           "pool_best_feasible_delta_gmpo": 6.69,
           "feasible_pareto_hv": 0.711924,
@@ -5529,6 +6730,7 @@
           "top1_delta_gmpo": 6.69,
           "top1_hemolysis_cls": 0.21606,
           "parent_hemolysis_cls": 0.06038,
+          "top1_hemolysis_delta_vs_parent": 0.1557,
           "selected_feasible_delta_gmpo": 6.69,
           "pool_best_feasible_delta_gmpo": 6.69,
           "feasible_pareto_hv": 0.711924,
@@ -5574,7 +6776,8 @@
               "smiles_only_reject_codes": [],
               "winners_curse_retention_pct": 20.1
             }
-          ]
+          ],
+          "top1_hemolysis_delta_vs_parent": -0.0186
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -5608,7 +6811,8 @@
           "selected_feasible_delta_gmpo": 0.48,
           "pool_best_feasible_delta_gmpo": 2.27,
           "feasible_pareto_hv": 0.64225,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.3134
         }
       }
     },
@@ -5626,7 +6830,10 @@
         "in_corpus_sequence": false,
         "in_corpus_any": false,
         "is_case17": false,
-        "corpus_status": "out_of_sample_novel"
+        "max_corpus_seq_identity": 0.5926,
+        "nearest_corpus_sequence": "YGGFLRRIRPK",
+        "oos_novelty_tier": "strict_oos_lt_90pct_identity",
+        "corpus_status": "out_of_sample_strict_novel"
       },
       "methods": {
         "Peptide-Harness-Full": {
@@ -5658,6 +6865,7 @@
           "top1_delta_gmpo": 6.98,
           "top1_hemolysis_cls": 0.12407,
           "parent_hemolysis_cls": 0.25666,
+          "top1_hemolysis_delta_vs_parent": -0.1326,
           "selected_feasible_delta_gmpo": 6.98,
           "pool_best_feasible_delta_gmpo": 8.35,
           "feasible_pareto_hv": 0.843722,
@@ -5673,10 +6881,10 @@
           "raw_ood_status_rate": 0.0556,
           "core_lock_violations_in_evaluated": 0,
           "evaluated_strategy_counts": {
-            "cyclization": 1,
+            "n_methylation": 2,
             "point_mutation": 6,
             "ala_scan": 4,
-            "n_methylation": 2,
+            "cyclization": 1,
             "lipidation_c16_c18": 2,
             "greedy_combine": 3
           },
@@ -5693,6 +6901,7 @@
           "top1_delta_gmpo": 8.35,
           "top1_hemolysis_cls": 0.1087,
           "parent_hemolysis_cls": 0.25666,
+          "top1_hemolysis_delta_vs_parent": -0.148,
           "selected_feasible_delta_gmpo": 8.35,
           "pool_best_feasible_delta_gmpo": 8.35,
           "feasible_pareto_hv": 0.759106,
@@ -5735,6 +6944,7 @@
           "top1_delta_gmpo": 8.35,
           "top1_hemolysis_cls": 0.1087,
           "parent_hemolysis_cls": 0.25666,
+          "top1_hemolysis_delta_vs_parent": -0.148,
           "selected_feasible_delta_gmpo": 8.35,
           "pool_best_feasible_delta_gmpo": 8.35,
           "feasible_pareto_hv": 0.529762,
@@ -5778,6 +6988,7 @@
           "top1_delta_gmpo": 6.98,
           "top1_hemolysis_cls": 0.12407,
           "parent_hemolysis_cls": 0.25666,
+          "top1_hemolysis_delta_vs_parent": -0.1326,
           "selected_feasible_delta_gmpo": 6.98,
           "pool_best_feasible_delta_gmpo": 8.35,
           "feasible_pareto_hv": 0.843722,
@@ -5812,6 +7023,7 @@
           "top1_delta_gmpo": 8.35,
           "top1_hemolysis_cls": 0.1087,
           "parent_hemolysis_cls": 0.25666,
+          "top1_hemolysis_delta_vs_parent": -0.148,
           "selected_feasible_delta_gmpo": 8.35,
           "pool_best_feasible_delta_gmpo": 8.35,
           "feasible_pareto_hv": 0.843722,
@@ -5865,7 +7077,8 @@
               "smiles_only_reject_codes": [],
               "winners_curse_retention_pct": 72.6
             }
-          ]
+          ],
+          "top1_hemolysis_delta_vs_parent": -0.0648
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -5899,7 +7112,8 @@
           "selected_feasible_delta_gmpo": 3.96,
           "pool_best_feasible_delta_gmpo": 6.01,
           "feasible_pareto_hv": 0.748146,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.1076
         }
       }
     },
@@ -5917,7 +7131,10 @@
         "in_corpus_sequence": false,
         "in_corpus_any": false,
         "is_case17": false,
-        "corpus_status": "out_of_sample_novel"
+        "max_corpus_seq_identity": 0.9444,
+        "nearest_corpus_sequence": "GIKEFKRIVQRIKDFLRNLV",
+        "oos_novelty_tier": "near_duplicate_oos_ge_90pct",
+        "corpus_status": "out_of_sample_near_neighbor"
       },
       "methods": {
         "Peptide-Harness-Full": {
@@ -5949,6 +7166,7 @@
           "top1_delta_gmpo": 14.41,
           "top1_hemolysis_cls": 0.15932,
           "parent_hemolysis_cls": 0.58647,
+          "top1_hemolysis_delta_vs_parent": -0.4272,
           "selected_feasible_delta_gmpo": 14.41,
           "pool_best_feasible_delta_gmpo": 19.82,
           "feasible_pareto_hv": 0.559258,
@@ -5964,10 +7182,10 @@
           "raw_ood_status_rate": 0.0556,
           "core_lock_violations_in_evaluated": 0,
           "evaluated_strategy_counts": {
-            "cyclization": 1,
+            "n_methylation": 3,
             "point_mutation": 7,
             "ala_scan": 5,
-            "n_methylation": 3,
+            "cyclization": 1,
             "lipidation_c16_c18": 2
           },
           "top1_abstained": false,
@@ -5983,6 +7201,7 @@
           "top1_delta_gmpo": 9.63,
           "top1_hemolysis_cls": 0.30784,
           "parent_hemolysis_cls": 0.58647,
+          "top1_hemolysis_delta_vs_parent": -0.2786,
           "selected_feasible_delta_gmpo": 9.63,
           "pool_best_feasible_delta_gmpo": 9.63,
           "feasible_pareto_hv": 0.557945,
@@ -6025,8 +7244,9 @@
           "top1_delta_gmpo": 14.13,
           "top1_hemolysis_cls": 0.05424,
           "parent_hemolysis_cls": 0.58647,
+          "top1_hemolysis_delta_vs_parent": -0.5322,
           "selected_feasible_delta_gmpo": 14.13,
-          "pool_best_feasible_delta_gmpo": 23.85,
+          "pool_best_feasible_delta_gmpo": 21.47,
           "feasible_pareto_hv": 0.298279,
           "cross_track_audit": []
         },
@@ -6059,6 +7279,7 @@
           "top1_delta_gmpo": 19.6,
           "top1_hemolysis_cls": 0.04288,
           "parent_hemolysis_cls": 0.58647,
+          "top1_hemolysis_delta_vs_parent": -0.5436,
           "selected_feasible_delta_gmpo": 19.6,
           "pool_best_feasible_delta_gmpo": 19.6,
           "feasible_pareto_hv": 0.571611,
@@ -6076,8 +7297,8 @@
         "Harness-NoGate": {
           "evals_used": 20,
           "n_candidates_scored": 18,
-          "n_stage_a_rejected": 1,
-          "stage_a_pass_rate": 0.9474,
+          "n_stage_a_rejected": 0,
+          "stage_a_pass_rate": 1.0,
           "stage_b_feasible_rate": 0.3889,
           "ad_floor_drift_rate": 0.0556,
           "raw_ood_status_rate": 0.0556,
@@ -6102,6 +7323,7 @@
           "top1_delta_gmpo": 21.08,
           "top1_hemolysis_cls": 0.05203,
           "parent_hemolysis_cls": 0.58647,
+          "top1_hemolysis_delta_vs_parent": -0.5344,
           "selected_feasible_delta_gmpo": 21.08,
           "pool_best_feasible_delta_gmpo": 21.08,
           "feasible_pareto_hv": 0.564163,
@@ -6156,7 +7378,8 @@
               "smiles_only_reject_codes": [],
               "winners_curse_retention_pct": 81.0
             }
-          ]
+          ],
+          "top1_hemolysis_delta_vs_parent": -0.5515
         },
         "Unconstrained-Greedy": {
           "evals_used": 20,
@@ -6199,7 +7422,8 @@
               "smiles_only_reject_codes": [],
               "winners_curse_retention_pct": 111.7
             }
-          ]
+          ],
+          "top1_hemolysis_delta_vs_parent": -0.2423
         }
       }
     },
@@ -6217,6 +7441,9 @@
         "in_corpus_sequence": false,
         "in_corpus_any": true,
         "is_case17": true,
+        "max_corpus_seq_identity": null,
+        "nearest_corpus_sequence": null,
+        "oos_novelty_tier": "in_corpus_exact",
         "corpus_status": "case17_in_prod_corpus"
       },
       "methods": {
@@ -6246,6 +7473,7 @@
           "top1_delta_gmpo": 0.19,
           "top1_hemolysis_cls": 0.03689,
           "parent_hemolysis_cls": 0.0427,
+          "top1_hemolysis_delta_vs_parent": -0.0058,
           "selected_feasible_delta_gmpo": 0.19,
           "pool_best_feasible_delta_gmpo": 0.19,
           "feasible_pareto_hv": 0.708706,
@@ -6277,6 +7505,7 @@
           "top1_delta_gmpo": 0.19,
           "top1_hemolysis_cls": 0.03689,
           "parent_hemolysis_cls": 0.0427,
+          "top1_hemolysis_delta_vs_parent": -0.0058,
           "selected_feasible_delta_gmpo": 0.19,
           "pool_best_feasible_delta_gmpo": 0.19,
           "feasible_pareto_hv": 0.708706,
@@ -6307,6 +7536,7 @@
           "top1_delta_gmpo": 0.19,
           "top1_hemolysis_cls": 0.03689,
           "parent_hemolysis_cls": 0.0427,
+          "top1_hemolysis_delta_vs_parent": -0.0058,
           "selected_feasible_delta_gmpo": 0.19,
           "pool_best_feasible_delta_gmpo": 0.19,
           "feasible_pareto_hv": 0.389709,
@@ -6338,6 +7568,7 @@
           "top1_delta_gmpo": 0.19,
           "top1_hemolysis_cls": 0.03689,
           "parent_hemolysis_cls": 0.0427,
+          "top1_hemolysis_delta_vs_parent": -0.0058,
           "selected_feasible_delta_gmpo": 0.19,
           "pool_best_feasible_delta_gmpo": 0.19,
           "feasible_pareto_hv": 0.708706,
@@ -6369,6 +7600,7 @@
           "top1_delta_gmpo": 0.19,
           "top1_hemolysis_cls": 0.03689,
           "parent_hemolysis_cls": 0.0427,
+          "top1_hemolysis_delta_vs_parent": -0.0058,
           "selected_feasible_delta_gmpo": 0.19,
           "pool_best_feasible_delta_gmpo": 0.19,
           "feasible_pareto_hv": 0.708706,
@@ -6403,7 +7635,8 @@
           "selected_feasible_delta_gmpo": 0.19,
           "pool_best_feasible_delta_gmpo": 0.19,
           "feasible_pareto_hv": 0.708706,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": -0.0058
         },
         "Unconstrained-Greedy": {
           "evals_used": 11,
@@ -6434,7 +7667,8 @@
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 0.19,
           "feasible_pareto_hv": 0.708706,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": -0.0003
         }
       }
     },
@@ -6452,6 +7686,9 @@
         "in_corpus_sequence": false,
         "in_corpus_any": true,
         "is_case17": true,
+        "max_corpus_seq_identity": null,
+        "nearest_corpus_sequence": null,
+        "oos_novelty_tier": "in_corpus_exact",
         "corpus_status": "case17_in_prod_corpus"
       },
       "methods": {
@@ -6481,6 +7718,7 @@
           "top1_delta_gmpo": 0.6,
           "top1_hemolysis_cls": 0.21548,
           "parent_hemolysis_cls": 0.02467,
+          "top1_hemolysis_delta_vs_parent": 0.1908,
           "selected_feasible_delta_gmpo": 0.6,
           "pool_best_feasible_delta_gmpo": 0.6,
           "feasible_pareto_hv": 0.578448,
@@ -6512,6 +7750,7 @@
           "top1_delta_gmpo": 0.6,
           "top1_hemolysis_cls": 0.21548,
           "parent_hemolysis_cls": 0.02467,
+          "top1_hemolysis_delta_vs_parent": 0.1908,
           "selected_feasible_delta_gmpo": 0.6,
           "pool_best_feasible_delta_gmpo": 0.6,
           "feasible_pareto_hv": 0.578448,
@@ -6542,6 +7781,7 @@
           "top1_delta_gmpo": 0.0,
           "top1_hemolysis_cls": null,
           "parent_hemolysis_cls": 0.02467,
+          "top1_hemolysis_delta_vs_parent": null,
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 0.0,
           "feasible_pareto_hv": 0.276937,
@@ -6573,6 +7813,7 @@
           "top1_delta_gmpo": 0.6,
           "top1_hemolysis_cls": 0.21548,
           "parent_hemolysis_cls": 0.02467,
+          "top1_hemolysis_delta_vs_parent": 0.1908,
           "selected_feasible_delta_gmpo": 0.6,
           "pool_best_feasible_delta_gmpo": 0.6,
           "feasible_pareto_hv": 0.578448,
@@ -6604,6 +7845,7 @@
           "top1_delta_gmpo": 0.6,
           "top1_hemolysis_cls": 0.21548,
           "parent_hemolysis_cls": 0.02467,
+          "top1_hemolysis_delta_vs_parent": 0.1908,
           "selected_feasible_delta_gmpo": 0.6,
           "pool_best_feasible_delta_gmpo": 0.6,
           "feasible_pareto_hv": 0.578448,
@@ -6638,7 +7880,8 @@
           "selected_feasible_delta_gmpo": 0.6,
           "pool_best_feasible_delta_gmpo": 0.6,
           "feasible_pareto_hv": 0.578448,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": 0.1908
         },
         "Unconstrained-Greedy": {
           "evals_used": 10,
@@ -6669,7 +7912,8 @@
           "selected_feasible_delta_gmpo": 0.0,
           "pool_best_feasible_delta_gmpo": 0.6,
           "feasible_pareto_hv": 0.578448,
-          "cross_track_audit": []
+          "cross_track_audit": [],
+          "top1_hemolysis_delta_vs_parent": -0.0044
         }
       }
     }

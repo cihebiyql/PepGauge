@@ -1005,6 +1005,31 @@ def test_v352_round_robin_seq_parent_key_metrics_and_leaf_reserve_priority():
         for rej in rd.get("stage_a_rejects") or []:
             assert not ("+" in str(rej.get("mutation_label") or "") and "DUPLICATE_CANDIDATE" in (rej.get("codes") or [])), rej
 
+    # Claude R4/Final P2 regressions: deterministic strategy tuples, ala_scan-only isolation, sync/async mutual exclusion
+    from v33_upgrade.web.peptide_harness import CHEM_LEAF_STRATEGIES, SEQ_STRATEGIES
+    from v33_upgrade.web.harness_jobs import HarnessClientBusyError, HarnessJobManager
+
+    assert isinstance(SEQ_STRATEGIES, tuple) and SEQ_STRATEGIES == ("ala_scan", "point_mutation")
+    assert isinstance(CHEM_LEAF_STRATEGIES, tuple) and CHEM_LEAF_STRATEGIES == ("n_methylation", "cyclization", "lipidation_c16_c18")
+
+    ala_only_specs = generate_sequence_candidates(
+        long_seq, can, lock, NegativeSampleMemory(), strategies=("ala_scan",), prioritized_positions=[2, 3, 5], limit=6
+    )
+    assert ala_only_specs and all(s.strategy == "ala_scan" for s in ala_only_specs)
+
+    mgr = HarnessJobManager(adapter=adapter, eval_batch_fn=_fast_mock_eval_for_jobs)
+    tok = mgr.acquire_sync_slot("sync-cid-01", "10.9.9.9")
+    try:
+        assert mgr.has_active_for("sync-cid-01", "10.9.9.9") is True
+        with pytest.raises(HarnessClientBusyError):
+            mgr.submit_job(client_id="sync-cid-01", client_ip="10.9.9.10", query=None, sequence="KWFKPLKGI", smiles=None, config=HarnessConfig(rounds=1, max_total_evals=6))
+        with pytest.raises(HarnessClientBusyError):
+            mgr.submit_job(client_id="other-cid-02", client_ip="10.9.9.9", query=None, sequence="KWFKPLKGI", smiles=None, config=HarnessConfig(rounds=1, max_total_evals=6))
+    finally:
+        mgr.release_sync_slot(tok)
+    assert mgr.has_active_for("sync-cid-01", "10.9.9.9") is False
+
+
 
 
 

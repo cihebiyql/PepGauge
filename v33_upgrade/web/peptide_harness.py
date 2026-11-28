@@ -1424,8 +1424,8 @@ from .adapter import EngineBusyError, EngineUnavailableError, OmniPanelAdapter
 from .direct_attribution import compute_headless_multi_endpoint_attribution
 from .schemas import AssayConditions, BatchMoleculeResult, BatchParsedRow
 
-SEQ_STRATEGIES: frozenset[str] = frozenset({"ala_scan", "point_mutation"})
-CHEM_LEAF_STRATEGIES: frozenset[str] = frozenset({"n_methylation", "cyclization", "lipidation_c16_c18"})
+SEQ_STRATEGIES: tuple[str, ...] = ("ala_scan", "point_mutation")
+CHEM_LEAF_STRATEGIES: tuple[str, ...] = ("n_methylation", "cyclization", "lipidation_c16_c18")
 ALL_HARNESS_STRATEGIES: tuple[str, ...] = (
     "ala_scan",
     "point_mutation",

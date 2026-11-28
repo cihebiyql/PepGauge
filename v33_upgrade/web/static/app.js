@@ -3070,14 +3070,19 @@ async function runPeptideHarness() {
     if (progLbl) progLbl.textContent = `${meta.job_id} · ${meta.phase || "queued"}`;
 
     const pollOnce = async () => {
-      if (!state.harnessJobId || state.harnessPollInFlight) return;
+      const reqJobId = state.harnessJobId;
+      if (!reqJobId || state.harnessPollInFlight) return;
       state.harnessPollInFlight = true;
       try {
-        const r = await apiFetch(`/api/v1/peptide-harness/jobs/${encodeURIComponent(state.harnessJobId)}`);
+        const r = await apiFetch(`/api/v1/peptide-harness/jobs/${encodeURIComponent(reqJobId)}`);
         const txt = await r.text();
         const d = _safeJsonFromText(txt);
         if (!r.ok || !d) {
           throw new Error(_formatApiError(d, txt, `HTTP ${r.status}: Job polling failed.`));
+        }
+        // P2-7: Discard stale in-flight poll responses if user started a newer job!
+        if (reqJobId !== state.harnessJobId || (d.job_id && d.job_id !== state.harnessJobId)) {
+          return;
         }
         state.harnessPollErrors = 0;
         const pct = Math.max(5, Math.min(100, Number(d.progress_pct || 0)));
