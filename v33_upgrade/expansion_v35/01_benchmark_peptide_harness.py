@@ -1221,6 +1221,7 @@ def paired_stats(a: List[float], b: List[float], seed: int = BENCH_SEED) -> Dict
         ],
         "bootstrap_ci95": ci95,
         "wilcoxon_p_raw": round(p_wilcox, 4),
+        "_p_raw_exact": float(p_wilcox),
     }
 
 
@@ -1630,7 +1631,11 @@ def main() -> None:
                             "n_decreased_or_equal": len(v33_hem_deltas) - n_hem_inc,
                             "mean_delta": round(float(np.mean(v33_hem_deltas)), 4) if v33_hem_deltas else None,
                             "max_delta": round(float(np.max(v33_hem_deltas)), 4) if v33_hem_deltas else None,
-                            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation.",
+                            "caveat": (
+                                f"{n_unsafe_rec}/{n} unsafe_top1 reflects in-silico Stage B gate self-consistency only "
+                                "(hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); "
+                                "predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+                            ),
                         },
                     },
                     "oracle_surrogate_search": {
@@ -1681,12 +1686,12 @@ def main() -> None:
                 vs_sel[comp] = ss
                 vs_pool[comp] = sp
                 vs_hv[comp] = sh
-                p_sel_raw[comp] = ss["wilcoxon_p_raw"]
-                p_pool_raw[comp] = sp["wilcoxon_p_raw"]
-                p_hv_raw[comp] = sh["wilcoxon_p_raw"]
-                p_global_18_raw[f"selected_delta_gmpo::{comp}"] = ss["wilcoxon_p_raw"]
-                p_global_18_raw[f"pool_best_delta_gmpo::{comp}"] = sp["wilcoxon_p_raw"]
-                p_global_18_raw[f"feasible_pareto_hv::{comp}"] = sh["wilcoxon_p_raw"]
+                p_sel_raw[comp] = ss.pop("_p_raw_exact")
+                p_pool_raw[comp] = sp.pop("_p_raw_exact")
+                p_hv_raw[comp] = sh.pop("_p_raw_exact")
+                p_global_18_raw[f"selected_delta_gmpo::{comp}"] = p_sel_raw[comp]
+                p_global_18_raw[f"pool_best_delta_gmpo::{comp}"] = p_pool_raw[comp]
+                p_global_18_raw[f"feasible_pareto_hv::{comp}"] = p_hv_raw[comp]
             adj_s = holm_bonferroni(p_sel_raw)
             adj_p = holm_bonferroni(p_pool_raw)
             adj_h = holm_bonferroni(p_hv_raw)
@@ -1704,7 +1709,7 @@ def main() -> None:
                 "paired_full_vs_baselines_selected_feasible_delta_gmpo": vs_sel,
                 "paired_full_vs_baselines_pool_best_delta_gmpo": vs_pool,
                 "paired_full_vs_baselines_feas_chv": vs_hv,
-                "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18).",
+                "holm_family_note": "Holm-Bonferroni p-values are computed from exact unrounded Wilcoxon p-values: wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18).",
             }
 
         linear_rows = [r for r in per_lead_results if r["group"] != "cyclic_chemical_leaf_only"]

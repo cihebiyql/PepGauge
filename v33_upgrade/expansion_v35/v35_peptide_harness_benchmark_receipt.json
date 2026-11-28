@@ -12,7 +12,7 @@
     "web/peptide_harness.py": "1f1214d73d2fac9385a29be2d921d823c258dd769325d99d80e789b7b39e2a67",
     "web/peptide_opt.py": "a167ed3a48b61a6125f1f4a981c52d60ae670d261d28490ddd1e8c6d6faeee39",
     "web/direct_attribution.py": "34e99c4a23369dc24742174fe898ab2f5226b1fed7242188465b243f14fdb937",
-    "expansion_v35/01_benchmark_peptide_harness.py": "12ae1c24b33fcb85d6559e7151da734885178bf4f34e7936ee3435cb3c5efb56"
+    "expansion_v35/01_benchmark_peptide_harness.py": "4ac74bac4b890916c363be98a2233cb9f6d037f7ab4bd98d6184943515519d8b"
   },
   "runtime_total_s": 7334.5,
   "runtime_provenance": {
@@ -292,7 +292,7 @@
             "n_decreased_or_equal": 6,
             "mean_delta": -0.0266,
             "max_delta": 0.1908,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "1/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -397,7 +397,7 @@
             "n_decreased_or_equal": 5,
             "mean_delta": 0.0616,
             "max_delta": 0.3134,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "3/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -445,7 +445,7 @@
           4.0085
         ],
         "wilcoxon_p_raw": 0.173,
-        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm": 0.5189,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoLipidation": {
@@ -462,8 +462,8 @@
           7.83
         ],
         "wilcoxon_p_raw": 0.0043,
-        "wilcoxon_p_holm": 0.0215,
-        "wilcoxon_p_holm_global_18": 0.0602
+        "wilcoxon_p_holm": 0.0214,
+        "wilcoxon_p_holm_global_18": 0.06
       },
       "Harness-NoMemory": {
         "n_leads": 16,
@@ -479,7 +479,7 @@
           0.0
         ],
         "wilcoxon_p_raw": 0.3173,
-        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm": 0.5189,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
@@ -496,7 +496,7 @@
           0.0919
         ],
         "wilcoxon_p_raw": 0.2249,
-        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm": 0.5189,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
@@ -513,8 +513,8 @@
           4.7563
         ],
         "wilcoxon_p_raw": 0.0096,
-        "wilcoxon_p_holm": 0.0384,
-        "wilcoxon_p_holm_global_18": 0.1056
+        "wilcoxon_p_holm": 0.0385,
+        "wilcoxon_p_holm_global_18": 0.106
       },
       "Unconstrained-Greedy": {
         "n_leads": 16,
@@ -530,8 +530,8 @@
           11.4376
         ],
         "wilcoxon_p_raw": 0.0031,
-        "wilcoxon_p_holm": 0.0186,
-        "wilcoxon_p_holm_global_18": 0.0496
+        "wilcoxon_p_holm": 0.0189,
+        "wilcoxon_p_holm_global_18": 0.0503
       }
     },
     "paired_full_vs_baselines_pool_best_delta_gmpo": {
@@ -550,7 +550,7 @@
         ],
         "wilcoxon_p_raw": 0.0712,
         "wilcoxon_p_holm": 0.2136,
-        "wilcoxon_p_holm_global_18": 0.5696
+        "wilcoxon_p_holm_global_18": 0.5695
       },
       "Harness-NoLipidation": {
         "n_leads": 16,
@@ -566,8 +566,8 @@
           5.2006
         ],
         "wilcoxon_p_raw": 0.006,
-        "wilcoxon_p_holm": 0.024,
-        "wilcoxon_p_holm_global_18": 0.0754
+        "wilcoxon_p_holm": 0.0242,
+        "wilcoxon_p_holm_global_18": 0.075
       },
       "Harness-NoMemory": {
         "n_leads": 16,
@@ -617,8 +617,8 @@
           5.195
         ],
         "wilcoxon_p_raw": 0.0015,
-        "wilcoxon_p_holm": 0.009,
-        "wilcoxon_p_holm_global_18": 0.0255
+        "wilcoxon_p_holm": 0.0088,
+        "wilcoxon_p_holm_global_18": 0.025
       },
       "Unconstrained-Greedy": {
         "n_leads": 16,
@@ -634,8 +634,8 @@
           6.8735
         ],
         "wilcoxon_p_raw": 0.0037,
-        "wilcoxon_p_holm": 0.0185,
-        "wilcoxon_p_holm_global_18": 0.0555
+        "wilcoxon_p_holm": 0.0186,
+        "wilcoxon_p_holm_global_18": 0.0559
       }
     },
     "paired_full_vs_baselines_feas_chv": {
@@ -653,8 +653,8 @@
           0.0506
         ],
         "wilcoxon_p_raw": 0.0058,
-        "wilcoxon_p_holm": 0.029,
-        "wilcoxon_p_holm_global_18": 0.0754
+        "wilcoxon_p_holm": 0.0289,
+        "wilcoxon_p_holm_global_18": 0.075
       },
       "Harness-NoLipidation": {
         "n_leads": 16,
@@ -670,8 +670,8 @@
           0.2914
         ],
         "wilcoxon_p_raw": 0.0007,
-        "wilcoxon_p_holm": 0.0042,
-        "wilcoxon_p_holm_global_18": 0.0126
+        "wilcoxon_p_holm": 0.0039,
+        "wilcoxon_p_holm_global_18": 0.0118
       },
       "Harness-NoMemory": {
         "n_leads": 16,
@@ -687,7 +687,7 @@
           0.0
         ],
         "wilcoxon_p_raw": 0.3173,
-        "wilcoxon_p_holm": 0.57,
+        "wilcoxon_p_holm": 0.5701,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
@@ -704,7 +704,7 @@
           0.0005
         ],
         "wilcoxon_p_raw": 0.285,
-        "wilcoxon_p_holm": 0.57,
+        "wilcoxon_p_holm": 0.5701,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
@@ -721,8 +721,8 @@
           0.1139
         ],
         "wilcoxon_p_raw": 0.0231,
-        "wilcoxon_p_holm": 0.0768,
-        "wilcoxon_p_holm_global_18": 0.2079
+        "wilcoxon_p_holm": 0.0769,
+        "wilcoxon_p_holm_global_18": 0.2082
       },
       "Unconstrained-Greedy": {
         "n_leads": 16,
@@ -738,11 +738,11 @@
           0.0509
         ],
         "wilcoxon_p_raw": 0.0192,
-        "wilcoxon_p_holm": 0.0768,
-        "wilcoxon_p_holm_global_18": 0.192
+        "wilcoxon_p_holm": 0.0769,
+        "wilcoxon_p_holm_global_18": 0.1922
       }
     },
-    "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
+    "holm_family_note": "Holm-Bonferroni p-values are computed from exact unrounded Wilcoxon p-values: wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
   },
   "aggregate_linear_leads": {
     "methods": {
@@ -766,7 +766,7 @@
             "n_decreased_or_equal": 4,
             "mean_delta": 0.012,
             "max_delta": 0.2287,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/14 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -817,7 +817,7 @@
             "n_decreased_or_equal": 6,
             "mean_delta": -0.0371,
             "max_delta": 0.1006,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/14 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -869,7 +869,7 @@
             "n_decreased_or_equal": 8,
             "mean_delta": -0.0804,
             "max_delta": 0.0335,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/14 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -921,7 +921,7 @@
             "n_decreased_or_equal": 4,
             "mean_delta": 0.0031,
             "max_delta": 0.2287,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/14 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -973,7 +973,7 @@
             "n_decreased_or_equal": 5,
             "mean_delta": -0.0436,
             "max_delta": 0.1557,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "1/14 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -1024,7 +1024,7 @@
             "n_decreased_or_equal": 7,
             "mean_delta": -0.0402,
             "max_delta": 0.1739,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/14 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -1076,7 +1076,7 @@
             "n_decreased_or_equal": 3,
             "mean_delta": 0.0708,
             "max_delta": 0.3134,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "3/14 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -1123,7 +1123,7 @@
           4.5323
         ],
         "wilcoxon_p_raw": 0.173,
-        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm": 0.5189,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoLipidation": {
@@ -1140,8 +1140,8 @@
           8.6781
         ],
         "wilcoxon_p_raw": 0.0058,
-        "wilcoxon_p_holm": 0.0348,
-        "wilcoxon_p_holm_global_18": 0.087
+        "wilcoxon_p_holm": 0.0346,
+        "wilcoxon_p_holm_global_18": 0.0866
       },
       "Harness-NoMemory": {
         "n_leads": 14,
@@ -1157,7 +1157,7 @@
           0.0
         ],
         "wilcoxon_p_raw": 0.3173,
-        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm": 0.5189,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
@@ -1174,7 +1174,7 @@
           0.1008
         ],
         "wilcoxon_p_raw": 0.2249,
-        "wilcoxon_p_holm": 0.519,
+        "wilcoxon_p_holm": 0.5189,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
@@ -1191,8 +1191,8 @@
           5.2587
         ],
         "wilcoxon_p_raw": 0.0096,
-        "wilcoxon_p_holm": 0.0384,
-        "wilcoxon_p_holm_global_18": 0.1056
+        "wilcoxon_p_holm": 0.0385,
+        "wilcoxon_p_holm_global_18": 0.106
       },
       "Unconstrained-Greedy": {
         "n_leads": 14,
@@ -1208,8 +1208,8 @@
           12.7629
         ],
         "wilcoxon_p_raw": 0.0058,
-        "wilcoxon_p_holm": 0.0348,
-        "wilcoxon_p_holm_global_18": 0.087
+        "wilcoxon_p_holm": 0.0346,
+        "wilcoxon_p_holm_global_18": 0.0866
       }
     },
     "paired_full_vs_baselines_pool_best_delta_gmpo": {
@@ -1228,7 +1228,7 @@
         ],
         "wilcoxon_p_raw": 0.0712,
         "wilcoxon_p_holm": 0.2136,
-        "wilcoxon_p_holm_global_18": 0.5696
+        "wilcoxon_p_holm_global_18": 0.5695
       },
       "Harness-NoLipidation": {
         "n_leads": 14,
@@ -1244,8 +1244,8 @@
           5.8975
         ],
         "wilcoxon_p_raw": 0.0076,
-        "wilcoxon_p_holm": 0.0304,
-        "wilcoxon_p_holm_global_18": 0.0912
+        "wilcoxon_p_holm": 0.0306,
+        "wilcoxon_p_holm_global_18": 0.0917
       },
       "Harness-NoMemory": {
         "n_leads": 14,
@@ -1295,8 +1295,8 @@
           5.8079
         ],
         "wilcoxon_p_raw": 0.0015,
-        "wilcoxon_p_holm": 0.009,
-        "wilcoxon_p_holm_global_18": 0.027
+        "wilcoxon_p_holm": 0.0088,
+        "wilcoxon_p_holm_global_18": 0.0264
       },
       "Unconstrained-Greedy": {
         "n_leads": 14,
@@ -1312,8 +1312,8 @@
           7.6244
         ],
         "wilcoxon_p_raw": 0.0037,
-        "wilcoxon_p_holm": 0.0185,
-        "wilcoxon_p_holm_global_18": 0.0592
+        "wilcoxon_p_holm": 0.0186,
+        "wilcoxon_p_holm_global_18": 0.0597
       }
     },
     "paired_full_vs_baselines_feas_chv": {
@@ -1331,8 +1331,8 @@
           0.0565
         ],
         "wilcoxon_p_raw": 0.0058,
-        "wilcoxon_p_holm": 0.029,
-        "wilcoxon_p_holm_global_18": 0.087
+        "wilcoxon_p_holm": 0.0289,
+        "wilcoxon_p_holm_global_18": 0.0866
       },
       "Harness-NoLipidation": {
         "n_leads": 14,
@@ -1348,8 +1348,8 @@
           0.289
         ],
         "wilcoxon_p_raw": 0.0015,
-        "wilcoxon_p_holm": 0.009,
-        "wilcoxon_p_holm_global_18": 0.027
+        "wilcoxon_p_holm": 0.0088,
+        "wilcoxon_p_holm_global_18": 0.0264
       },
       "Harness-NoMemory": {
         "n_leads": 14,
@@ -1365,7 +1365,7 @@
           0.0
         ],
         "wilcoxon_p_raw": 0.3173,
-        "wilcoxon_p_holm": 0.57,
+        "wilcoxon_p_holm": 0.5701,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoGate": {
@@ -1382,7 +1382,7 @@
           0.0006
         ],
         "wilcoxon_p_raw": 0.285,
-        "wilcoxon_p_holm": 0.57,
+        "wilcoxon_p_holm": 0.5701,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Random-EqualBudget": {
@@ -1399,8 +1399,8 @@
           0.1277
         ],
         "wilcoxon_p_raw": 0.0231,
-        "wilcoxon_p_holm": 0.0768,
-        "wilcoxon_p_holm_global_18": 0.2079
+        "wilcoxon_p_holm": 0.0769,
+        "wilcoxon_p_holm_global_18": 0.2082
       },
       "Unconstrained-Greedy": {
         "n_leads": 14,
@@ -1416,11 +1416,11 @@
           0.056
         ],
         "wilcoxon_p_raw": 0.0192,
-        "wilcoxon_p_holm": 0.0768,
-        "wilcoxon_p_holm_global_18": 0.192
+        "wilcoxon_p_holm": 0.0769,
+        "wilcoxon_p_holm_global_18": 0.1922
       }
     },
-    "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
+    "holm_family_note": "Holm-Bonferroni p-values are computed from exact unrounded Wilcoxon p-values: wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
   },
   "aggregate_oos_novel_leads": {
     "methods": {
@@ -1444,7 +1444,7 @@
             "n_decreased_or_equal": 3,
             "mean_delta": -0.0025,
             "max_delta": 0.2287,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/8 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -1495,7 +1495,7 @@
             "n_decreased_or_equal": 4,
             "mean_delta": -0.0507,
             "max_delta": 0.0453,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/8 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -1547,7 +1547,7 @@
             "n_decreased_or_equal": 5,
             "mean_delta": -0.0914,
             "max_delta": 0.0335,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/8 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -1599,7 +1599,7 @@
             "n_decreased_or_equal": 3,
             "mean_delta": -0.017,
             "max_delta": 0.2287,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/8 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -1651,7 +1651,7 @@
             "n_decreased_or_equal": 3,
             "mean_delta": -0.0439,
             "max_delta": 0.1557,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/8 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -1702,7 +1702,7 @@
             "n_decreased_or_equal": 6,
             "mean_delta": -0.0816,
             "max_delta": 0.0629,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/8 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -1754,7 +1754,7 @@
             "n_decreased_or_equal": 2,
             "mean_delta": 0.0899,
             "max_delta": 0.3134,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "1/8 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -1801,7 +1801,7 @@
           5.2327
         ],
         "wilcoxon_p_raw": 0.4609,
-        "wilcoxon_p_holm": 0.9218,
+        "wilcoxon_p_holm": 0.9219,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoLipidation": {
@@ -1818,8 +1818,8 @@
           11.6717
         ],
         "wilcoxon_p_raw": 0.0781,
-        "wilcoxon_p_holm": 0.3905,
-        "wilcoxon_p_holm_global_18": 0.9372
+        "wilcoxon_p_holm": 0.3906,
+        "wilcoxon_p_holm_global_18": 0.9375
       },
       "Harness-NoMemory": {
         "n_leads": 8,
@@ -1869,8 +1869,8 @@
           6.4645
         ],
         "wilcoxon_p_raw": 0.0781,
-        "wilcoxon_p_holm": 0.3905,
-        "wilcoxon_p_holm_global_18": 0.9372
+        "wilcoxon_p_holm": 0.3906,
+        "wilcoxon_p_holm_global_18": 0.9375
       },
       "Unconstrained-Greedy": {
         "n_leads": 8,
@@ -1886,8 +1886,8 @@
           16.6875
         ],
         "wilcoxon_p_raw": 0.0547,
-        "wilcoxon_p_holm": 0.3282,
-        "wilcoxon_p_holm_global_18": 0.7658
+        "wilcoxon_p_holm": 0.3281,
+        "wilcoxon_p_holm_global_18": 0.7656
       }
     },
     "paired_full_vs_baselines_pool_best_delta_gmpo": {
@@ -1905,7 +1905,7 @@
           6.7375
         ],
         "wilcoxon_p_raw": 0.2188,
-        "wilcoxon_p_holm": 0.6564,
+        "wilcoxon_p_holm": 0.6562,
         "wilcoxon_p_holm_global_18": 1.0
       },
       "Harness-NoLipidation": {
@@ -1973,8 +1973,8 @@
           6.9854
         ],
         "wilcoxon_p_raw": 0.0078,
-        "wilcoxon_p_holm": 0.0468,
-        "wilcoxon_p_holm_global_18": 0.1404
+        "wilcoxon_p_holm": 0.0469,
+        "wilcoxon_p_holm_global_18": 0.1406
       },
       "Unconstrained-Greedy": {
         "n_leads": 8,
@@ -1990,8 +1990,8 @@
           8.9715
         ],
         "wilcoxon_p_raw": 0.0156,
-        "wilcoxon_p_holm": 0.078,
-        "wilcoxon_p_holm_global_18": 0.2496
+        "wilcoxon_p_holm": 0.0781,
+        "wilcoxon_p_holm_global_18": 0.25
       }
     },
     "paired_full_vs_baselines_feas_chv": {
@@ -2009,8 +2009,8 @@
           0.0546
         ],
         "wilcoxon_p_raw": 0.0234,
-        "wilcoxon_p_holm": 0.117,
-        "wilcoxon_p_holm_global_18": 0.351
+        "wilcoxon_p_holm": 0.1172,
+        "wilcoxon_p_holm_global_18": 0.3516
       },
       "Harness-NoLipidation": {
         "n_leads": 8,
@@ -2026,8 +2026,8 @@
           0.3189
         ],
         "wilcoxon_p_raw": 0.0078,
-        "wilcoxon_p_holm": 0.0468,
-        "wilcoxon_p_holm_global_18": 0.1404
+        "wilcoxon_p_holm": 0.0469,
+        "wilcoxon_p_holm_global_18": 0.1406
       },
       "Harness-NoMemory": {
         "n_leads": 8,
@@ -2077,8 +2077,8 @@
           0.186
         ],
         "wilcoxon_p_raw": 0.1094,
-        "wilcoxon_p_holm": 0.3282,
-        "wilcoxon_p_holm_global_18": 0.9846
+        "wilcoxon_p_holm": 0.3281,
+        "wilcoxon_p_holm_global_18": 0.9844
       },
       "Unconstrained-Greedy": {
         "n_leads": 8,
@@ -2094,11 +2094,11 @@
           0.056
         ],
         "wilcoxon_p_raw": 0.0781,
-        "wilcoxon_p_holm": 0.3124,
-        "wilcoxon_p_holm_global_18": 0.9372
+        "wilcoxon_p_holm": 0.3125,
+        "wilcoxon_p_holm_global_18": 0.9375
       }
     },
-    "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
+    "holm_family_note": "Holm-Bonferroni p-values are computed from exact unrounded Wilcoxon p-values: wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
   },
   "aggregate_strict_oos_lt90_leads": {
     "methods": {
@@ -2122,7 +2122,7 @@
             "n_decreased_or_equal": 2,
             "mean_delta": 0.0578,
             "max_delta": 0.2287,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/5 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -2173,7 +2173,7 @@
             "n_decreased_or_equal": 3,
             "mean_delta": -0.0387,
             "max_delta": 0.0434,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/5 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -2224,7 +2224,7 @@
             "n_decreased_or_equal": 3,
             "mean_delta": -0.0332,
             "max_delta": 0.0335,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/5 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -2276,7 +2276,7 @@
             "n_decreased_or_equal": 2,
             "mean_delta": 0.0578,
             "max_delta": 0.2287,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/5 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -2327,7 +2327,7 @@
             "n_decreased_or_equal": 2,
             "mean_delta": 0.013,
             "max_delta": 0.1557,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/5 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -2378,7 +2378,7 @@
             "n_decreased_or_equal": 5,
             "mean_delta": -0.0363,
             "max_delta": -0.0186,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/5 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -2429,7 +2429,7 @@
             "n_decreased_or_equal": 1,
             "mean_delta": 0.181,
             "max_delta": 0.3134,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/5 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -2773,7 +2773,7 @@
         "wilcoxon_p_holm_global_18": 1.0
       }
     },
-    "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
+    "holm_family_note": "Holm-Bonferroni p-values are computed from exact unrounded Wilcoxon p-values: wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
   },
   "aggregate_cyclic_leads": {
     "methods": {
@@ -2797,7 +2797,7 @@
             "n_decreased_or_equal": 1,
             "mean_delta": 0.0925,
             "max_delta": 0.1908,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/2 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -2848,7 +2848,7 @@
             "n_decreased_or_equal": 1,
             "mean_delta": 0.0925,
             "max_delta": 0.1908,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/2 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -2899,7 +2899,7 @@
             "n_decreased_or_equal": 1,
             "mean_delta": -0.0058,
             "max_delta": -0.0058,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/2 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -2949,7 +2949,7 @@
             "n_decreased_or_equal": 1,
             "mean_delta": 0.0925,
             "max_delta": 0.1908,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/2 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -3000,7 +3000,7 @@
             "n_decreased_or_equal": 1,
             "mean_delta": 0.0925,
             "max_delta": 0.1908,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/2 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -3051,7 +3051,7 @@
             "n_decreased_or_equal": 1,
             "mean_delta": 0.0925,
             "max_delta": 0.1908,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/2 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -3102,7 +3102,7 @@
             "n_decreased_or_equal": 2,
             "mean_delta": -0.0024,
             "max_delta": -0.0003,
-            "caveat": "0/16 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
+            "caveat": "0/2 unsafe_top1 reflects in-silico Stage B gate self-consistency only (hard spike rejection triggers only if pred >= 0.45 and delta > +0.25); predicted hemolysis increases below 0.45 remain allowed and require wet-lab RBC confirmation."
           }
         },
         "oracle_surrogate_search": {
@@ -3445,7 +3445,7 @@
         "wilcoxon_p_holm_global_18": 1.0
       }
     },
-    "holm_family_note": "wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
+    "holm_family_note": "Holm-Bonferroni p-values are computed from exact unrounded Wilcoxon p-values: wilcoxon_p_holm adjusts within each metric (m=6 comparisons); wilcoxon_p_holm_global_18 adjusts jointly across all 3 metrics x 6 comparisons (m=18)."
   },
   "per_lead_results": [
     {
