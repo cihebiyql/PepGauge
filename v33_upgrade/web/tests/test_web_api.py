@@ -317,6 +317,9 @@ def test_spa_root_serves_subpath_safe_html_without_internal_codenames():
     assert 'id="landing-case17-chart"' in html
     assert 'id="svg-view-toggle"' in html
     assert 'card_semaglutide.png?v=1.1' in html
+    assert '版权归华东理工大学药学院LMMD所有' in html
+    assert 'data-i18n="footer_copyright"' in html
+    assert 'data-i18n="footer_policy"' in html
 
 
 def test_v11_scientific_static_assets_served():
