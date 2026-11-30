@@ -351,7 +351,7 @@ export const TRANSLATIONS = {
     footer_desc: "多肽与环肽全端点 ADMET / PK / 抗菌预测平台",
     footer_tech: "RDKit 二维高亮 · E-GAT 定性代理热图 · 4 基座超集成 · AD 分层经验不确定性 · 精确 Tanimoto 适用域",
     footer_copyright: "© 2026 版权归华东理工大学药学院LMMD所有",
-    footer_policy: "免费开放 · 无需登录 · 不留存用户提交分子 · 仅供非商业学术科研使用",
+    footer_policy: "免费开放 · 无需登录 · 单次预测无状态 · 异步任务按会话隔离且可随时删除 · 仅供非商业学术科研使用",
     modal_title: "二维分子结构大图",
     modal_dl: "下载 SVG",
 
@@ -864,7 +864,7 @@ export const TRANSLATIONS = {
     footer_desc: "Scientific Peptide ADMET, PK & Antimicrobial Prediction Platform",
     footer_tech: "RDKit 2D Highlights · Qualitative E-GAT Surrogate · 4-FM Super-Ensemble · AD Empirical UQ · Exact Tanimoto AD",
     footer_copyright: "© 2026 Laboratory of Molecular Modeling and Design (LMMD), School of Pharmacy, East China University of Science and Technology (ECUST). All rights reserved.",
-    footer_policy: "Free academic web server · No login required · Submitted structures are not retained · Non-commercial research use only",
+    footer_policy: "Free academic web server · No login required · Stateless single queries; async batch jobs session-isolated & deletable · Non-commercial research use only",
     modal_title: "2D Molecular Structure",
     modal_dl: "Download SVG",
 
