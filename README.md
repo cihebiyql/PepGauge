@@ -1,37 +1,87 @@
-# Peptide OmniPanel 1.5 — Peptide & Cyclic-Peptide ADMET, PK, Antimicrobial & Controlled Optimization Platform
+# Peptide OmniPanel
 
-> **Live Platform (Public HTTPS, CPU-Only Self-Contained Production)**: <https://lmmd.ecust.edu.cn/peptide-omnipanel/> (OpenAPI `/docs`)  
-> **Code License**: MIT (`LICENSE`) · **Trained Weights & Hosted Web Service**: Strictly Non-Commercial Academic & Preclinical Research Only (`internal_research_only`; see `DATA_LICENSES.md` & `NOTICE`).  
-> **Data Redistribution Policy**: This public repository distributes **zero row-level third-party observation tables**. Only original source code, audited evaluation manifests, reproducible audit scripts, aggregate corpus statistics (`data/peptide_ml_cleaning_v1_statistics_v1/`), and factual NLM DailyMed / US FDA regulatory PK pointers are hosted here.
+**A web server for evidence-graded multi-endpoint ADMET, pharmacokinetic, safety and antimicrobial profiling and constraint-guided optimization of linear, cyclic and chemically modified peptides.**
 
----
-
-## Peptide OmniPanel 1.5 / Engine v35 (`Peptide-Harness`) + v33.6 / v34 Overview (2026-11-28)
-
-**Peptide OmniPanel 1.5 (`v33.6 + v34 + v35`)** combines a **47-endpoint** multi-modal ADMET, pharmacokinetics, safety, and antimicrobial Oracle (**25 Tier-1** + **22 Tier-2** across **51,007 unique peptides** / `82,414` curated observations / `4,535` censored bounds) with **Peptide-Harness (v35)** — a multi-round controlled evolutionary peptide optimization closed-loop workbench featuring fail-closed Stage A/B gating, pharmacophore & disulfide CoreLock protection, headless multi-endpoint Critic attribution, interactive-yield async job management, and transparent anti-circularity benchmarking:
-
-| Dimension | Audited Value (from `v33_manifest.json`, `expansion_v34/` & `expansion_v35/` receipts) |
-|---|---|
-| **Peptide-Harness Controlled Optimization (v1.5 / v35.3)** | **API & Engine (`/api/v1/peptide-harness/jobs`, `/tiers`, capped sync `/api/v1/peptide-harness`)**: multi-round sequence-first evolution + terminal chemical-leaf modifications under fail-closed Stage A/B gates, Pure-ML track-matched `Feas-gMPO` (`mechanism_anchor=None`), CoreLock + degree-preserving leaf scaffold verification, zero-cost Round-1 Critic Ala/Gly-masking recycling, deterministic strategy ordering, and interactive-yield async/sync mutual exclusion (`51/51 pytest`, `0 MiB` GPU VRAM on CPU-only production).<br>**16-Lead × 7-Method Live 4-FM + External `HemoPI2 v1.3` Benchmark (`max_total_evals=20`, exact `engine_sha256` bound)**: 16 leads = `8` in-corpus (`5` Case17 + `3` natural) + `3` exact-match OOS near-neighbors (`≥90%` seq identity) + **`5` strict OOS novel (`<90%` seq identity, `55.8%–79.0%`)** (note: 4 related lead pairs—including `Synth_AMP_OOS2~Synth_AMP_OOS5` within the 5-lead strict OOS subset—make `n=16` exploratory rather than strictly independent). Against the **capped balanced 1-step + greedy-combine baseline** (`15` Phase-1 + `3` Phase-2 slots; linear coverage `14/14` point/ala/N-Me/lipidation, `8/14` cyclization where N-term unlocked, `11/14` greedy_combine), `Peptide-Harness-Full` shows **within-metric Holm (`m=6`) / exploratory** gains on 2D delta-space **`Feas-cHV`** (`0.63663 vs 0.60545`, `11W/3T/2L`, `p_raw=0.0058`, unrounded `p_holm_6=0.0289`, global `m=18` `p_holm_18=0.0750`; `4W/0T/1L` on the 5 strict `<90%` OOS leads) and exceeds `NoLipidation` even under global `m=18` Holm (`p_holm_6=0.0039`, **`p_holm_18=0.0118`**). On primary deployment **`selected_feasible_delta_gmpo`**, `Full` (`+10.737`) exceeds `Unconstrained-Greedy` (`+4.171`, `p_raw=0.0031`, `p_holm_6=0.0189`, borderline global **`p_holm_18=0.0503`**), `NoLipidation` (`+6.383`, `p_holm_6=0.0214`, `p_holm_18=0.0600`), and `Random-EqualBudget` (`+8.104`, `p_holm_6=0.0385`, `p_holm_18=0.1060`), while **single-best `selΔgMPO` vs the capped 1-step baseline (`+8.932`, `9W/3T/4L`) is NOT significant (`p_raw=0.1730`, `p_holm_6=0.5189`)**.<br>**Honest Safety, Ablation & Anti-Circularity Caveats**: `Full` has **`0/16` in-silico Stage B gate violations** (vs `1/16` `NoGate`, `3/16` `Unconstrained`), **but `10/15` non-null `Full` Top-1s show modest predicted `hemolysis_cls` increases vs parent (`mean Δ=+0.0227`, `max Δ=+0.2287`, all `<0.45` spike threshold)**; `NegativeSampleMemory` ties `NoMemory` on `15/16` leads at `mte=20` (`p_raw=0.3173`); and because all `15/15` `Full` Top-1s are chemical leaves, **whole-molecule external `HemoPI2` and cross-track coverage on `Full` Top-1 is `0/15 (0.0%)`** (AA-backbone-only `HemoPI2` on the 13 linear leaf `top1_lineage_sequence`s shows `12/13 = 92.3%` non-worsening `ΔP=-0.0669`, without modeling lipid/N-Me moieties; canonical Top-1 subsets in capped-baseline/`NoLip`/`Random` show `21/21 = 100%` external `HemoPI2` non-worsening and `100%` cross-track Stage B pass). Prospective wet-lab RBC & activity confirmation is required. |
-| **Unified Endpoints** | **47** (**25 Tier-1** + **22 Tier-2**; 6 classification + 41 regression; dual-modality winning families: `22 fusion`, `18 super_ensemble`, `4 cpu`, `3 deep`; SMILES-only: `25 fusion`, `12 super_ensemble`, `8 cpu`, `2 deep`) |
-| **CI-Aware Evidence Grades** | **20 `quantitative`** (`n_ho ≥ 30`, `n_clusters ≥ 10`, `R² ≥ 0.15`, **`R²_ci95_lo > 0`**, `ρ ≥ 0.45`, `UQ ≠ low`) · **26 `rank_only`** (incl. `PPB`, `CL_per_kg`, `efflux_ratio`, `LogD_decadiene`) · **1 `exploratory_not_recommended`** (`Vd_absolute`, negative holdout `R²` & `ρ`; visibly flagged in API & UI) |
-| **Interactive Decision & Design Engines (v1.4)** | **PeptideOpt (`/api/v1/peptide-opt`)**: 5 RDKit-sanitized strategies (`ala_scan`, `point_mutation`, `n_methylation`, `cyclization` [head-to-tail + Cys-Cys disulfide], `lipidation_c16_c18`) with exact 2D Pareto frontier & safety guardrails.<br>**Batch-MPO Screening (`/api/v1/batch-screen`)**: up to 100 peptides ranked by customizable 4-pillar **Peptide-MPO `[0–100]`** desirability with evidence-grade weighting, optional OOD penalty, and Excel-formula-safe CSV export.<br>**Direct Ensemble Attribution (`/api/v1/direct-attribution`)**: 100% production-ensemble-faithful residue masking / substituent pruning across all **47/47** endpoints (complementing the 8-endpoint E-GAT surrogate). |
-| **Factual Regulatory PK Reference & Clinical Percentiles** | **57 deduplicated FDA-approved peptide products**, **413 unique factual numeric PK records**, **53 live-verified NLM DailyMed SPL `setid`s** (**399** exact `drugInfo.cfm?setid=...` URLs, 4 FDA Drugs@FDA portal links, 10 DailyMed search links; zero CC-BY-NC derivative fields), powering live **approved-peptide clinical percentiles (`P0–P100`)** across all **47/47** endpoints (`8` approved clinical PK anchors + `39` curated peptide panel distributions). |
-| **Multi-Family & Single-FM Statistics** | **CPU vs 4-FM Fusion** (41 regression EPs, SD-normalized `MAE/SD(y)`): **Fusion `0.6349` vs CPU `0.6688`** (`32/41` wins, **paired Wilcoxon `p = 3.05 × 10⁻⁴`**). **4-FM Single-Model Friedman/Nemenyi** (`n=46` EPs, excl. `LogD_decadiene`): `χ² = 0.70, p = 0.872` (`CD = 0.692`). |
-| **Published Peptide Baselines, HemoPI2-ML Recovery & `≤40 aa` Sensitivity (Global Holm `m=28`)** | **`hemolysis_cls` (`n=3,230` all canonical / `n=2,334` zero-overlap novel)**: recovered official pretrained **HemoPI2 v1.3 ML (`hemopi2_ml_clf.sav`, RF-200, sklearn 1.3.1, 1,190/1,190 features)** — OmniPanel (`AUC 0.8958 / 0.8867`) outperforms Pretrained ML (`AUC 0.8298`, `p_Holm_28=0.036` / Novel `0.8052`, `p_Holm_28=0.028`) and Pretrained ESM2-t6 (`0.8305` / `0.8317`), and outperforms zero-leakage same-split retrained HemoPI2-ML models (`RF 0.8580 / 0.8564`, `ExtraTrees 0.8550`, `LightGBM 0.8502`, `p_Holm_28=0.036`, `XGBoost 0.8516`, `p_Holm_28=0.036`). Length-matched `≤40 aa` (`n=3,141`, `97.24%`): OmniPanel `0.9015` vs ESM2 `0.8334`, Pretrained ML `0.8330`, Same-Split RF `0.8629`. Honest `>40 aa` small-N stratum (`n=89`, `2.76%`): Same-Split RF (`0.6969`) edges OmniPanel (`0.6769`, `p=0.854` n.s.), while pretrained ESM2-t6 collapses (`0.4285` trunc / `0.4472` full).<br>**`PAMPA` (`n=1,715`)**: outperforms **Multi_CycGT Tanimoto-SVR** (*JCIM* 2024; `MAE 0.3738 vs 0.4223`, `p_Holm=0.021`), numerically lower than **CycPeptMP RF-750** (`0.3926`) and **2D-SVM** (`0.4132`, n.s.), tied with internal Morgan+RDKit2D LGBM (`0.3728`).<br>**`half_life_reg` (`n=567`)**: favorable trend vs **PLifePred-style SVR** (`MAE 0.6640 vs 0.7618`, raw `p=0.010`, `p_Holm=0.070`).<br>**Platform Landscape (`published_platform_comparison`)**: structured capability comparison against **pepADMET** (*JCIM*) and **PeptiVerse** (*Nat. Commun.*) without fabricated cross-split scores. |
-| **3D Conformer & IMHB Dynamic Features (`N=9,114`, `100.0%` Success)** | `9,114/9,114` compounds embedded via RDKit `ETKDGv3(useMacrocycleTorsions=True)` + `MMFF94s` (`9,107`) / `UFF` (`7`) (`maxIters=65` for `n_heavy<=110`, `50` for `>110`) → `31` dynamic 3D-PSA/IMHB/shape descriptors.<br>**Prospective Temporal `PAMPA` (`7,395 → 1,177` future, `89.6%` OOD)**: standalone `3D-IMHB only (SVR_3D_c2)` achieves **`Spearman ρ = +0.3512`** (`imhb_max ρ = -0.4507`, `psa3d_min ρ = -0.3260`) vs 2D CPU `-0.0252` / SE `+0.0974`; `Super-Ensemble 2D → 2D+3D` improves **`ρ: +0.0974 → +0.1670` (`p=0.0060`)**, while `R²` (`-0.3135 → -0.3072`) remains bounded by inter-lab assay offset.<br>**Honest Null In-Domain 6-Endpoint CV Gate**: strict zero-holdout-peeking OOF gate passed on **`0/6` Super-Ensemble** (`1/6` CPU) — appending 31 conformer features dilutes in-domain 2D/4-FM kernel distances, so in-distribution deployment retains `2D_Baseline`; temporal `LogD7.4` (`n=22`) is also honestly negative (`3D-only ρ = -0.487`). |
-| **Domain-Grouped Multi-Task Networks (`Domain-MTL`, 4 Domains, 23 EPs)** | Modality-gated 4-FM + physchem residual bottleneck MTL with Kendall uncertainty weighting and native censored Huber hinge loss; runtime-asserted **0 leaked clusters & 0 leaked compounds across 115/115 folds**.<br>**Strict OOF Gate**: promoted on **13/23** endpoints (`PAMPA`, `Caco2`, `MDCK`, `RRCK`, `cytotoxicity_cls`, `overall_peptide_toxicity`, `MIC_S_aureus`, `MIC_K_pneumoniae`, `MIC_A_baumannii`, `CL_absolute`, `Vd_absolute`, `PPB`, `F`), honestly held out on **10/23**. Standout sparse-domain gains: `MDCK` HO MAE `0.5336 → 0.4217` (`ρ 0.403 → 0.577`), `RRCK` `0.2872 → 0.2752` (`ρ 0.564 → 0.648`), `F` `0.2390 → 0.2175` (`ρ 0.548 → 0.763`), `CL_absolute` `1.4783 → 1.2949` (`ρ 0.447 → 0.662`), plus censored-row concordance/violation gains on `hemolysis_HC50`, `cytotoxicity_CC50`, and `MIC_S_aureus`. `Vd_absolute` remains `exploratory_not_recommended` (`ρ < 0`). |
-| **2019–2023 FDA Blind Evaluation (`n=11`) — Dual Protocol Audit** | Full reproducible 3-family stack (`CPU + 4-FM Fusion + Domain-MTL`) across both **Protocol 1 (`strict_morgan_v336`)** (`31.5%` HL / `32.9%` hemolysis / `56.8%` PPB train retained) and **Protocol 2 (`peptide_structural_v34`)** (`68.6%` HL / `88.5%` hemolysis / `58.3%` PPB retained):<br>**Half-Life (`n=11`)**: Protocol 1 `ρ = 0.7909` (`p=0.0056`, `MAE=0.4675`) vs Protocol 2 `ρ = 0.8273` (`p=0.0026`, `MAE=0.4636`; standalone `Domain-MTL` `ρ = 0.8909`, `p=0.00045`).<br>**PPB (`n=8`, exact `8!` permutation) — Honest Negative Finding**: `4-FM Fusion` (`ρ = 0.7785`, `p=0.0301`) and `2-fam` (`ρ = 0.7306`, `p=0.0485`) preserve significant ranking, whereas OOF simplex collapse onto `Domain-MTL (w=1.0)` on `n=75–77` degraded 3-fam blind PPB (`ρ = 0.1677 / 0.0838`).<br>**Hemolysis Sanity Check (`n=11`)**: `0/11 > 0.50` under both protocols (max `0.434` / `0.491`). |
-| **Non-Circular Case17 Clinical Benchmark & 3-Tier E-GAT Faithfulness** | **Primary Pure-ML (`n=16`)**: `MAE = 0.3185 log₁₀ h`, `R² = 0.7710`, `ρ = 0.8941`. **True Dynamic LODO SMARTS Overlay (`n=16`)**: `MAE = 0.3082`, `R² = 0.7863`, `ρ = 0.8706`. **E-GAT True Graph-Deletion Audit**: `1 faithful_surrogate` (`overall_peptide_toxicity`, `4.68×`), `4 qualitative_saliency_heuristic`, `3 below_random_unreliable` (`PAMPA`, `hemolysis_HC50`, `cytotoxicity_CC50`, auto-routed to Direct Ensemble Attribution in the UI). |
+- **Live Web Server (Free, No Login, HTTPS):** <https://lmmd.ecust.edu.cn/peptide-omnipanel/>
+- **Interactive OpenAPI Documentation:** <https://lmmd.ecust.edu.cn/peptide-omnipanel/docs>
+- **Host Laboratory:** Laboratory of Molecular Modeling and Design (LMMD), School of Pharmacy, East China University of Science and Technology (ECUST), Shanghai, China
+- **Source Code License:** MIT (`LICENSE`)
+- **Model Weights & Hosted Web Service:** Free for non-commercial academic and preclinical research only (`internal_research_only`; see `DATA_LICENSES.md` and `NOTICE`)
 
 ---
 
-## Reproducible Audit Scripts & Local Verification
+## Overview
 
-All V33.5, V33.6, V34, and V35 evaluation and audit scripts are included (with environment-configurable `V33_BASE`) in `v33_upgrade/expansion_v335/`, `v33_upgrade/expansion_v336/`, `v33_upgrade/expansion_v34/`, and `v33_upgrade/expansion_v35/` alongside their JSON receipts and covered by `SHA256SUMS`.
+Therapeutic peptides—including macrocycles, N-methylated backbones, disulfide-bridged scaffolds, non-canonical amino acids (ncAAs), and fatty-acylated long-acting analogues—span beyond-Rule-of-Five (bRo5) chemical space poorly served by small-molecule ADMET platforms. **Peptide OmniPanel** unifies multi-endpoint prediction, applicability-domain-stratified uncertainty quantification, ensemble-faithful attribution, regulatory clinical pharmacokinetic (PK) context, and constraint-guided lead optimization in a single, CPU-only web platform:
+
+| Capability | Summary |
+| :--- | :--- |
+| **Unified Peptide Corpus** | **51,007** unique peptides, **82,414** curated experimental measurements (**65,947** cluster-CV + **16,467** cluster-isolated holdout), and **4,535** censored assay measurements |
+| **47 Predictive Endpoints** | **25 core ADMET, PK & safety endpoints** (6 permeability, 4 physicochemical incl. macrocycle chameleonicity ΔLogD, 9 PK incl. half-life, PPB, CL, Vd, F, Cmax, and 6 safety endpoints) + **22 antimicrobial, antifungal, bactericidal & antibiofilm endpoints** |
+| **Flexible Peptide Inputs** | Accepts **either** canonical 20-amino-acid sequences (2–1,022 residues) **or** arbitrary covalent SMILES (cyclic, D-amino acids, N-methylated, disulfides, lipidated, ncAAs), plus clinical drug name lookup |
+| **Multimodal Super-Ensemble** | Nested 5-fold cluster-out-of-fold stacking combining four frozen complementary foundation models (`ncAA-RepDistill`, `PeptideCLM`, `ChemBERTa-MTR`, `ESM-C`) with explicit peptide-modification descriptors and 2D fingerprints, plus censoring-aware AFT/hinge heads across 36 endpoints |
+| **Evidence Grading, AD & UQ** | Confidence-interval-aware reliability grades (**20 quantitative**, **26 rank-only**, **1 exploratory** [`Vd_absolute`]), exact Morgan Tanimoto applicability domain over 50,994 reference peptides (with top-3 nearest training analogues), and cluster-weighted conformal 80%/90% intervals (mean holdout coverage **80.9% / 90.3%**; OOD 80% coverage improved from **49.1% to 71.5%**) |
+| **Dual-Layer Interpretability** | Production-ensemble-faithful direct perturbation attribution (residue masking / substituent pruning across all **47/47** endpoints) complemented by a fidelity-audited E-GAT graph surrogate |
+| **FDA Clinical PK Archive** | **57** deduplicated US FDA-approved peptide drug products (**413** factual clinical PK records, **399** linked to exact NLM DailyMed SPL `setid` pages), powering approved-peptide clinical percentiles across all 47 endpoints |
+| **Constraint-Guided Optimization** | Built-in **Peptide-Harness** multi-round evolutionary optimizer and interactive **PeptideOpt** workbench with pharmacophore/disulfide core-locking, safety/AD gating, and Pareto/MPO ranking |
+| **Programmatic Access & Batch** | **25** REST API endpoints (`/api/v1/*`), interactive Swagger/ReDoc docs, synchronous/asynchronous batch prediction (up to 500 peptides via CSV/TSV/FASTA), and batch multi-parameter optimization screening (up to 100 peptides) |
+
+---
+
+## Validation Summary
+
+All performance figures are audited under strict leakage controls and stored in machine-readable JSON receipts in this repository:
+
+- **Cluster-Isolated Holdout (`16,467` rows):** Mean **ROC-AUC = 0.888** (ECE `0.038`) across 6 classification endpoints; mean **MAE = 0.505** (Spearman `ρ = 0.623`) across 18 core regression endpoints. Multimodal foundation-model fusion outperforms descriptor-only models on **32/41** regression endpoints (paired Wilcoxon `p_holm = 3.05 × 10⁻⁴`).
+- **Same-Split Comparisons Against Published Peptide Predictors:**
+  - *Macrocycle PAMPA permeability (`n = 1,715`, 124 clusters):* Outperforms Multi_CycGT (`MAE 0.374` vs. `0.422`, `p_holm = 0.021`) and trends ahead of CycPeptMP RF (`0.393`) and 2D-SVM (`0.413`).
+  - *Peptide hemolysis (`n = 3,230` canonical / `n = 2,334` zero-overlap novel):* Outperforms pretrained HemoPI2 (`ROC-AUC 0.896` vs. `0.830`, `p_holm = 0.036`; novel `0.887` vs. `0.805`, `p_holm = 0.028`) and same-split retrained HemoPI2 models (`RF 0.856`, `LGBM 0.850`).
+  - *Peptide half-life (`n = 567`):* Improves over PLifePred-style SVR (`MAE 0.664` vs. `0.762`, `p_raw = 0.010`, `p_holm = 0.070`).
+- **Clinical & Prospective Blind Generalization:**
+  - *Leave-cluster-out clinical peptide panel (`n = 16`):* Pure-ML half-life `R² = 0.771`, `ρ = 0.894`, `MAE = 0.319 log₁₀ h`; plasma protein binding (`n = 14`) `ρ = 0.700`; `0/17` false-positive hemolysis calls (`> 0.50`).
+  - *Prospective 2019–2023 FDA-approved peptide blind set (`n = 11`, strict Tanimoto `< 0.40` & 3-mer `< 0.40` exclusion):* Half-life `ρ = 0.800`, `R² = 0.640`, `MAE = 0.428`; PPB (`n = 8`) `ρ = 0.731`.
+- **Constraint-Guided Optimization Benchmark (`16` leads × `7` methods, equal 20-eval live oracle budget):** Peptide-Harness expands feasible Pareto hypervolume (`Feas-cHV = 0.637`) over a capped 1-step + greedy-combine baseline (`0.605`, `p_holm_6 = 0.0289`, `p_holm_18 = 0.0750`) and a no-lipidation ablation (`0.393`, `p_holm_18 = 0.0118`), achieving **`0/16`** in-silico safety-gate violations (vs. `3/16` unconstrained greedy). Single-best `ΔgMPO` vs. the capped baseline is non-significant (`p_raw = 0.1730`), and modest (`< 0.45`) predicted hemolysis shifts on lipidated/N-methylated analogues require experimental RBC verification.
+- **Transparent Scope & Limitations:** Lower-R² antimicrobial endpoints, sparse systemic PK endpoints, and out-of-distribution temporal macrocycle permeability shifts (where offline 3D intramolecular hydrogen-bond descriptors partially recover ranking, `ρ = +0.351`) are openly surfaced via evidence grades and applicability-domain warnings.
+
+---
+
+## Quick API Example
 
 ```bash
-V33_OFFLINE_ONLY=1 pytest v33_upgrade/web/tests/test_web_api.py v33_upgrade/web/tests/test_clinical_percentiles.py v33_upgrade/web/tests/test_v34_features.py v33_upgrade/web/tests/test_v35_harness.py -v
+# Single peptide prediction (sequence, SMILES, or clinical drug name)
+curl -X POST "https://lmmd.ecust.edu.cn/peptide-omnipanel/api/v1/predict" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Semaglutide", "include_tier2": false}'
+
+# Service health & endpoint catalog
+curl "https://lmmd.ecust.edu.cn/peptide-omnipanel/api/v1/health"
+curl "https://lmmd.ecust.edu.cn/peptide-omnipanel/api/v1/endpoints"
 ```
 
-*(Note: run pytest specifically against `v33_upgrade/web/tests/`; legacy top-level `tests/` scripts target internal preprocessing pipelines not distributed in this public release. Large binary model weights `.joblib`/`.pt`/`.safetensors`, precomputed `.npz` embeddings, and upstream raw third-party training tables are excluded from this public repository; see `DATA_LICENSES.md` and `NOTICE` for upstream portals and terms.)*
+---
+
+## Local Verification & Reproducibility
+
+All web-server tests, API contracts, evidence-grading logic, and optimization harness tests run offline without GPU dependencies:
+
+```bash
+V33_OFFLINE_ONLY=1 pytest v33_upgrade/web/tests/ -v
+```
+
+### Repository Contents & Data Policy
+
+- `v33_upgrade/web/` — Production FastAPI server, bilingual frontend SPA, clinical PK evidence index, and automated test suite (`51` tests).
+- `v33_upgrade/bundle/` — CPU-only inference engine and audited endpoint manifest (`v33_manifest.json`).
+- `v33_upgrade/expansion_v335/`, `expansion_v336/`, `expansion_v34/`, `expansion_v35/` — Reproducible evaluation, external baseline, and optimization benchmark scripts with machine-readable JSON receipts.
+- `benchmark/case17/` — Clinical 17-peptide reference benchmark tables.
+- `SHA256SUMS` — Integrity checksums for all tracked repository files.
+
+**Data Redistribution Policy:** This repository distributes **no row-level third-party observation tables** and excludes large binary model checkpoints and precomputed embeddings. See `DATA_LICENSES.md` and `NOTICE` for upstream database portals, attribution, and non-commercial research terms.
+
+---
+
+## Citation & Contact
+
+**Authors:** Qiule Yu, Zhixing Zhang, Weihua Li, Guixia Liu\*, Yun Tang\*  
+**Affiliation:** Shanghai Frontiers Science Center of Optogenetic Techniques for Cell Metabolism, Shanghai Key Laboratory of New Drug Design, School of Pharmacy, East China University of Science and Technology, 130 Meilong Road, Shanghai 200237, China  
+**Correspondence:** `ytang234@ecust.edu.cn` (Y.T.); `gxliu@ecust.edu.cn` (G.L.)
