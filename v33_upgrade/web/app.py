@@ -118,13 +118,14 @@ async def _lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Peptide OmniPanel API",
+    title="PepGauge API",
     description=(
-        "Publication-grade peptide & cyclic-peptide ADMET, pharmacokinetics, safety, and antimicrobial "
-        "prediction platform powered by a 4-foundation-model super-ensemble (47 tiered endpoints incl. "
-        "macrocycle chameleonicity LogD_decadiene, calibrated probabilities, AD-stratified empirical uncertainty "
-        "intervals, exact Tanimoto AD, 57-product NLM DailyMed / US FDA factual regulatory PK reference layer, "
-        "and async task tracking). Scope: internal_research_only."
+        "Evidence-graded web platform for linear, cyclic, and modified peptide ADMET, pharmacokinetics, "
+        "safety, antimicrobial selectivity, and constraint-guided redesign (40 active endpoints: 22 core "
+        "ADMET/PK/safety + 18 optional antimicrobial selectivity; 20 quantitative + 20 rank-only + 0 exploratory; "
+        "calibrated probabilities, AD-stratified conformal uncertainty intervals, exact Tanimoto AD, "
+        "57-product NLM DailyMed / US FDA factual regulatory PK reference layer, and async task tracking). "
+        "Scope: internal_research_only."
     ),
     version=__version__,
     root_path=ROOT_PATH,

@@ -42,14 +42,14 @@ def test_p0_v32_cv_note_and_clinical_percentile_wiring():
     assert r_ep.status_code == 200
     ep_data = r_ep.json()
     assert "v34_upgrades" in ep_data and isinstance(ep_data["v34_upgrades"], dict)
-    assert len(ep_data["endpoints"]) == 47
+    assert len(ep_data["endpoints"]) == 40
     for item in ep_data["endpoints"]:
         assert item["v32_cv_note"] == expected_note
 
     r_pred = client.post("/api/v1/predict", json={"query": "Semaglutide", "include_svg": False})
     assert r_pred.status_code == 200
     pred_data = r_pred.json()
-    assert len(pred_data["predictions"]) == 47
+    assert len(pred_data["predictions"]) == 40
     by_ep = {p["endpoint"]: p for p in pred_data["predictions"]}
     for p in pred_data["predictions"]:
         assert p["v32_cv_note"] == expected_note
@@ -313,7 +313,7 @@ def test_p2_8_direct_attribution_linear_cyclic_lipidated_and_all_endpoints():
         assert d["interpretability_tier"] == "direct_ensemble_faithful"
         assert d["method"] == "residue_alanine_glycine_masking"
         assert d["endpoint"] == ep
-        assert len(d["available_endpoints"]) == 47
+        assert len(d["available_endpoints"]) == 40
         assert d["n_perturbations"] == 9  # 9 residues
         assert len(d["atom_weights"]) == d["n_atoms"]
         assert d["svg_2d"] == d["svg"] and "<svg" in d["svg_2d"]

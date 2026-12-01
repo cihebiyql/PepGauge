@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 # Force offline manifest mode during unit tests unless explicitly overridden
 os.environ.setdefault("V33_OFFLINE_ONLY", "1")
 
-from v33_upgrade.web.adapter import OmniPanelAdapter, V33_ENDPOINT_ORDER
+from v33_upgrade.web.adapter import OmniPanelAdapter, RETIRED_ENDPOINTS, V33_ENDPOINT_ORDER
 from v33_upgrade.web.app import app
 from v33_upgrade.web.drug_library import lookup_drug
 
@@ -23,10 +23,8 @@ EXPECTED_TIER1 = {
     "half_life_cls",
     "PPB",
     "CL_per_kg",
-    "CL_absolute",
     "Vd_per_kg",
     "F",
-    "Cmax",
     "PAMPA",
     "Caco2",
     "MDCK",
@@ -51,7 +49,7 @@ EXPECTED_TIER2 = {
 def test_health_endpoint_real_manifest_kpis():
     manifest_path = Path(__file__).resolve().parents[2] / "bundle" / "v33_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    exp_eps = manifest["endpoints"]
+    exp_eps = {k: v for k, v in manifest["endpoints"].items() if k not in RETIRED_ENDPOINTS}
     exp_t1 = sum(1 for v in exp_eps.values() if int(v.get("tier", 1)) == 1)
     exp_t2 = sum(1 for v in exp_eps.values() if int(v.get("tier", 1)) == 2)
 
@@ -62,14 +60,14 @@ def test_health_endpoint_real_manifest_kpis():
     assert data["scope"] == "internal_research_only"
     assert data["adapter_mode"] in ("v33_remote", "v33_offline_fallback")
     assert data["manifest_loaded"] is True
-    assert data["endpoints_total"] == len(exp_eps)
-    assert data["tier1_endpoints"] == exp_t1
-    assert data["tier2_endpoints"] == exp_t2
+    assert data["endpoints_total"] == len(exp_eps) == 40
+    assert data["tier1_endpoints"] == exp_t1 == 22
+    assert data["tier2_endpoints"] == exp_t2 == 18
     assert data["case17_drugs_loaded"] == 17
 
     ds = data["dataset_summary"]
     assert ds["n_unique_compounds"] >= 46597
-    assert ds["n_endpoints"] == len(exp_eps)
+    assert ds["n_endpoints"] == len(exp_eps) == 40
     assert ds["n_total_rows"] >= 69111
     assert ds["n_censored_rows"] >= 2523
 
@@ -77,18 +75,19 @@ def test_health_endpoint_real_manifest_kpis():
 def test_endpoints_catalog_zero_fabricated_metrics():
     manifest_path = Path(__file__).resolve().parents[2] / "bundle" / "v33_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    exp_eps = manifest["endpoints"]
+    exp_eps = {k: v for k, v in manifest["endpoints"].items() if k not in RETIRED_ENDPOINTS}
 
     res = client.get("/api/v1/endpoints")
     assert res.status_code == 200
     data = res.json()
     assert data["scope"] == "internal_research_only"
-    assert len(data["endpoints"]) == len(exp_eps)
+    assert len(data["endpoints"]) == len(exp_eps) == 40
 
     eps = {e["endpoint"]: e for e in data["endpoints"]}
     assert EXPECTED_TIER1.issubset({e["endpoint"] for e in data["endpoints"] if e["tier"] == 1})
     assert EXPECTED_TIER2.issubset({e["endpoint"] for e in data["endpoints"] if e["tier"] == 2})
     assert set(eps.keys()) == set(exp_eps.keys())
+    assert RETIRED_ENDPOINTS.isdisjoint(eps.keys())
 
     # Spot-check real audited v33_manifest.json metrics (never synthetic V32 counts or fake lifts)
     for ep_name in ("half_life_reg", "PAMPA", "hemolysis_cls", "hemolysis_HC50", "MIC_E_coli", "cytotoxicity_cls"):
@@ -299,7 +298,7 @@ def test_spa_root_serves_subpath_safe_html_without_internal_codenames():
     res = client.get("/")
     assert res.status_code == 200
     html = res.text
-    assert "OmniPanel" in html
+    assert "PepGauge" in html
     assert 'href="static/styles.css?v=1.4' in html
     assert 'src="static/app.js?v=1.4' in html
     assert 'href="docs"' in html
@@ -384,7 +383,7 @@ def test_async_task_center_lifecycle_and_exports():
     first = detail["results"][0]
     assert first["physchem"] is not None and first["physchem"]["mw"] > 4000
     assert first["drug_reference"] is not None
-    assert len(first["predictions"]) >= 46
+    assert len(first["predictions"]) == 40
     assert detail["summary"]["n_acylation_anchors"] == 1
 
     # Client isolation: another client must NOT see this job
@@ -481,10 +480,11 @@ def test_mondrian_conformal_manifest_and_live_atom_attribution():
     # Top-level overall_summary winning-family counts must match 46 endpoints 100%
     actual_dual = dict(Counter(v["dual_modality"]["winning_family"] for v in manifest["endpoints"].values()))
     assert manifest["overall_summary"]["dual_modality_winning_family_counts"] == actual_dual
-    # Verify MBC_E_faecalis UI metadata is present (no English fallback)
+    # Verify active MBC UI metadata is present (no English fallback) and retired MBC_E_faecalis is excluded
     ep_res = client.get("/api/v1/endpoints").json()
-    mbc_ef = next(e for e in ep_res["endpoints"] if e["endpoint"] == "MBC_E_faecalis")
-    assert "粪肠球菌" in mbc_ef["display_zh"]
+    mbc_ec = next(e for e in ep_res["endpoints"] if e["endpoint"] == "MBC_E_coli")
+    assert "大肠杆菌" in mbc_ec["display_zh"]
+    assert all(e["endpoint"] != "MBC_E_faecalis" for e in ep_res["endpoints"])
 
     # Test POST /api/v1/atom-attribution if checkpoint is available in workspace
     res = client.post(
@@ -536,14 +536,20 @@ def test_audit_regressions_uq_reliability_strict_remote_422_413_and_csv_source(m
     ep_data = client.get("/api/v1/endpoints").json()
     by_ep = {e["endpoint"]: e for e in ep_data["endpoints"]}
     assert by_ep["PPB"]["uq_reliability"] == "low"
-    assert by_ep["Cmax"]["uq_reliability"] == "low"
     assert by_ep["CL_per_kg"]["uq_reliability"] == "moderate"
     assert by_ep["PAMPA"]["uq_reliability"] == "calibrated"
     assert by_ep["hemolysis_cls"]["uq_reliability"] is None
     assert by_ep["PAMPA"]["evidence_grade"] == "quantitative"
     assert by_ep["PPB"]["evidence_grade"] == "rank_only"
     assert by_ep["LogD_decadiene"]["evidence_grade"] == "rank_only"
-    assert by_ep["Vd_absolute"]["evidence_grade"] == "exploratory_not_recommended"
+    # Retired endpoints (incl. Vd_absolute, CL_absolute, Cmax, biofilm/sparse Tier-2) must be excluded from active serving panel
+    for retired in RETIRED_ENDPOINTS:
+        assert retired not in by_ep
+    assert ep_data["overall_summary"]["evidence_grade_counts"] == {
+        "quantitative": 20,
+        "rank_only": 20,
+        "exploratory_not_recommended": 0,
+    }
     assert isinstance(by_ep["PAMPA"]["holdout_ci95"], list) and len(by_ep["PAMPA"]["holdout_ci95"]) == 2
 
     # N5 + CSV formula injection + error row prediction_source + anonymous session isolation
@@ -641,12 +647,13 @@ def test_v336_logd_decadiene_chameleonicity_dailymed_pk_true_lodo_and_adversaria
     assert any(pk["endpoint"] == "F" and pk["route"] == "subcutaneous" for pk in sd["product"]["pk_records"])
     assert any(pk["endpoint"] == "F" and pk["route"] == "oral" for pk in sd["product"]["pk_records"])
 
-    # 3. Single-molecule /api/v1/predict: 47 endpoints, non-macrocycle ΔLogD scope gating, TRUE dynamic LODO anchor
+    # 3. Single-molecule /api/v1/predict: 40 active endpoints, non-macrocycle ΔLogD scope gating, TRUE dynamic LODO anchor
     rp = client.post("/api/v1/predict", json={"query": "Semaglutide", "include_svg": False})
     assert rp.status_code == 200
     dp = rp.json()
     by_ep = {p["endpoint"]: p for p in dp["predictions"]}
-    assert len(by_ep) == 47
+    assert len(by_ep) == 40
+    assert RETIRED_ENDPOINTS.isdisjoint(by_ep.keys())
     assert "LogD_decadiene" in by_ep
     assert dp["chameleonicity"] is not None
     assert dp["chameleonicity"]["in_applicability_scope"] is False

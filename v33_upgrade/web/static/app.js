@@ -1,5 +1,5 @@
 /**
- * Peptide OmniPanel 1.2 — Frontend SPA Controller
+ * PepGauge — Frontend SPA Controller
  * Features:
  *  - Atmospheric DeepSeek-Harness Hero, Procedural Molecular Canvas & Scroll Reveals
  *  - 4 Clinical Modality Showcase Cards, Interactive Human ADMET Barrier Map & 4-FM Animated Pipeline
@@ -10,7 +10,7 @@
  */
 
 import { buildIntervalBarHtml, escapeHtml, renderAdmetRadar, renderBatchRadarOverlay, renderCase17ParityChart } from "./charts.js?v=1.2";
-import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.9";
+import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.10";
 import {
   animateKpiValue,
   initHeroMolecularCanvas,
@@ -654,7 +654,7 @@ function hydrateHealthUi(data, { forceStatic = false } = {}) {
   pill.classList.remove("offline", "fallback");
   if (data.adapter_mode === "v33_remote" || data.v33_remote_healthy) {
     txt.textContent = t(state.lang, "status_online", { n: data.endpoints_total });
-    pill.title = `Peptide OmniPanel 1.2 · RDKit ${data.rdkit_version}`;
+    pill.title = `PepGauge · RDKit ${data.rdkit_version}`;
   } else {
     pill.classList.add("fallback");
     txt.textContent = t(state.lang, "status_fallback", { n: data.endpoints_total });
@@ -2348,7 +2348,7 @@ function exportSingleCsv() {
     ].map((x) => `"${csvSafe(x).replace(/"/g, '""')}"`);
     lines.push(row.join(","));
   });
-  downloadBlob("\uFEFF" + lines.join("\n"), `${slugify(d.query_name)}_omnipanel.csv`, "text/csv;charset=utf-8");
+  downloadBlob("\uFEFF" + lines.join("\n"), `${slugify(d.query_name)}_pepgauge.csv`, "text/csv;charset=utf-8");
 }
 
 function exportSingleJson() {
@@ -2356,7 +2356,7 @@ function exportSingleJson() {
   if (!d) return;
   const copy = { ...d };
   delete copy.svg;
-  downloadBlob(JSON.stringify(copy, null, 2), `${slugify(d.query_name)}_omnipanel.json`, "application/json");
+  downloadBlob(JSON.stringify(copy, null, 2), `${slugify(d.query_name)}_pepgauge.json`, "application/json");
 }
 
 function wireSvgModal() {
@@ -2753,10 +2753,10 @@ function renderBatchMpoLeaderboard(data) {
   });
   host.querySelector("#btn-mpo-export-csv")?.addEventListener("click", () => {
     const csvStr = data.csv_export || "";
-    if (csvStr) downloadBlob("\uFEFF" + csvStr, "omnipanel_peptide_mpo_ranking.csv", "text/csv;charset=utf-8");
+    if (csvStr) downloadBlob("\uFEFF" + csvStr, "pepgauge_peptide_mpo_ranking.csv", "text/csv;charset=utf-8");
   });
   host.querySelector("#btn-mpo-export-json")?.addEventListener("click", () => {
-    downloadBlob(JSON.stringify(data, null, 2), "omnipanel_peptide_mpo_ranking.json", "application/json");
+    downloadBlob(JSON.stringify(data, null, 2), "pepgauge_peptide_mpo_ranking.json", "application/json");
   });
   host.querySelectorAll(".mpo-load-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -4567,8 +4567,8 @@ function renderExtBaselinesCard(data) {
         </thead>
         <tbody>
           <tr class="val-omni-row">
-            <td><strong>★ OmniPanel 4-FM Super-Ensemble</strong></td>
-            <td><span class="mod-badge tone-emerald" style="font-size:10px;">OmniPanel</span></td>
+            <td><strong>★ PepGauge 4-FM Super-Ensemble</strong></td>
+            <td><span class="mod-badge tone-emerald" style="font-size:10px;">PepGauge</span></td>
             <td class="num mono">${omni.n != null ? Number(omni.n).toLocaleString() : "—"}</td>
             <td class="num mono">${omniMetricHtml}</td>
             <td class="num mono">Reference</td>
@@ -5152,7 +5152,7 @@ function renderCodeSnippet(lang) {
   const el = document.getElementById("api-code-snippet");
   if (!el) return;
   if (lang === "curl") {
-    el.textContent = `# 1) Single-peptide prediction (47 endpoints + ΔLogD + clinical evidence)
+    el.textContent = `# 1) Single-peptide prediction (40 endpoints + ΔLogD + clinical evidence)
 curl -sS -X POST "${baseFull}/api/v1/predict" \\
   -H "Content-Type: application/json" \\
   -d '{"query":"Semaglutide","include_tier2":true,"conditions":{"rbc_species":"human","pk_context":"human_sc"}}'

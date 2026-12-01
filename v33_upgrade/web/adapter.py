@@ -68,6 +68,22 @@ from .schemas import (
 WEB_DIR = Path(__file__).resolve().parent
 UPGRADE_DIR = WEB_DIR.parent
 
+# Endpoints retired before deployment by the automated evidence-grading audit:
+#  - Tier-1 PK (3): Vd_absolute (negative holdout R²/ρ; superseded by Vd_per_kg),
+#    CL_absolute (n=54, 15x error; superseded by CL_per_kg), Cmax (dose-dependent, CV R²<0)
+#  - Tier-2 sparse/unreliable (4): MBEC_biofilm, MBIC_biofilm, MFC_C_albicans, MBC_E_faecalis
+# Active serving panel = 40 endpoints (22 core ADMET/PK/safety + 18 optional antimicrobial
+# selectivity; 20 quantitative + 20 rank-only + 0 exploratory).
+RETIRED_ENDPOINTS: frozenset[str] = frozenset({
+    "Vd_absolute",
+    "CL_absolute",
+    "Cmax",
+    "MBEC_biofilm",
+    "MFC_C_albicans",
+    "MBIC_biofilm",
+    "MBC_E_faecalis",
+})
+
 _CLINICAL_PERCENTILE_FN: Optional[Any] = None
 
 
@@ -1508,35 +1524,58 @@ class OmniPanelAdapter:
 
     def _ordered_endpoints(self) -> list[str]:
         eps_map = self.manifest.get("endpoints") or {}
-        ordered = [e for e in V33_ENDPOINT_ORDER if e in eps_map]
+        ordered = [e for e in V33_ENDPOINT_ORDER if e in eps_map and e not in RETIRED_ENDPOINTS]
         for k in sorted(eps_map.keys()):
-            if k not in ordered:
+            if k not in ordered and k not in RETIRED_ENDPOINTS:
                 ordered.append(k)
         return ordered
 
     def get_dataset_summary(self) -> dict[str, Any]:
-        """Return 100% real audited dataset summary directly from `v33_manifest.json`."""
+        """Return audited dataset summary across the active serving endpoints from `v33_manifest.json`."""
         ds = dict(self.manifest.get("dataset_summary") or {})
+        eps_map = self.manifest.get("endpoints") or {}
+        active_eps = [eps_map[e] for e in self._ordered_endpoints() if e in eps_map]
+        if active_eps:
+            n_ep = len(active_eps)
+            n_t1 = sum(1 for d in active_eps if int(d.get("tier", 1)) == 1)
+            n_t2 = sum(1 for d in active_eps if int(d.get("tier", 1)) == 2)
+            n_cls = sum(1 for d in active_eps if d.get("task_type") == "classification")
+            n_reg = n_ep - n_cls
+            n_tot = sum(int((d.get("counts") or {}).get("n_total", 0)) for d in active_eps)
+            n_cv = sum(int((d.get("counts") or {}).get("n_cv", 0)) for d in active_eps)
+            n_ho = sum(int((d.get("counts") or {}).get("n_holdout", 0)) for d in active_eps)
+            n_cens = sum(int((d.get("counts") or {}).get("n_censored_total", 0)) for d in active_eps)
+        else:
+            n_ep = int(ds.get("n_endpoints", 0))
+            n_t1 = int(ds.get("n_tier1_endpoints", 0))
+            n_t2 = int(ds.get("n_tier2_endpoints", 0))
+            n_cls = int(ds.get("n_classification_endpoints", 0))
+            n_reg = int(ds.get("n_regression_endpoints", 0))
+            n_tot = int(ds.get("n_total_rows", 0))
+            n_cv = int(ds.get("n_cv_rows", 0))
+            n_ho = int(ds.get("n_holdout_rows", 0))
+            n_cens = int(ds.get("n_censored_rows", 0))
         return {
             "n_unique_compounds": int(ds.get("n_unique_compounds", 0)),
             "n_unified_compounds_incl_case17": int(ds.get("n_unified_compounds_incl_case17", 0)),
-            "n_endpoints": int(ds.get("n_endpoints", 0)),
-            "n_tier1_endpoints": int(ds.get("n_tier1_endpoints", 0)),
-            "n_tier2_endpoints": int(ds.get("n_tier2_endpoints", 0)),
-            "n_classification_endpoints": int(ds.get("n_classification_endpoints", 0)),
-            "n_regression_endpoints": int(ds.get("n_regression_endpoints", 0)),
-            "n_total_rows": int(ds.get("n_total_rows", 0)),
-            "n_cv_rows": int(ds.get("n_cv_rows", 0)),
-            "n_holdout_rows": int(ds.get("n_holdout_rows", 0)),
-            "n_censored_rows": int(ds.get("n_censored_rows", 0)),
+            "n_endpoints": n_ep,
+            "n_tier1_endpoints": n_t1,
+            "n_tier2_endpoints": n_t2,
+            "n_classification_endpoints": n_cls,
+            "n_regression_endpoints": n_reg,
+            "n_total_rows": n_tot,
+            "n_cv_rows": n_cv,
+            "n_holdout_rows": n_ho,
+            "n_censored_rows": n_cens,
             "n_case17_drugs": int(ds.get("n_case17_drugs", 17)),
-            # Backwards-compatible aliases populated from real V33 manifest numbers
+            "n_retired_endpoints": len(RETIRED_ENDPOINTS),
+            # Backwards-compatible aliases populated from active serving panel
             "compounds": int(ds.get("n_unique_compounds", 0)),
-            "endpoints_core_tier1": int(ds.get("n_tier1_endpoints", 0)),
-            "endpoints_targeted_tier2": int(ds.get("n_tier2_endpoints", 0)),
-            "endpoints_total": int(ds.get("n_endpoints", 0)),
-            "records_curated": int(ds.get("n_total_rows", 0)),
-            "records_censored_aware": int(ds.get("n_censored_rows", 0)),
+            "endpoints_core_tier1": n_t1,
+            "endpoints_targeted_tier2": n_t2,
+            "endpoints_total": n_ep,
+            "records_curated": n_tot,
+            "records_censored_aware": n_cens,
             "case17_clinical_benchmarks": int(ds.get("n_case17_drugs", 17)),
         }
 
@@ -1608,10 +1647,20 @@ class OmniPanelAdapter:
 
     def get_transparency_payload(self) -> dict[str, Any]:
         """Return full manifest audit payload for Endpoints & Validation view."""
+        eps_map = self.manifest.get("endpoints") or {}
+        active_keys = self._ordered_endpoints()
+        grade_counts = {"quantitative": 0, "rank_only": 0, "exploratory_not_recommended": 0}
+        for ep in active_keys:
+            g = str((eps_map.get(ep) or {}).get("evidence_grade") or "")
+            if g in grade_counts:
+                grade_counts[g] += 1
+        overall = dict(self.manifest.get("overall_summary") or {})
+        overall["evidence_grade_counts"] = grade_counts
         return {
             "manifest_generated_at": self.manifest.get("generated_at"),
             "dataset_summary": self.get_dataset_summary(),
-            "overall_summary": self.manifest.get("overall_summary") or {},
+            "overall_summary": overall,
+            "retired_endpoints": sorted(RETIRED_ENDPOINTS),
             "representation_ablation_summary": self.manifest.get("representation_ablation_summary") or {},
             "case17_scorecard": self.manifest.get("case17_scorecard") or {},
             "selection_protocol": self.manifest.get("selection_protocol") or {},
@@ -1959,7 +2008,7 @@ class OmniPanelAdapter:
                 tier1_ep_set = {
                     ep_name
                     for ep_name, meta in self.manifest["endpoints"].items()
-                    if int(meta.get("tier", 1)) == 1
+                    if int(meta.get("tier", 1)) == 1 and ep_name not in RETIRED_ENDPOINTS
                 }
             else:
                 tier1_ep_set = set()
@@ -1972,12 +2021,13 @@ class OmniPanelAdapter:
                     copied["endpoints"] = {
                         k: (dict(v) if isinstance(v, dict) else v)
                         for k, v in eps.items()
-                        if k in tier1_ep_set
+                        if k in tier1_ep_set and k not in RETIRED_ENDPOINTS
                     }
                 else:
                     copied["endpoints"] = {
                         k: (dict(v) if isinstance(v, dict) else v)
                         for k, v in eps.items()
+                        if k not in RETIRED_ENDPOINTS
                     }
             return copied
 
@@ -2114,8 +2164,8 @@ class OmniPanelAdapter:
         predictions: list[EndpointPrediction] = []
         preds_by_ep: dict[str, EndpointPrediction] = {}
 
-        ordered_keys = [e for e in V33_ENDPOINT_ORDER if e in raw_eps] + [
-            e for e in raw_eps.keys() if e not in V33_ENDPOINT_ORDER
+        ordered_keys = [e for e in V33_ENDPOINT_ORDER if e in raw_eps and e not in RETIRED_ENDPOINTS] + [
+            e for e in raw_eps.keys() if e not in V33_ENDPOINT_ORDER and e not in RETIRED_ENDPOINTS
         ]
 
         for ep in ordered_keys:
