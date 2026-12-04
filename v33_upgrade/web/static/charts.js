@@ -338,9 +338,9 @@ export function renderCase17ParityChart(containerEl, readoutEl, drugs, { mode = 
   const labelOffsets = {
     Semaglutide: { dx: -10, dy: -9, anchor: "end" },
     Tirzepatide: { dx: -10, dy: 14, anchor: "end" },
-    Insulin_degludec: { dx: 9, dy: 3, anchor: "start" },
-    Cyclosporine_A: { dx: -10, dy: 13, anchor: "end" },
-    Caspofungin: { dx: 10, dy: -6, anchor: "start" },
+    Insulin_degludec: { dx: 10, dy: 12, anchor: "start" },
+    Cyclosporine_A: { dx: -8, dy: 14, anchor: "end" },
+    Caspofungin: { dx: -8, dy: -10, anchor: "end" },
     Leuprolide: { dx: 9, dy: 4, anchor: "start" },
     Glucagon: { dx: 9, dy: 4, anchor: "start" },
     Oxytocin: { dx: 9, dy: -3, anchor: "start" },

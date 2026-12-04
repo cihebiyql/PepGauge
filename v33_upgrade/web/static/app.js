@@ -9,7 +9,7 @@
  *  - Seamless Batch/Task <-> Compound Detail navigation (0ms cached drill-down, Back, Prev/Next, Jump, Esc/Arrows/Browser Back)
  */
 
-import { buildIntervalBarHtml, escapeHtml, renderAdmetRadar, renderBatchRadarOverlay, renderCase17ParityChart } from "./charts.js?v=1.3";
+import { buildIntervalBarHtml, escapeHtml, renderAdmetRadar, renderBatchRadarOverlay, renderCase17ParityChart } from "./charts.js?v=1.31";
 import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.13";
 import {
   animateKpiValue,

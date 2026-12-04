@@ -3,7 +3,7 @@
  * Zero external CDNs; respects Light/Dark CSS variables.
  */
 
-import { escapeHtml } from "./charts.js?v=1.3";
+import { escapeHtml } from "./charts.js?v=1.31";
 import { t } from "./i18n.js?v=1.13";
 
 // ==================== 1. HERO CANVAS NO-OP (EDITORIAL FLAT STAGE) ====================
