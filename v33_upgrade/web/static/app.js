@@ -9,8 +9,8 @@
  *  - Seamless Batch/Task <-> Compound Detail navigation (0ms cached drill-down, Back, Prev/Next, Jump, Esc/Arrows/Browser Back)
  */
 
-import { buildIntervalBarHtml, escapeHtml, renderAdmetRadar, renderBatchRadarOverlay, renderCase17ParityChart } from "./charts.js?v=1.31";
-import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.13";
+import { buildIntervalBarHtml, escapeHtml, renderAdmetRadar, renderBatchRadarOverlay, renderCase17ParityChart } from "./charts.js?v=1.32";
+import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.14";
 import {
   animateKpiValue,
   initHeroMolecularCanvas,
@@ -20,7 +20,7 @@ import {
   renderModTemplateGrid,
   setHeroCanvasPaused,
   syncAdmetSvgStats,
-} from "./visuals.js?v=1.4";
+} from "./visuals.js?v=1.41";
 
 const API_BASE = (() => {
   const p = window.location.pathname || "/";
@@ -63,6 +63,13 @@ const FM_DISPLAY_NAMES = {
   chemberta_mtr: { label: "ChemBERTa-MTR", modality: "SMILES · 384d", color: "#A16207" },
 };
 
+function _parseSortNum(raw, fallback) {
+  if (raw === null || raw === undefined || raw === "") return fallback;
+  const s = String(raw).replace(/^[<>≤≥~]+/, "").trim();
+  const v = parseFloat(s);
+  return Number.isFinite(v) ? v : fallback;
+}
+
 const COLUMN_PRESETS = {
   overview: [
     { key: "mw", label_en: "MW", label_zh: "分子量", num: true, get: (r) => (r.mw ? r.mw.toFixed(0) : "—"), sortVal: (r) => r.mw ?? -Infinity },
@@ -71,7 +78,7 @@ const COLUMN_PRESETS = {
     { key: "pampa_val", label_en: "PAMPA", label_zh: "PAMPA", num: true, get: (r) => r.key_metrics?.pampa || "—", sortVal: (r) => r.key_metrics?.pampa_val ?? -Infinity },
     { key: "caco2_val", label_en: "Caco-2", label_zh: "Caco-2", num: true, get: (r) => r.key_metrics?.caco2 || "—", sortVal: (r) => r.key_metrics?.caco2_val ?? -Infinity },
     { key: "hemolysis", label_en: "Hemolysis", label_zh: "溶血风险", riskCell: true, get: (r) => r.key_metrics?.hemolysis_risk || "—", sortVal: (r) => r.key_metrics?.hemolysis_risk_val ?? -Infinity },
-    { key: "logd", label_en: "LogD7.4", label_zh: "LogD7.4", num: true, get: (r) => r.key_metrics?.logd || "—", sortVal: (r) => parseFloat(r.key_metrics?.logd) || -Infinity },
+    { key: "logd", label_en: "LogD7.4", label_zh: "LogD7.4", num: true, get: (r) => r.key_metrics?.logd || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.logd, -Infinity) },
   ],
   pk: [
     { key: "mw", label_en: "MW", label_zh: "分子量", num: true, get: (r) => (r.mw ? r.mw.toFixed(0) : "—"), sortVal: (r) => r.mw ?? -Infinity },
@@ -80,33 +87,32 @@ const COLUMN_PRESETS = {
     { key: "cl_per_kg", label_en: "CL/kg", label_zh: "清除率", num: true, get: (r) => r.key_metrics?.cl_per_kg || "—", sortVal: (r) => r.key_metrics?.cl_per_kg_val ?? -Infinity },
     { key: "vd_per_kg", label_en: "Vd/kg", label_zh: "分布容积", num: true, get: (r) => r.key_metrics?.vd_per_kg || "—", sortVal: (r) => r.key_metrics?.vd_per_kg_val ?? -Infinity },
     { key: "bioavail_f", label_en: "F", label_zh: "生物利用度", num: true, get: (r) => r.key_metrics?.bioavail_f || "—", sortVal: (r) => r.key_metrics?.bioavail_f_val ?? -Infinity },
-    { key: "cmax", label_en: "Cmax", label_zh: "峰浓度", num: true, get: (r) => r.key_metrics?.cmax || "—", sortVal: (r) => r.key_metrics?.cmax_val ?? -Infinity },
   ],
   perm: [
     { key: "pampa_val", label_en: "PAMPA", label_zh: "PAMPA", num: true, get: (r) => r.key_metrics?.pampa || "—", sortVal: (r) => r.key_metrics?.pampa_val ?? -Infinity },
     { key: "caco2_val", label_en: "Caco-2", label_zh: "Caco-2", num: true, get: (r) => r.key_metrics?.caco2 || "—", sortVal: (r) => r.key_metrics?.caco2_val ?? -Infinity },
-    { key: "mdck", label_en: "MDCK", label_zh: "MDCK", num: true, get: (r) => r.key_metrics?.mdck || "—", sortVal: (r) => parseFloat(r.key_metrics?.mdck) || -Infinity },
+    { key: "mdck", label_en: "MDCK", label_zh: "MDCK", num: true, get: (r) => r.key_metrics?.mdck || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.mdck, -Infinity) },
     { key: "efflux_ratio", label_en: "Efflux ER", label_zh: "外排比", num: true, get: (r) => r.key_metrics?.efflux_ratio || "—", sortVal: (r) => r.key_metrics?.efflux_ratio_val ?? -Infinity },
-    { key: "bbb", label_en: "BBB", label_zh: "血脑屏障", num: true, get: (r) => r.key_metrics?.bbb || "—", sortVal: (r) => parseFloat(r.key_metrics?.bbb) || -Infinity },
-    { key: "logd", label_en: "LogD7.4", label_zh: "LogD7.4", num: true, get: (r) => r.key_metrics?.logd || "—", sortVal: (r) => parseFloat(r.key_metrics?.logd) || -Infinity },
-    { key: "solubility", label_en: "Solubility", label_zh: "水溶性 µM", num: true, get: (r) => r.key_metrics?.solubility || "—", sortVal: (r) => parseFloat(r.key_metrics?.solubility) || -Infinity },
+    { key: "bbb", label_en: "BBB", label_zh: "血脑屏障", num: true, get: (r) => r.key_metrics?.bbb || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.bbb, -Infinity) },
+    { key: "logd", label_en: "LogD7.4", label_zh: "LogD7.4", num: true, get: (r) => r.key_metrics?.logd || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.logd, -Infinity) },
+    { key: "solubility", label_en: "Solubility", label_zh: "水溶性 µM", num: true, get: (r) => r.key_metrics?.solubility || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.solubility, -Infinity) },
   ],
   safety: [
     { key: "hemolysis", label_en: "Hemolysis", label_zh: "溶血概率", riskCell: true, get: (r) => r.key_metrics?.hemolysis_risk || "—", sortVal: (r) => r.key_metrics?.hemolysis_risk_val ?? -Infinity },
     { key: "hc50", label_en: "HC50 (µM)", label_zh: "溶血 HC50", num: true, get: (r) => r.key_metrics?.hc50 || "—", sortVal: (r) => r.key_metrics?.hc50_val ?? -Infinity },
-    { key: "mhc", label_en: "MHC/HC10", label_zh: "溶血 MHC", num: true, get: (r) => r.key_metrics?.mhc || "—", sortVal: (r) => parseFloat(r.key_metrics?.mhc) || -Infinity },
-    { key: "toxicity", label_en: "Toxicity", label_zh: "综合毒性", num: true, get: (r) => r.key_metrics?.toxicity || "—", sortVal: (r) => parseFloat(r.key_metrics?.toxicity) || -Infinity },
-    { key: "cyto_risk", label_en: "Cyto Risk", label_zh: "细胞毒概率", num: true, get: (r) => r.key_metrics?.cyto_risk || "—", sortVal: (r) => parseFloat(r.key_metrics?.cyto_risk) || -Infinity },
+    { key: "mhc", label_en: "MHC/HC10", label_zh: "溶血 MHC", num: true, get: (r) => r.key_metrics?.mhc || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.mhc, -Infinity) },
+    { key: "toxicity", label_en: "Toxicity", label_zh: "综合毒性", num: true, get: (r) => r.key_metrics?.toxicity || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.toxicity, -Infinity) },
+    { key: "cyto_risk", label_en: "Cyto Risk", label_zh: "细胞毒概率", num: true, get: (r) => r.key_metrics?.cyto_risk || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.cyto_risk, -Infinity) },
     { key: "cyto_cc50", label_en: "CC50 (µM)", label_zh: "细胞毒 CC50", num: true, get: (r) => r.key_metrics?.cytotoxicity_cc50 || "—", sortVal: (r) => r.key_metrics?.cytotoxicity_cc50_val ?? -Infinity },
   ],
   micro: [
     { key: "best_mic", label_en: "Best MIC", label_zh: "最强 MIC", num: true, get: (r) => r.key_metrics?.best_mic || "—", sortVal: (r) => r.key_metrics?.best_mic_val ?? Infinity },
-    { key: "mic_ecoli", label_en: "E. coli", label_zh: "大肠杆菌", num: true, get: (r) => r.key_metrics?.mic_ecoli || "—", sortVal: (r) => parseFloat(r.key_metrics?.mic_ecoli) || Infinity },
-    { key: "mic_saureus", label_en: "S. aureus", label_zh: "金葡菌", num: true, get: (r) => r.key_metrics?.mic_saureus || "—", sortVal: (r) => parseFloat(r.key_metrics?.mic_saureus) || Infinity },
-    { key: "mic_paeruginosa", label_en: "P. aerug.", label_zh: "铜绿假单胞", num: true, get: (r) => r.key_metrics?.mic_paeruginosa || "—", sortVal: (r) => parseFloat(r.key_metrics?.mic_paeruginosa) || Infinity },
-    { key: "mic_calbicans", label_en: "C. alb.", label_zh: "白念珠菌", num: true, get: (r) => r.key_metrics?.mic_calbicans || "—", sortVal: (r) => parseFloat(r.key_metrics?.mic_calbicans) || Infinity },
-    { key: "mic_kpneumoniae", label_en: "K. pneum.", label_zh: "肺克菌", num: true, get: (r) => r.key_metrics?.mic_kpneumoniae || "—", sortVal: (r) => parseFloat(r.key_metrics?.mic_kpneumoniae) || Infinity },
-    { key: "mic_abaumannii", label_en: "A. baum.", label_zh: "鲍曼不动", num: true, get: (r) => r.key_metrics?.mic_abaumannii || "—", sortVal: (r) => parseFloat(r.key_metrics?.mic_abaumannii) || Infinity },
+    { key: "mic_ecoli", label_en: "E. coli", label_zh: "大肠杆菌", num: true, get: (r) => r.key_metrics?.mic_ecoli || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.mic_ecoli, Infinity) },
+    { key: "mic_saureus", label_en: "S. aureus", label_zh: "金葡菌", num: true, get: (r) => r.key_metrics?.mic_saureus || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.mic_saureus, Infinity) },
+    { key: "mic_paeruginosa", label_en: "P. aerug.", label_zh: "铜绿假单胞", num: true, get: (r) => r.key_metrics?.mic_paeruginosa || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.mic_paeruginosa, Infinity) },
+    { key: "mic_calbicans", label_en: "C. alb.", label_zh: "白念珠菌", num: true, get: (r) => r.key_metrics?.mic_calbicans || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.mic_calbicans, Infinity) },
+    { key: "mic_kpneumoniae", label_en: "K. pneum.", label_zh: "肺克菌", num: true, get: (r) => r.key_metrics?.mic_kpneumoniae || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.mic_kpneumoniae, Infinity) },
+    { key: "mic_abaumannii", label_en: "A. baum.", label_zh: "鲍曼不动", num: true, get: (r) => r.key_metrics?.mic_abaumannii || "—", sortVal: (r) => _parseSortNum(r.key_metrics?.mic_abaumannii, Infinity) },
   ],
 };
 
@@ -143,8 +149,11 @@ const state = {
   inspectCtx: null,
   // Batch workspace state
   batchParsed: null,
+  batchParsedSourceText: "",
+  batchTitleIsAuto: false,
   batchJobId: null,
   batchJobDetail: null,
+  lastMolKey: null,
   // Tasks Center state
   jobs: [],
   activeJobCount: 0,
@@ -224,7 +233,7 @@ const OPT_OBJECTIVE_CHOICES = [
   { ep: "cytotoxicity_cls", zh: "细胞毒概率", en: "Cytotoxicity Risk (P)", dir: "min" },
   { ep: "PPB", zh: "血浆蛋白结合 PPB", en: "Plasma Protein Binding", dir: "max" },
   { ep: "LogD7.4", zh: "LogD7.4 脂水分配", en: "LogD7.4", dir: "max" },
-  { ep: "solubility", zh: "水溶性", en: "Aqueous Solubility", dir: "max" },
+  { ep: "solubility_reg", zh: "水溶性", en: "Aqueous Solubility", dir: "max" },
   { ep: "MIC_E_coli", zh: "大肠杆菌 MIC", en: "E. coli MIC", dir: "min" },
   { ep: "MIC_S_aureus", zh: "金葡菌 MIC", en: "S. aureus MIC", dir: "min" },
 ];
@@ -380,7 +389,7 @@ async function initInlineScientificSvgs() {
 
   await Promise.all([
     loadInlineSvgAsset(apiUrl("/static/assets/admet_human_map.svg?v=1.4"), mapHost),
-    loadInlineSvgAsset(apiUrl("/static/assets/arch_4fm_flow.svg?v=1.2"), archHost),
+    loadInlineSvgAsset(apiUrl("/static/assets/arch_4fm_flow.svg?v=1.21"), archHost),
   ]);
 
   if (mapHost) {
@@ -423,7 +432,7 @@ async function initInlineScientificSvgs() {
       });
     });
 
-    if (state.catalogData) syncAdmetSvgStats(mapHost, state.catalogData, state.lang);
+    syncAdmetSvgStats(mapHost, state.catalogData || {}, state.lang);
     activate(state.activeHotspot);
   }
 }
@@ -521,6 +530,7 @@ function applyLanguage(lang, reRenderDynamic = true) {
   if (reRenderDynamic) {
     if (state.healthData) hydrateHealthUi(state.healthData, { forceStatic: true });
     renderExamplesPillsAndLibrary();
+    updateLiveDetection(document.getElementById("smart-query-input")?.value || "");
     renderModTemplateGrid(document.getElementById("mod-template-grid"), state.lang, applyModTemplate);
     populateOptObjectiveSelects();
     populateHarnessFunctionalSelect();
@@ -528,23 +538,25 @@ function applyLanguage(lang, reRenderDynamic = true) {
     renderHarnessLockStrip();
     if (state.optMode === "harness" && state.harnessData) renderPeptideHarnessResults(state.harnessData);
     else if (state.optMode === "single" && state.optData) renderPeptideOptResults(state.optData);
+    if (state.batchParsed) renderBatchPreviewMeta(state.batchParsed);
+    if (state.batchJobDetail) updateBatchActiveBanner(state.batchJobDetail);
     if (state.batchMpoData) renderBatchMpoLeaderboard(state.batchMpoData);
-    if (state.lastPrediction) renderPredictionResult(state.lastPrediction, { keepContext: true });
+    if (state.lastPrediction) renderPredictionResult(state.lastPrediction, { keepContext: true, preserveViewMode: true });
     if (state.batchJobDetail) renderJobInspector("batch");
     renderTasksQueue();
     if (state.selectedTaskDetail) renderJobInspector("tasks");
+    syncAdmetSvgStats(document.getElementById("admet-map-host"), state.catalogData || {}, state.lang);
+    renderAdmetHotspotDetail(
+      document.getElementById("admet-detail-card"),
+      state.activeHotspot,
+      state.catalogData || {},
+      state.lang,
+      (q) => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        runExampleQuery(q);
+      }
+    );
     if (state.catalogData) {
-      syncAdmetSvgStats(document.getElementById("admet-map-host"), state.catalogData, state.lang);
-      renderAdmetHotspotDetail(
-        document.getElementById("admet-detail-card"),
-        state.activeHotspot,
-        state.catalogData,
-        state.lang,
-        (q) => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          runExampleQuery(q);
-        }
-      );
       renderAllCase17Charts();
       renderValidationKpis(state.catalogData);
       renderValidationHighlights(state.catalogData);
@@ -580,7 +592,10 @@ function wireNavigation() {
   document.querySelectorAll("[data-help-nav]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetTab = btn.getAttribute("data-help-nav");
-      if (targetTab) switchTab(targetTab);
+      if (targetTab) {
+        switchTab(targetTab);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     });
   });
   document.querySelectorAll("[data-help-toc]").forEach((link) => {
@@ -730,7 +745,11 @@ function renderExamplesPillsAndLibrary() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "example-pill";
-      btn.title = ex.subtitle || ex.label;
+      const rawSub = ex.subtitle || ex.label || "";
+      btn.title =
+        state.lang === "zh"
+          ? rawSub
+          : rawSub.replace(/^[\u4e00-\u9fff][^\u00b7]*\u00b7\s*/, "").trim() || ex.label;
       btn.innerHTML = `${escapeHtml(ex.label)} <span class="pill-tag">${escapeHtml(ex.tag)}</span>`;
       btn.addEventListener("click", () => runExampleQuery(ex.query));
       pillsWrap.appendChild(btn);
@@ -752,19 +771,20 @@ function renderExamplesPillsAndLibrary() {
       const items = state.drugs.filter((d) => cat.id === "all" || d.category === cat.id);
       if (!items.length) return "";
       const primaryTitle = state.lang === "zh" ? cat.title_zh : cat.title_en;
-      const secondaryTitle = state.lang === "zh" ? cat.title_en : cat.title_zh;
+      const c17Tip = state.lang === "zh" ? "17 个临床案例" : "17 Clinical Cases";
       const chipsHtml = items
         .map((d) => {
           const q = d.query || d.display_name;
           const sub = d.fda_half_life ? `T½: ${d.fda_half_life.split("(")[0].trim()}` : d.drug_class;
           const nameMain = state.lang === "zh" ? d.zh_name : d.display_name;
-          const nameSub = state.lang === "zh" ? d.display_name : d.zh_name;
+          const showEnSub = state.lang === "zh" && d.display_name && !String(d.zh_name || "").includes(d.display_name);
+          const chipTip = `${nameMain} — ${d.drug_class}`;
           return `
-            <button type="button" class="exlib-chip" data-query="${escapeHtml(q)}" title="${escapeHtml(`${d.display_name} (${d.zh_name}) — ${d.drug_class}`)}">
+            <button type="button" class="exlib-chip" data-query="${escapeHtml(q)}" title="${escapeHtml(chipTip)}">
               <div class="exlib-chip-top">
                 <span class="exlib-chip-en">${escapeHtml(nameMain)}</span>
-                <span class="exlib-chip-zh">${escapeHtml(nameSub)}</span>
-                ${d.case17 ? `<span class="exlib-c17-dot" title="17 Clinical Cases">17</span>` : ""}
+                ${showEnSub ? `<span class="exlib-chip-zh">${escapeHtml(d.display_name)}</span>` : ""}
+                ${d.case17 ? `<span class="exlib-c17-dot" title="${escapeHtml(c17Tip)}">17</span>` : ""}
               </div>
               <div class="exlib-chip-sub">${escapeHtml(sub)}</div>
             </button>`;
@@ -774,7 +794,6 @@ function renderExamplesPillsAndLibrary() {
         <div class="exlib-group">
           <div class="exlib-group-head">
             <span class="exlib-group-title">${escapeHtml(primaryTitle)}</span>
-            <span class="exlib-group-en">${escapeHtml(secondaryTitle)}</span>
           </div>
           <div class="exlib-chip-list">${chipsHtml}</div>
         </div>`;
@@ -812,6 +831,14 @@ function wirePredictWorkspace() {
 
   input.addEventListener("input", () => {
     const v = input.value.trim();
+    // Clear hidden advanced overrides when user actively types a new query in the main bar
+    const advPanel = document.getElementById("advanced-panel");
+    if (advPanel?.classList.contains("hidden")) {
+      const advSeqEl = document.getElementById("adv-sequence");
+      const advSmiEl = document.getElementById("adv-smiles");
+      if (advSeqEl) advSeqEl.value = "";
+      if (advSmiEl) advSmiEl.value = "";
+    }
     updateLiveDetection(v);
     renderAutocomplete(v);
   });
@@ -916,11 +943,13 @@ function updateLiveDetection(raw) {
     return;
   }
   const cleanSeq = s.replace(/\s+/g, "").toUpperCase();
-  if (/^[ACDEFGHIKLMNPQRSTVWY]{4,1022}$/.test(cleanSeq) && !/[a-z0-9=()[\]#@\\/+.\-]/.test(s)) {
+  const uniqSeq = new Set(cleanSeq);
+  const looksLikeSimpleSmiles = uniqSeq.size <= 2 && [...uniqSeq].every((ch) => _SMILES_OVERLAP_ATOMS.has(ch));
+  if (/^[ACDEFGHIKLMNPQRSTVWY]{4,1022}$/.test(cleanSeq) && !/[a-z0-9=()[\]#@\\/+.\-]/.test(s) && !looksLikeSimpleSmiles) {
     chip.textContent = `${state.lang === "zh" ? "序列" : "Seq"} · ${cleanSeq.length} AA`;
     return;
   }
-  if (/[=()[\]@#1-9a-z]/.test(s)) {
+  if (/[=()[\]@#1-9a-z]/.test(s) || looksLikeSimpleSmiles) {
     chip.textContent = `SMILES · ${s.length}`;
     return;
   }
@@ -943,16 +972,21 @@ function renderAutocomplete(raw) {
   }
   menu.innerHTML = hits
     .slice(0, 7)
-    .map(
-      (d) => `
+    .map((d) => {
+      const primary = state.lang === "zh" ? d.zh_name : d.display_name;
+      const secondary =
+        state.lang === "zh" && d.display_name && !String(d.zh_name || "").includes(d.display_name)
+          ? `<span class="ac-zh">${escapeHtml(d.display_name)}</span>`
+          : "";
+      return `
       <div class="ac-item" data-query="${escapeHtml(d.display_name)}">
         <div>
-          <span class="ac-name">${escapeHtml(d.display_name)}</span>
-          <span class="ac-zh">${escapeHtml(d.zh_name)}</span>
+          <span class="ac-name">${escapeHtml(primary)}</span>
+          ${secondary}
         </div>
         <span class="ac-class">${escapeHtml(d.drug_class)}</span>
-      </div>`
-    )
+      </div>`;
+    })
     .join("");
   menu.classList.remove("hidden");
 
@@ -1005,8 +1039,9 @@ async function runSinglePrediction() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Prediction request failed.");
+    const rawResp = await res.text();
+    const data = _safeJsonFromText(rawResp);
+    if (!res.ok || !data) throw new Error(_formatApiError(data, rawResp, `HTTP ${res.status}: Prediction request failed.`));
     state.lastPrediction = data;
     renderPredictionResult(data, { keepContext: false });
     // Silently refresh task history so this single run appears in Tasks Center
@@ -1095,7 +1130,10 @@ function batchItemToPredictResponse(item) {
     canonical_smiles: item.canonical_smiles,
     drug_reference: item.drug_reference || null,
     physchem: pc,
-    modifications: item.modification_badges || (item.modifications || []).map((m) => ({ key: m, label_en: m, label_zh: m, tone: "slate" })),
+    modifications:
+      item.modification_badges && item.modification_badges.length
+        ? item.modification_badges
+        : (item.modifications || []).map((m) => ({ key: m, label_en: m, label_zh: m, tone: "slate" })),
     svg: cachedSvg ? cachedSvg.svg : null,
     svg_highlights: cachedSvg ? cachedSvg.highlights : [],
     mechanism_anchor: item.mechanism_anchor || { detected: false },
@@ -1511,7 +1549,7 @@ function renderSvgCard(data) {
           impactsHost.innerHTML = `
             <div class="impact-bars-title">
               <span>${escapeHtml(t(state.lang, "dir_attr_impacts_title"))}</span>
-              <span class="mono">${dirRes.n_perturbations || 0} pert · ${Math.round(dirRes.latency_ms || 0)} ms</span>
+              <span class="mono">${dirRes.n_perturbations || 0} ${state.lang === "zh" ? "次扰动" : "pert"} · ${Math.round(dirRes.latency_ms || 0)} ms</span>
             </div>
             ${buildImpactBarsHtml(dirRes.residue_or_group_impacts, { maxRows: 6 })}`;
         } else {
@@ -1529,10 +1567,16 @@ function renderSvgCard(data) {
       const isFaithful = !isBelowRand && egatAudit?.interpretability_tier === "faithful_surrogate";
       const badgeTone = isFaithful ? "tone-emerald" : isBelowRand ? "tone-amber" : "tone-slate";
       const badgeLbl = isFaithful
-        ? (state.lang === "zh" ? "✓ 高保真代理 (Faithful Surrogate)" : "✓ Faithful Surrogate")
+        ? state.lang === "zh"
+          ? "✓ 高保真代理"
+          : "✓ Faithful Surrogate"
         : isBelowRand
-          ? (state.lang === "zh" ? "⚠ 归因弱于随机删除 (不可靠)" : "⚠ Unreliable Attribution (< Random)")
-          : (state.lang === "zh" ? "定性启发式归因 (Qualitative Heuristic)" : "Qualitative Saliency Heuristic");
+          ? state.lang === "zh"
+            ? "⚠ 归因弱于随机删除 (不可靠)"
+            : "⚠ Unreliable Attribution (< Random)"
+          : state.lang === "zh"
+            ? "定性启发式归因"
+            : "Qualitative Saliency Heuristic";
       const tierBadge = egatAudit
         ? `<span class="mod-badge ${badgeTone}" style="font-size:10px;margin-right:6px;">${badgeLbl}${
             egatAudit.fidelity_vs_4fm_spearman != null ? ` · Fid ρ=${Number(egatAudit.fidelity_vs_4fm_spearman).toFixed(2)}` : ""
@@ -1549,13 +1593,14 @@ function renderSvgCard(data) {
     }
     if (data.svg_highlights && data.svg_highlights.length) {
       legendEl.innerHTML = data.svg_highlights
-        .map(
-          (h) => `
-          <span class="legend-item" title="${escapeHtml(`${h.label_zh} / ${h.label_en} (${h.atom_count})`)}">
+        .map((h) => {
+          const hLbl = state.lang === "zh" ? h.label_zh || h.label_en : h.label_en || h.label_zh;
+          return `
+          <span class="legend-item" title="${escapeHtml(`${hLbl} (${h.atom_count})`)}">
             <span class="legend-swatch" style="background:${escapeHtml(h.color)}"></span>
-            ${escapeHtml(state.lang === "zh" ? h.label_zh : h.label_en)}
-          </span>`
-        )
+            ${escapeHtml(hLbl)}
+          </span>`;
+        })
         .join("");
     } else {
       legendEl.innerHTML = `<span class="legend-item" style="color:var(--ink-faint)">${escapeHtml(t(state.lang, "svg_canonical_note"))}</span>`;
@@ -1563,9 +1608,15 @@ function renderSvgCard(data) {
   }
 }
 
-function renderPredictionResult(data, { keepContext = false } = {}) {
+function renderPredictionResult(data, { keepContext = false, preserveViewMode = false } = {}) {
   if (!keepContext) clearInspectContext(true);
   renderDetailContextBar();
+
+  const molKey = data.canonical_smiles || data.smiles || data.sequence || data.query_name || "";
+  if (!preserveViewMode || (state.lastMolKey && state.lastMolKey !== molKey)) {
+    state.svgViewMode = "motifs";
+  }
+  state.lastMolKey = molKey;
 
   const hero = document.getElementById("predict-hero");
   hero.classList.remove("hero-centered");
@@ -1581,10 +1632,13 @@ function renderPredictionResult(data, { keepContext = false } = {}) {
   renderSvgCard(data);
 
   const ref = data.drug_reference;
+  const enMolName = ref?.display_name || data.query_name;
   document.getElementById("res-mol-name").textContent = ref
     ? state.lang === "zh"
-      ? `${ref.zh_name} · ${data.query_name}`
-      : data.query_name
+      ? ref.zh_name && !String(ref.zh_name).includes(enMolName)
+        ? `${ref.zh_name} · ${enMolName}`
+        : ref.zh_name || enMolName
+      : enMolName
     : data.query_name;
   const trackTag =
     data.modality_track === "dual_modality"
@@ -1606,7 +1660,8 @@ function renderPredictionResult(data, { keepContext = false } = {}) {
   document.getElementById("res-mod-badges").innerHTML = (data.modifications || [])
     .map((b) => {
       const lbl = state.lang === "zh" ? b.label_zh || b.label_en : b.label_en;
-      return `<span class="mod-badge tone-${escapeHtml(b.tone || "slate")}" title="${escapeHtml(b.detail || b.label_zh || "")}">${escapeHtml(lbl)}</span>`;
+      const tip = state.lang === "zh" ? b.label_zh || b.detail || "" : b.detail || b.label_en || "";
+      return `<span class="mod-badge tone-${escapeHtml(b.tone || "slate")}" title="${escapeHtml(tip)}">${escapeHtml(lbl)}</span>`;
     })
     .join("");
 
@@ -1683,7 +1738,7 @@ function renderPredictionResult(data, { keepContext = false } = {}) {
     const rngStr = anch.range_h ? `${anch.range_h[0]}–${anch.range_h[1]} h` : `${anch.value_h} h`;
     const anchorsText = (anch.anchor_drugs || []).join(" · ");
     const routeTag = anch.ml_baseline_route ? ` (${anch.ml_baseline_route})` : "";
-    const mechTitle = state.lang === "zh" ? `${anch.label_zh || anch.label_en} · ${anch.label_en}` : anch.label_en || anch.label_zh || "";
+    const mechTitle = state.lang === "zh" ? anch.label_zh || anch.label_en || "" : anch.label_en || anch.label_zh || "";
     mechEl.innerHTML = `
       <div class="mech-left">
         <div class="mech-kicker">${escapeHtml(t(state.lang, "mech_kicker"))}</div>
@@ -1867,8 +1922,16 @@ function renderEndpointDashboards(data) {
 
   const tier1 = filtered.filter((p) => p.tier === 1);
   const tier2 = filtered.filter((p) => p.tier === 2);
-  document.getElementById("count-tier-1").textContent = String(allPreds.filter((p) => p.tier === 1).length);
-  document.getElementById("count-tier-2").textContent = String(allPreds.filter((p) => p.tier === 2).length);
+  const totalT1 = allPreds.filter((p) => p.tier === 1).length;
+  const totalT2 = allPreds.filter((p) => p.tier === 2).length;
+  document.getElementById("count-tier-1").textContent = String(totalT1);
+  document.getElementById("count-tier-2").textContent = String(totalT2);
+  if (state.activeTier === 2 && totalT2 === 0) {
+    state.activeTier = 1;
+    document.querySelectorAll(".tier-tab").forEach((x) => x.classList.toggle("active", Number(x.dataset.tier) === 1));
+    document.getElementById("tier1-dashboard")?.classList.remove("hidden");
+    document.getElementById("tier2-dashboard")?.classList.add("hidden");
+  }
 
   renderDomainGrid(document.getElementById("tier1-dashboard"), ["pk", "permeability", "safety", "physicochemical"], tier1, data.chameleonicity);
   renderTier2Dashboard(document.getElementById("tier2-dashboard"), tier2, allPreds);
@@ -1882,7 +1945,6 @@ function renderDomainGrid(container, domainKeys, preds, chameleonicity = null) {
     const card = document.createElement("div");
     card.className = "domain-card";
     const titleMain = state.lang === "zh" ? meta.zh : meta.en;
-    const titleSub = state.lang === "zh" ? meta.en : meta.zh;
     const rowsHtml = items.length
       ? items.map((p) => buildEndpointItemHtml(p)).join("")
       : `<div class="empty-inline">${escapeHtml(t(state.lang, "no_ep_match"))}</div>`;
@@ -1892,7 +1954,7 @@ function renderDomainGrid(container, domainKeys, preds, chameleonicity = null) {
       <div class="domain-header">
         <div class="domain-title-wrap">
           <span class="domain-dot ${meta.dot}"></span>
-          <h3 class="domain-title">${escapeHtml(titleMain)} <span class="domain-zh">${escapeHtml(titleSub)}</span></h3>
+          <h3 class="domain-title">${escapeHtml(titleMain)}</h3>
         </div>
         <span class="domain-count">${escapeHtml(t(state.lang, "ep_count_unit", { n: items.length }))}</span>
       </div>
@@ -1923,7 +1985,6 @@ function renderTier2Dashboard(container, tier2Preds, allPreds) {
 
   const meta = DOMAIN_META.antimicrobial;
   const titleMain = state.lang === "zh" ? meta.zh : meta.en;
-  const titleSub = state.lang === "zh" ? meta.en : meta.zh;
 
   const micCard = document.createElement("div");
   micCard.className = "domain-card";
@@ -1943,7 +2004,7 @@ function renderTier2Dashboard(container, tier2Preds, allPreds) {
     <div class="domain-header">
       <div class="domain-title-wrap">
         <span class="domain-dot ${meta.dot}"></span>
-        <h3 class="domain-title">${escapeHtml(titleMain)} <span class="domain-zh">${escapeHtml(titleSub)}</span></h3>
+        <h3 class="domain-title">${escapeHtml(titleMain)}</h3>
       </div>
       <span class="domain-count">${escapeHtml(t(state.lang, "ep_count_unit", { n: visibleT2.length }))}</span>
     </div>
@@ -2117,7 +2178,7 @@ function renderDrawerAttributionResult(sec, endpoint, mode, payload) {
   if (!bodyEl) return;
 
   if (mode === "direct") {
-    const svgHtml = payload.svg_2d || payload.svg || `<div class="empty-inline">2D SVG unavailable</div>`;
+    const svgHtml = payload.svg_2d || payload.svg || `<div class="empty-inline">${state.lang === "zh" ? "暂无二维归因结构图" : "2D SVG unavailable"}</div>`;
     const impactsHtml = buildImpactBarsHtml(payload.residue_or_group_impacts, { maxRows: 10 });
     const methLabel = payload.method_description || payload.method || "direct_ensemble_faithful";
     bodyEl.innerHTML = `
@@ -2130,7 +2191,7 @@ function renderDrawerAttributionResult(sec, endpoint, mode, payload) {
           </div>
           ${impactsHtml}
           <div style="margin-top:7px;font-size:10.5px;color:var(--ink-faint);" class="mono">
-            ${escapeHtml(methLabel)} · ${payload.n_perturbations ?? 0} pert · ${Math.round(payload.latency_ms ?? 0)} ms
+            ${escapeHtml(methLabel)} · ${payload.n_perturbations ?? 0} ${state.lang === "zh" ? "次扰动" : "pert"} · ${Math.round(payload.latency_ms ?? 0)} ms
           </div>
         </div>
       </div>`;
@@ -2152,11 +2213,11 @@ function renderDrawerAttributionResult(sec, endpoint, mode, payload) {
     bodyEl.innerHTML = `
       ${warnHtml}
       <div class="drawer-attr-grid">
-        <div class="drawer-attr-svg-box">${payload.svg || `<div class="empty-inline">SVG unavailable</div>`}</div>
+        <div class="drawer-attr-svg-box">${payload.svg || `<div class="empty-inline">${state.lang === "zh" ? "暂无归因热图" : "SVG unavailable"}</div>`}</div>
         <div class="impact-bars-box">
           <div class="impact-bars-title">
-            <span>E-GAT Top Attributed Heavy Atoms</span>
-            <span class="mono">${payload.latency_ms != null ? `${Math.round(payload.latency_ms)} ms` : "cached"}</span>
+            <span>${state.lang === "zh" ? "E-GAT 高贡献重原子排行" : "E-GAT Top Attributed Heavy Atoms"}</span>
+            <span class="mono">${payload.latency_ms != null ? `${Math.round(payload.latency_ms)} ms` : state.lang === "zh" ? "缓存" : "cached"}</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">${topAtomsHtml || `<span class="empty-inline" style="font-size:11.5px;">${escapeHtml(t(state.lang, "svg_attr_caption"))}</span>`}</div>
         </div>
@@ -2267,14 +2328,17 @@ function buildEndpointItemHtml(p) {
   const tcTxt = p.max_tanimoto !== null && p.max_tanimoto !== undefined ? ` · ${p.max_tanimoto.toFixed(2)}` : "";
   const unitClean = p.unit === "probability" || p.unit === "fraction_bound" || p.unit === "fraction" ? "" : p.unit;
   const epPrimary = state.lang === "zh" ? p.display_zh : p.display_en;
-  const epSecondary = state.lang === "zh" ? p.display_en : p.display_zh;
 
   const analogsHtml = (p.nearest_analogs || [])
     .map((a) => {
       const isPtr = a.redistributable === false || a.license_tier === "tier_c_restricted";
       const cBadge = !isPtr && a.censor_type && a.censor_type !== "exact" ? `<span class="censor-mini">${escapeHtml(a.censor_type)}</span>` : "";
+      const ptrTip =
+        state.lang === "zh"
+          ? "上游数据库许可限制逐行结构与数值再分发，仅展示内部索引与精确 Tanimoto 相似度"
+          : "Upstream license restricts row-level structure/value redistribution; internal hash ID and Tanimoto similarity only";
       const ptrBadge = isPtr
-        ? `<span class="censor-mini" title="Upstream license restricts row-level structure/value redistribution; internal hash ID and Tanimoto similarity only">${escapeHtml(state.lang === "zh" ? "仅来源指针" : "Pointer Only")}</span>`
+        ? `<span class="censor-mini" title="${escapeHtml(ptrTip)}">${escapeHtml(state.lang === "zh" ? "仅来源指针" : "Pointer Only")}</span>`
         : "";
       const obsTxt = isPtr
         ? escapeHtml(state.lang === "zh" ? "仅来源指针（请查阅上游数据库）" : a.observed_display || "Pointer only (see upstream source)")
@@ -2295,18 +2359,24 @@ function buildEndpointItemHtml(p) {
   const cvDisplay = p.cv_score != null ? `${p.cv_metric_name} ${p.cv_score.toFixed(3)}` : "—";
   const hoCiTxt = Array.isArray(p.holdout_ci95) && p.holdout_ci95.length === 2 ? ` [${p.holdout_ci95[0].toFixed(2)}, ${p.holdout_ci95[1].toFixed(2)}]` : "";
   const holdDisplay = p.holdout_score != null ? `${p.holdout_score.toFixed(3)}${hoCiTxt}` : "—";
+  const gradeNotRecTip =
+    state.lang === "zh" ? "留出集相关性为负，仅供探索，不推荐定量使用" : p.not_recommended_warning || "Negative holdout correlation; exploratory only";
+  const gradeRankTip =
+    state.lang === "zh" ? "基于 95% 置信区间的证据分级：仅建议用于同系列相对排序" : "CI-aware evidence grade: rank-ordering guidance only";
   const gradePillHtml =
     p.evidence_grade === "exploratory_not_recommended"
-      ? ` <span class="mod-badge tone-amber" style="font-size:9.5px;padding:1px 5px;" title="${escapeHtml(p.not_recommended_warning || "Negative holdout correlation; exploratory only")}">⚠ ${escapeHtml(state.lang === "zh" ? "不推荐定量" : "Not Recommended")}</span>`
+      ? ` <span class="mod-badge tone-amber" style="font-size:9.5px;padding:1px 5px;" title="${escapeHtml(gradeNotRecTip)}">⚠ ${escapeHtml(state.lang === "zh" ? "不推荐定量" : "Not Recommended")}</span>`
       : p.evidence_grade === "rank_only"
-        ? ` <span class="mod-badge tone-slate" style="font-size:9.5px;padding:1px 5px;" title="CI-aware evidence grade: rank-ordering guidance only">${escapeHtml(state.lang === "zh" ? "仅排序参考" : "Rank-Only")}</span>`
+        ? ` <span class="mod-badge tone-slate" style="font-size:9.5px;padding:1px 5px;" title="${escapeHtml(gradeRankTip)}">${escapeHtml(state.lang === "zh" ? "仅排序参考" : "Rank-Only")}</span>`
         : "";
   const calOrCovLabel = t(state.lang, p.kind === "classification" ? "dm_brier_ece" : "dm_cov80");
+  const uqLowTitle = state.lang === "zh" ? t(state.lang, "uq_low_tip") : p.uq_note || t(state.lang, "uq_low_tip");
+  const uqModTitle = state.lang === "zh" ? t(state.lang, "uq_mod_tip") : p.uq_note || t(state.lang, "uq_mod_tip");
   const uqLowPill =
     p.kind !== "classification" && p.uq_reliability === "low"
-      ? ` <span class="mod-badge tone-amber" style="font-size:10.5px;padding:1px 6px;" title="${escapeHtml(p.uq_note || t(state.lang, "uq_low_tip"))}">⚠ ${escapeHtml(t(state.lang, "uq_low_badge"))}</span>`
+      ? ` <span class="mod-badge tone-amber" style="font-size:10.5px;padding:1px 6px;" title="${escapeHtml(uqLowTitle)}">⚠ ${escapeHtml(t(state.lang, "uq_low_badge"))}</span>`
       : p.kind !== "classification" && p.uq_reliability === "moderate"
-        ? ` <span class="mod-badge tone-slate" style="font-size:10.5px;padding:1px 6px;" title="${escapeHtml(p.uq_note || t(state.lang, "uq_mod_tip"))}">${escapeHtml(t(state.lang, "uq_mod_badge"))}</span>`
+        ? ` <span class="mod-badge tone-slate" style="font-size:10.5px;padding:1px 6px;" title="${escapeHtml(uqModTitle)}">${escapeHtml(t(state.lang, "uq_mod_badge"))}</span>`
         : "";
   const calOrCovVal =
     p.kind === "classification"
@@ -2317,8 +2387,18 @@ function buildEndpointItemHtml(p) {
         ? `${(p.conformal_coverage_80 * 100).toFixed(1)}%${uqLowPill}`
         : "—";
   const trainDisplay = p.n_train
-    ? `${p.n_train.toLocaleString()} CV / ${(p.n_holdout || 0).toLocaleString()} HO${p.n_censored ? ` · ${p.n_censored} cens.` : ""}`
+    ? state.lang === "zh"
+      ? `${p.n_train.toLocaleString()} 训练 / ${(p.n_holdout || 0).toLocaleString()} 留出${p.n_censored ? ` · ${p.n_censored} 删失` : ""}`
+      : `${p.n_train.toLocaleString()} CV / ${(p.n_holdout || 0).toLocaleString()} HO${p.n_censored ? ` · ${p.n_censored} cens.` : ""}`
     : "—";
+  const trackNice =
+    state.lastPrediction?.modality_track === "dual_modality"
+      ? state.lang === "zh"
+        ? "双模态"
+        : "Dual-Modality"
+      : state.lastPrediction?.modality_track === "smiles_only"
+        ? "SMILES-Only"
+        : state.lastPrediction?.modality_track || "";
   const censoredHtml = p.censored_diagnostic_text
     ? `<div class="censored-diag-box">
          <strong>${escapeHtml(t(state.lang, "dm_censored"))}</strong> <span class="mono">${escapeHtml(p.censored_diagnostic_text)}</span>
@@ -2333,13 +2413,12 @@ function buildEndpointItemHtml(p) {
   return `
     <div class="ep-item" data-endpoint="${escapeHtml(p.endpoint)}">
       <div class="ep-row" role="button" tabindex="0" aria-expanded="false">
-        <div class="ep-name-col">
+        <div class="ep-name-col" title="${escapeHtml(p.endpoint)}">
           <span class="ep-en">${escapeHtml(epPrimary)}${gradePillHtml}</span>
-          <span class="ep-zh">${escapeHtml(epSecondary)}</span>
         </div>
         <div class="ep-val-col">
           <div class="ep-val-main"${p.evidence_grade === "exploratory_not_recommended" ? ' style="opacity:0.55;"' : ""}>${escapeHtml(p.value_display)}<span class="ep-unit">${escapeHtml(unitClean)}</span></div>
-          <span class="ep-risk risk-${escapeHtml(p.risk_level)}">
+          <span class="ep-risk risk-${escapeHtml(p.risk_level)}" title="${escapeHtml(trRisk(state.lang, p.risk_label))}">
             <span class="risk-dot"></span>${escapeHtml(trRisk(state.lang, p.risk_label))}
           </span>
           ${p.evidence_grade === "exploratory_not_recommended" ? `<span style="font-size:10px;color:var(--amber);font-weight:600;display:block;margin-top:2px;">⚠ ${escapeHtml(state.lang === "zh" ? "仅供探索（留出相关性为负）" : "Exploratory only (negative holdout ρ)")}</span>` : ""}
@@ -2351,7 +2430,7 @@ function buildEndpointItemHtml(p) {
       <div class="ep-drawer hidden">
         <div class="drawer-meta-grid">
           <div class="dm-box"><span class="dm-lbl">${escapeHtml(t(state.lang, "dm_champion"))}</span><span class="dm-val">${escapeHtml(p.model_family)}</span></div>
-          <div class="dm-box"><span class="dm-lbl">${escapeHtml(t(state.lang, "dm_cv_ho"))}${state.lastPrediction?.modality_track ? ` (${escapeHtml(state.lastPrediction.modality_track)})` : ""}</span><span class="dm-val">${cvDisplay} / ${holdDisplay}</span></div>
+          <div class="dm-box"><span class="dm-lbl">${escapeHtml(t(state.lang, "dm_cv_ho"))}${trackNice ? ` (${escapeHtml(trackNice)})` : ""}</span><span class="dm-val">${cvDisplay} / ${holdDisplay}</span></div>
           <div class="dm-box"><span class="dm-lbl">${escapeHtml(calOrCovLabel)}</span><span class="dm-val">${calOrCovVal}</span></div>
           <div class="dm-box"><span class="dm-lbl">${escapeHtml(t(state.lang, "dm_corpus"))}</span><span class="dm-val">${trainDisplay}</span></div>
         </div>
@@ -2457,7 +2536,14 @@ function wireBatchWorkspace() {
   });
 
   let parseTimer = null;
+  titleInput?.addEventListener("input", () => {
+    state.batchTitleIsAuto = false;
+  });
   textarea?.addEventListener("input", () => {
+    if (state.batchTitleIsAuto && titleInput) {
+      titleInput.value = "";
+      state.batchTitleIsAuto = false;
+    }
     clearTimeout(parseTimer);
     parseTimer = setTimeout(() => previewBatchText(textarea.value), 300);
   });
@@ -2466,6 +2552,7 @@ function wireBatchWorkspace() {
     const preset = state.batchPresets?.[key];
     textarea.value = preset?.csv || fallbackCsv;
     titleInput.value = state.lang === "zh" ? preset?.label_zh || defaultTitleZh : preset?.label || defaultTitleEn;
+    state.batchTitleIsAuto = true;
     document.getElementById("batch-file-label").textContent =
       state.lang === "zh" ? preset?.description_zh || defaultTitleZh : preset?.description || defaultTitleEn;
     previewBatchText(textarea.value, `${key}.csv`);
@@ -2501,6 +2588,8 @@ function wireBatchWorkspace() {
     titleInput.value = "";
     fileInput.value = "";
     state.batchParsed = null;
+    state.batchParsedSourceText = "";
+    state.batchTitleIsAuto = false;
     document.getElementById("batch-file-label").textContent = t(state.lang, "drop_hint");
     document.getElementById("batch-preview-meta").textContent = t(state.lang, "batch_preview_wait");
     document.getElementById("batch-preview-badges").innerHTML = "";
@@ -2591,12 +2680,20 @@ async function runBatchMpoScreening() {
   btn.querySelector(".btn-spinner").classList.remove("hidden");
 
   try {
+    const safeBatch = buildSafeBatchPayload(rawText, { maxItems: 100 });
+    if (safeBatch.isEmptyFasta) {
+      throw new Error(
+        state.lang === "zh"
+          ? "检测到 FASTA 标题行，但尚未包含有效序列行。"
+          : "FASTA header detected, but no sequence lines were found."
+      );
+    }
     const weights = getNormalizedMpoWeights();
     const res = await apiFetch("/api/v1/batch-screen", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        raw_text: rawText,
+        ...safeBatch.body,
         weights,
         include_tier2: Boolean(document.getElementById("batch-tier2")?.checked),
         conditions: {
@@ -2605,8 +2702,11 @@ async function runBatchMpoScreening() {
         },
       }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Batch MPO screening failed.");
+    const rawBody = await res.text();
+    const data = _safeJsonFromText(rawBody);
+    if (!res.ok || !data) {
+      throw new Error(_formatApiError(data, rawBody, `HTTP ${res.status}: Batch MPO screening failed.`));
+    }
     state.batchMpoData = data;
     state.batchMpoFilter = "all";
     state.batchMpoSearch = "";
@@ -2625,19 +2725,15 @@ async function runBatchMpoScreening() {
   }
 }
 
-function renderBatchMpoLeaderboard(data) {
-  const host = document.getElementById("batch-mpo-results-host");
-  if (!host || !data) return;
-  host.classList.remove("hidden");
-
-  const sum = data.summary || {};
+function buildMpoTbodyHtml(data) {
   const allRows = data.results || [];
   let rows = [...allRows];
   if (state.batchMpoFilter !== "all") {
     rows = rows.filter((r) => r.mpo_tier === state.batchMpoFilter);
   }
-  if (state.batchMpoSearch) {
-    rows = rows.filter((r) => (r.name || "").toLowerCase().includes(state.batchMpoSearch) || (r.id || "").toLowerCase().includes(state.batchMpoSearch));
+  const searchQ = (state.batchMpoSearch || "").trim().toLowerCase();
+  if (searchQ) {
+    rows = rows.filter((r) => (r.name || "").toLowerCase().includes(searchQ) || (r.id || "").toLowerCase().includes(searchQ));
   }
 
   const dir = state.batchMpoSortAsc ? 1 : -1;
@@ -2649,7 +2745,12 @@ function renderBatchMpoLeaderboard(data) {
   });
 
   const pillarColor = (v) => (v >= 0.7 ? "var(--emerald)" : v >= 0.45 ? "var(--cobalt)" : "var(--rose)");
-  const tbodyHtml = rows.length
+  const pillarLbls =
+    state.lang === "zh"
+      ? ["渗透", "半衰期", "低溶血", "低毒性"]
+      : ["Perm", "Half-Life", "Low Hem", "Low Tox"];
+
+  return rows.length
     ? rows
         .map((r) => {
           if (r.status !== "ok") {
@@ -2659,10 +2760,10 @@ function renderBatchMpoLeaderboard(data) {
           const tier = r.mpo_tier || (mpo >= 70 ? "top" : mpo >= 45 ? "moderate" : "caution");
           const ps = r.pillar_scores || {};
           const pArr = [
-            { k: "P", lbl: "Perm", v: Number(ps.permeability ?? 0) },
-            { k: "T", lbl: "Half-Life", v: Number(ps.half_life ?? 0) },
-            { k: "H", lbl: "Low Hem", v: Number(ps.low_hemolysis ?? 0) },
-            { k: "X", lbl: "Low Tox", v: Number(ps.low_toxicity ?? 0) },
+            { k: "P", lbl: pillarLbls[0], v: Number(ps.permeability ?? 0) },
+            { k: "T", lbl: pillarLbls[1], v: Number(ps.half_life ?? 0) },
+            { k: "H", lbl: pillarLbls[2], v: Number(ps.low_hemolysis ?? 0) },
+            { k: "X", lbl: pillarLbls[3], v: Number(ps.low_toxicity ?? 0) },
           ];
           const pillarsHtml = `<div class="mpo-pillars-mini" title="${escapeHtml(pArr.map((x) => `${x.lbl}: ${(x.v * 100).toFixed(0)}%`).join(" · "))}">
             ${pArr
@@ -2673,10 +2774,11 @@ function renderBatchMpoLeaderboard(data) {
               .join("")}
           </div>`;
           const km = r.key_metrics || {};
+          const hemPrefix = state.lang === "zh" ? "溶血" : "Hem";
           const admetStr = [
             km.half_life ? `T½ ${km.half_life}` : null,
             km.pampa ? `PAMPA ${km.pampa}` : null,
-            km.hemolysis_risk ? `Hem ${km.hemolysis_risk}` : null,
+            km.hemolysis_risk ? `${hemPrefix} ${km.hemolysis_risk}` : null,
             km.ppb ? `PPB ${km.ppb}` : null,
           ]
             .filter(Boolean)
@@ -2715,6 +2817,27 @@ function renderBatchMpoLeaderboard(data) {
         })
         .join("")
     : `<tr><td colspan="7" class="empty-cell">${escapeHtml(t(state.lang, "no_ep_match"))}</td></tr>`;
+}
+
+function wireMpoRowButtons(host) {
+  host.querySelectorAll(".mpo-load-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      loadMoleculeIntoFullPanel({
+        query: btn.dataset.mpoQ,
+        sequence: btn.dataset.mpoSeq || null,
+        smiles: btn.dataset.mpoSmi || null,
+      });
+    });
+  });
+}
+
+function renderBatchMpoLeaderboard(data) {
+  const host = document.getElementById("batch-mpo-results-host");
+  if (!host || !data) return;
+  host.classList.remove("hidden");
+
+  const sum = data.summary || {};
+  const tbodyHtml = buildMpoTbodyHtml(data);
 
   const rtTxt = data.runtime_ms >= 1000 ? `${(data.runtime_ms / 1000).toFixed(1)} s` : `${Math.round(data.runtime_ms || 0)} ms`;
   host.innerHTML = `
@@ -2734,16 +2857,16 @@ function renderBatchMpoLeaderboard(data) {
         <div class="bkpi"><span>${state.lang === "zh" ? "评估成功" : "Evaluated"}</span><strong>${data.succeeded} / ${data.total}</strong></div>
         <div class="bkpi"><span>${state.lang === "zh" ? "最高 MPO" : "Top MPO"}</span><strong style="color:var(--emerald)">${sum.top_mpo != null ? Number(sum.top_mpo).toFixed(1) : "—"}</strong></div>
         <div class="bkpi"><span>${state.lang === "zh" ? "均值 MPO" : "Mean MPO"}</span><strong style="color:var(--cobalt)">${sum.mean_mpo != null ? Number(sum.mean_mpo).toFixed(1) : "—"}</strong></div>
-        <div class="bkpi"><span>${state.lang === "zh" ? "优质梯队 (Top)" : "Top Tier"}</span><strong style="color:var(--teal)">${sum.n_top_tier ?? 0}</strong></div>
+        <div class="bkpi"><span>${state.lang === "zh" ? "优质梯队" : "Top Tier"}</span><strong style="color:var(--teal)">${sum.n_top_tier ?? 0}</strong></div>
         <div class="bkpi"><span>${state.lang === "zh" ? "适用域外标记" : "OOD Flagged"}</span><strong style="color:var(--amber)">${sum.n_ood_flagged ?? 0}</strong></div>
       </div>
 
       <div class="ins-matrix-toolbar" style="margin-bottom:10px;">
         <div class="ins-filter-bar">
           <button type="button" class="filter-chip ${state.batchMpoFilter === "all" ? "active" : ""}" data-mpo-tf="all">${escapeHtml(t(state.lang, "rf_all"))}</button>
-          <button type="button" class="filter-chip ${state.batchMpoFilter === "top" ? "active" : ""}" data-mpo-tf="top">Top Tier</button>
-          <button type="button" class="filter-chip ${state.batchMpoFilter === "moderate" ? "active" : ""}" data-mpo-tf="moderate">Moderate</button>
-          <button type="button" class="filter-chip ${state.batchMpoFilter === "caution" ? "active" : ""}" data-mpo-tf="caution">Caution</button>
+          <button type="button" class="filter-chip ${state.batchMpoFilter === "top" ? "active" : ""}" data-mpo-tf="top">${state.lang === "zh" ? "优质梯队" : "Top Tier"}</button>
+          <button type="button" class="filter-chip ${state.batchMpoFilter === "moderate" ? "active" : ""}" data-mpo-tf="moderate">${state.lang === "zh" ? "中等" : "Moderate"}</button>
+          <button type="button" class="filter-chip ${state.batchMpoFilter === "caution" ? "active" : ""}" data-mpo-tf="caution">${state.lang === "zh" ? "需关注" : "Caution"}</button>
         </div>
         <input type="search" class="search-sm" id="mpo-search-input" value="${escapeHtml(state.batchMpoSearch)}" placeholder="${escapeHtml(t(state.lang, "filter_mol_ph"))}" />
       </div>
@@ -2761,7 +2884,7 @@ function renderBatchMpoLeaderboard(data) {
               <th></th>
             </tr>
           </thead>
-          <tbody>${tbodyHtml}</tbody>
+          <tbody id="mpo-leaderboard-tbody">${tbodyHtml}</tbody>
         </table>
       </div>
     </div>`;
@@ -2773,12 +2896,11 @@ function renderBatchMpoLeaderboard(data) {
     });
   });
   host.querySelector("#mpo-search-input")?.addEventListener("input", (e) => {
-    state.batchMpoSearch = e.target.value.trim().toLowerCase();
-    renderBatchMpoLeaderboard(data);
-    const inp = host.querySelector("#mpo-search-input");
-    if (inp) {
-      inp.focus();
-      inp.setSelectionRange(inp.value.length, inp.value.length);
+    state.batchMpoSearch = e.target.value;
+    const tb = host.querySelector("#mpo-leaderboard-tbody");
+    if (tb) {
+      tb.innerHTML = buildMpoTbodyHtml(data);
+      wireMpoRowButtons(host);
     }
   });
   host.querySelectorAll("th[data-mpo-sort]").forEach((th) => {
@@ -2799,15 +2921,7 @@ function renderBatchMpoLeaderboard(data) {
   host.querySelector("#btn-mpo-export-json")?.addEventListener("click", () => {
     downloadBlob(JSON.stringify(data, null, 2), "pepgauge_peptide_mpo_ranking.json", "application/json");
   });
-  host.querySelectorAll(".mpo-load-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      loadMoleculeIntoFullPanel({
-        query: btn.dataset.mpoQ,
-        sequence: btn.dataset.mpoSeq || null,
-        smiles: btn.dataset.mpoSmi || null,
-      });
-    });
-  });
+  wireMpoRowButtons(host);
 }
 
 function loadMoleculeIntoFullPanel({ query, sequence, smiles }) {
@@ -2948,12 +3062,33 @@ function setOptMode(mode) {
 
 const _SMILES_OVERLAP_ATOMS = new Set(["C", "N", "S", "P", "F", "I", "H"]);
 
-function parseCanonicalSeqInput(raw) {
+function formatOptStrategyLabel(strategy) {
+  const key = String(strategy || "parent");
+  const zhMap = {
+    parent: "母体",
+    ala_scan: "丙氨酸扫描",
+    point_mutation: "点突变",
+    n_methylation: "N-甲基化",
+    cyclization: "环化",
+    lipidation_c16_c18: "C16/C18 脂酰化",
+  };
+  const enMap = {
+    parent: "Parent",
+    ala_scan: "Ala Scan",
+    point_mutation: "Point Mutation",
+    n_methylation: "N-Methylation",
+    cyclization: "Cyclization",
+    lipidation_c16_c18: "C16/C18 Lipidation",
+  };
+  return (state.lang === "zh" ? zhMap[key] : enMap[key]) || key;
+}
+
+function parseCanonicalSeqInput(raw, maxLen = 65) {
   // R4 P1-4: Exact parity with backend chem_utils.is_canonical_sequence (len>=4, exclude CCC/CCN/CCCC!)
   const s = (raw || "").trim();
   if (!s || /[a-z0-9=()[\]#@\\/+.\->]/.test(s)) return null;
   const clean = s.replace(/\s+/g, "").toUpperCase();
-  if (!/^[ACDEFGHIKLMNPQRSTVWY]{4,65}$/.test(clean)) return null;
+  if (clean.length < 4 || clean.length > maxLen || !/^[ACDEFGHIKLMNPQRSTVWY]+$/.test(clean)) return null;
   const uniq = new Set(clean);
   if (uniq.size <= 2 && [...uniq].every((ch) => _SMILES_OVERLAP_ATOMS.has(ch))) return null;
   return clean;
@@ -3129,7 +3264,11 @@ async function runPeptideHarness() {
         const pct = Math.max(5, Math.min(100, Number(d.progress_pct || 0)));
         if (progFill) progFill.style.width = `${pct}%`;
         if (progLbl) {
-          progLbl.textContent = `${d.job_id} · ${d.phase || d.status} (Round ${Number(d.current_round || 0)}/${Number(d.total_rounds || 0)})`;
+          const rdTxt =
+            state.lang === "zh"
+              ? `第 ${Number(d.current_round || 0)}/${Number(d.total_rounds || 0)} 轮`
+              : `Round ${Number(d.current_round || 0)}/${Number(d.total_rounds || 0)}`;
+          progLbl.textContent = `${d.job_id} · ${d.phase || d.status} (${rdTxt})`;
         }
         if (progMeta) {
           progMeta.textContent = `${pct.toFixed(0)}% · ${(Number(d.runtime_ms || 0) / 1000).toFixed(1)}s`;
@@ -3207,14 +3346,14 @@ function renderPeptideHarnessResults(data) {
   const negMem = data.negative_memory || [];
   const ox = data.objective_x?.endpoint || "PAMPA";
   const oy = data.objective_y?.endpoint || "half_life_reg";
-  const parentName = data.parent?.name || data.parent?.sequence || "Parent";
+  const parentName = data.parent?.name || data.parent?.sequence || (state.lang === "zh" ? "母体" : "Parent");
 
   let bannersHtml = "";
   if (data.oracle_is_surrogate_heuristic) {
     bannersHtml += `<div class="harness-banner-warn"><strong>⚠ ${escapeHtml(state.lang === "zh" ? "离线替代预言机提示" : "Offline Surrogate Oracle Notice")}:</strong> ${escapeHtml(t(state.lang, "harness_surrogate_warn"))}</div>`;
   }
   if (data.activity_unmodeled) {
-    bannersHtml += `<div class="harness-banner-warn"><strong>⚠ ${escapeHtml(state.lang === "zh" ? "活性未建模提示 (activity_unmodeled)" : "Activity Unmodeled (developability_only)")}:</strong> ${escapeHtml(data.activity_warning || "")}</div>`;
+    bannersHtml += `<div class="harness-banner-warn"><strong>⚠ ${escapeHtml(state.lang === "zh" ? "活性未建模提示" : "Activity Unmodeled (developability_only)")}:</strong> ${escapeHtml(data.activity_warning || "")}</div>`;
   }
   if (data.no_editable_positions) {
     bannersHtml += `<div class="harness-banner-info"><strong>🔒</strong> ${escapeHtml(t(state.lang, "harness_no_edit_pos_warn"))}</div>`;
@@ -3230,8 +3369,17 @@ function renderPeptideHarnessResults(data) {
     ? `<div class="harness-rec-grid">${recs
         .map((r, idx) => {
           const xt = r.cross_track_audit;
+          const xtStatus = xt
+            ? state.lang === "zh"
+              ? xt.smiles_only_stage_b_passed
+                ? "通过"
+                : "未通过"
+              : xt.smiles_only_stage_b_passed
+                ? "PASS"
+                : "FAIL"
+            : "";
           const xtHtml = xt
-            ? `<div class="harness-rec-metrics"><span>${escapeHtml(t(state.lang, "harness_xtrack_lbl"))}: SMILES ΔgMPO ${Number(xt.smiles_only_delta_gmpo) >= 0 ? "+" : ""}${Number(xt.smiles_only_delta_gmpo).toFixed(2)} (${xt.smiles_only_stage_b_passed ? "PASS" : "FAIL"}${xt.winners_curse_retention_pct != null ? `, ${Number(xt.winners_curse_retention_pct).toFixed(1)}%` : ""})</span></div>`
+            ? `<div class="harness-rec-metrics"><span>${escapeHtml(t(state.lang, "harness_xtrack_lbl"))}: SMILES ΔgMPO ${Number(xt.smiles_only_delta_gmpo) >= 0 ? "+" : ""}${Number(xt.smiles_only_delta_gmpo).toFixed(2)} (${xtStatus}${xt.winners_curse_retention_pct != null ? `, ${Number(xt.winners_curse_retention_pct).toFixed(1)}%` : ""})</span></div>`
             : "";
           const warnHtml = (r.soft_warnings || []).length
             ? `<div class="harness-mode-hint">⚠ ${escapeHtml(r.soft_warnings.join(" · "))}</div>`
@@ -3241,7 +3389,7 @@ function renderPeptideHarnessResults(data) {
               <strong>#${idx + 1} ${escapeHtml(r.mutation_label)}</strong>
               <div>
                 ${r.is_pareto_optimal ? `<span class="pareto-badge">Pareto</span>` : ""}
-                <span class="badge badge-info">${escapeHtml(r.strategy)}</span>
+                <span class="badge badge-info">${escapeHtml(formatOptStrategyLabel(r.strategy))}</span>
               </div>
             </div>
             <div class="harness-rec-metrics">
@@ -3260,12 +3408,15 @@ function renderPeptideHarnessResults(data) {
         .join("")}</div>`
     : `<div class="harness-banner-info">${escapeHtml(t(state.lang, "harness_no_imp"))}</div>`;
 
+  const feasLbl = state.lang === "zh" ? "可行" : "Feas";
+  const recycLbl = state.lang === "zh" ? "复用" : "Recycled";
+  const defParentLbl = state.lang === "zh" ? "母体" : "Parent";
   const roundsHtml = rounds
     .map(
       (rd) => `<div class="harness-round-item">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <strong>${escapeHtml(state.lang === "zh" ? `第 ${Number(rd.round_index)} 轮 · 母体` : `Round ${Number(rd.round_index)} · Parent`)}: ${escapeHtml(rd.elite_parent_label || "Parent")}</strong>
-          <span class="mono">ΔgMPO ${Number(rd.best_delta_gmpo_so_far || 0) >= 0 ? "+" : ""}${Number(rd.best_delta_gmpo_so_far || 0).toFixed(2)} · HV ${Number(rd.feasible_pareto_hv || 0).toFixed(3)} · Feas ${Number(rd.n_feasible || 0)}/${Number(rd.n_evaluated || 0)} · Recycled ${Number(rd.recycled_critic_evals || 0)}</span>
+          <strong>${escapeHtml(state.lang === "zh" ? `第 ${Number(rd.round_index)} 轮 · 母体` : `Round ${Number(rd.round_index)} · Parent`)}: ${escapeHtml(rd.elite_parent_label || defParentLbl)}</strong>
+          <span class="mono">ΔgMPO ${Number(rd.best_delta_gmpo_so_far || 0) >= 0 ? "+" : ""}${Number(rd.best_delta_gmpo_so_far || 0).toFixed(2)} · HV ${Number(rd.feasible_pareto_hv || 0).toFixed(3)} · ${feasLbl} ${Number(rd.n_feasible || 0)}/${Number(rd.n_evaluated || 0)} · ${recycLbl} ${Number(rd.recycled_critic_evals || 0)}</span>
         </div>
         ${(rd.critic_reflections || []).length ? `<ul class="harness-round-reflections">${rd.critic_reflections.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>` : ""}
       </div>`
@@ -3385,27 +3536,38 @@ async function runPeptideOpt() {
     return;
   }
 
+  const epX = document.getElementById("opt-obj-x-ep")?.value || "PAMPA";
+  const epY = document.getElementById("opt-obj-y-ep")?.value || "half_life_reg";
+  if (epX === epY) {
+    if (errEl) {
+      errEl.textContent =
+        state.lang === "zh"
+          ? "X 轴与 Y 轴优化目标必须为两个不同的端点。"
+          : "Objective X and Objective Y must be two distinct endpoints.";
+      errEl.classList.remove("hidden");
+    }
+    return;
+  }
+
   const btn = document.getElementById("btn-run-opt");
   btn.disabled = true;
   btn.querySelector(".btn-label").textContent = t(state.lang, "opt_btn_running");
   btn.querySelector(".btn-spinner").classList.remove("hidden");
 
   try {
-    const cleanSeq = raw.replace(/\s+/g, "").toUpperCase();
-    const isSeq = /^[ACDEFGHIKLMNPQRSTVWY]{4,1022}$/.test(cleanSeq) && !/[a-z0-9=()[\]#@\\/+.\-]/.test(raw);
-    const isSmi = !isSeq && /[=()[\]@#]/.test(raw);
+    const seq = parseCanonicalSeqInput(raw, 1022);
     const payload = {
-      query: !isSeq && !isSmi ? raw : null,
-      sequence: isSeq ? cleanSeq : null,
-      smiles: isSmi ? raw : null,
+      query: seq ? null : raw,
+      sequence: seq || null,
+      smiles: null,
       strategies,
       max_variants: Number(document.getElementById("opt-max-variants")?.value || 20),
       objective_x: {
-        endpoint: document.getElementById("opt-obj-x-ep")?.value || "PAMPA",
+        endpoint: epX,
         direction: document.getElementById("opt-obj-x-dir")?.value || "max",
       },
       objective_y: {
-        endpoint: document.getElementById("opt-obj-y-ep")?.value || "half_life_reg",
+        endpoint: epY,
         direction: document.getElementById("opt-obj-y-dir")?.value || "max",
       },
       conditions: {
@@ -3419,8 +3581,11 @@ async function runPeptideOpt() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "PeptideOpt optimization failed.");
+    const rawBody = await res.text();
+    const data = _safeJsonFromText(rawBody);
+    if (!res.ok || !data) {
+      throw new Error(_formatApiError(data, rawBody, `HTTP ${res.status}: PeptideOpt optimization failed.`));
+    }
     state.optData = data;
     state.optFilter = "all";
     state.optHighlightId = null;
@@ -3443,7 +3608,7 @@ function renderPeptideOptParetoSvg(containerEl, readoutEl, data) {
   const variants = data.variants || [];
   const allPts = [parent, ...variants].filter((v) => v && v.x_raw != null && v.y_raw != null);
   if (!allPts.length) {
-    containerEl.innerHTML = `<div class="empty-inline">No numeric points to plot</div>`;
+    containerEl.innerHTML = `<div class="empty-inline">${escapeHtml(state.lang === "zh" ? "无可绘制的数值点" : "No numeric points to plot")}</div>`;
     return;
   }
 
@@ -3560,7 +3725,13 @@ function renderPeptideOptParetoSvg(containerEl, readoutEl, data) {
 
   const ptMap = new Map(allPts.map((p) => [p.id, p]));
   const fmtReadout = (v) => {
-    const tag = v.is_parent ? "Parent" : v.is_pareto_optimal ? "Pareto" : v.strategy;
+    const tag = v.is_parent
+      ? state.lang === "zh"
+        ? "母体"
+        : "Parent"
+      : v.is_pareto_optimal
+        ? "Pareto"
+        : formatOptStrategyLabel(v.strategy);
     return `<strong>${escapeHtml(v.mutation_label || v.name)}</strong> [${escapeHtml(tag)}] · X: <span class="mono">${escapeHtml(v.x_display || "—")}</span> · Y: <span class="mono">${escapeHtml(v.y_display || "—")}</span> · MPO <span class="mono" style="color:var(--emerald)">${Number(v.mpo_score ?? 0).toFixed(1)}</span> · AD: <span class="mono">${escapeHtml(trAd(state.lang, v.ad_status))}</span>`;
   };
   if (readoutEl) {
@@ -3612,7 +3783,7 @@ function renderPeptideOptResults(data) {
   const oxTitle = state.lang === "zh" ? ox.display_zh || ox.endpoint : ox.display_en || ox.endpoint;
   const oyTitle = state.lang === "zh" ? oy.display_zh || oy.endpoint : oy.display_en || oy.endpoint;
   const skippedNote = (data.strategies_skipped || []).length
-    ? `<div class="val-sub-row" style="margin-top:6px;color:var(--amber-dark);">⚠ Skipped: ${data.strategies_skipped.map((s) => `${escapeHtml(s.strategy)} (${escapeHtml(s.reason)})`).join(" · ")}</div>`
+    ? `<div class="val-sub-row" style="margin-top:6px;color:var(--amber-dark);">⚠ ${escapeHtml(state.lang === "zh" ? "已跳过：" : "Skipped: ")}${data.strategies_skipped.map((s) => `${escapeHtml(formatOptStrategyLabel(s.strategy))} (${escapeHtml(s.reason)})`).join(" · ")}</div>`
     : "";
 
   const fmtDelta = (pct, raw) => {
@@ -3630,14 +3801,14 @@ function renderPeptideOptResults(data) {
   const tbodyHtml = rows
     .map((v) => {
       const badge = v.is_parent
-        ? `<span class="parent-badge">Parent</span>`
+        ? `<span class="parent-badge">${state.lang === "zh" ? "母体" : "Parent"}</span>`
         : v.is_pareto_optimal
           ? `<span class="pareto-badge">Pareto</span>`
           : "";
       const dx = v.is_parent ? "" : fmtDelta(v.delta_x_pct, v.delta_x_raw);
       const dy = v.is_parent ? "" : fmtDelta(v.delta_y_pct, v.delta_y_raw);
       const safeHtml = v.safety_guardrail_pass
-        ? `<span class="ad-pill ad-in_domain">✓ Pass</span>`
+        ? `<span class="ad-pill ad-in_domain">${state.lang === "zh" ? "✓ 通过" : "✓ Pass"}</span>`
         : `<span class="ad-pill ad-ood" title="${escapeHtml((v.safety_flags || []).join("; "))}">⚠ ${(v.safety_flags || []).length || 1}</span>`;
       const hlCls = state.optHighlightId === v.id ? "opt-row-highlight" : "";
       return `
@@ -3649,7 +3820,7 @@ function renderPeptideOptResults(data) {
             </div>
             ${v.description ? `<div class="val-sub-row">${escapeHtml(v.description)}</div>` : ""}
           </td>
-          <td class="nowrap"><span class="type-pill">${escapeHtml(v.strategy || "parent")}</span></td>
+          <td class="nowrap"><span class="type-pill">${escapeHtml(formatOptStrategyLabel(v.strategy || "parent"))}</span></td>
           <td class="num">
             <strong>${escapeHtml(v.x_display || "—")}</strong>
             ${dx ? `<div class="val-sub-row mono">${escapeHtml(dx)}</div>` : ""}
@@ -3754,10 +3925,82 @@ function renderPeptideOptResults(data) {
   });
 }
 
+function parseClientFastaItems(rawText, filename = null) {
+  const text = (rawText || "").trim();
+  if (!text) return { isFasta: false, items: [] };
+  const ext = filename && filename.includes(".") ? filename.toLowerCase().split(".").pop() : "";
+  const lines = text.split(/\r?\n/).map((ln) => ln.trim()).filter(Boolean);
+  if (!lines.length) return { isFasta: false, items: [] };
+  const isFasta = ["fasta", "fa", "faa"].includes(ext) || lines.slice(0, 3).some((ln) => ln.startsWith(">"));
+  if (!isFasta) return { isFasta: false, items: [] };
+
+  const items = [];
+  let curName = null;
+  let curParts = [];
+  const flush = () => {
+    if (curParts.length) {
+      const body = curParts.join("").trim();
+      const name = curName || `Peptide_${items.length + 1}`;
+      items.push({ name, query: body });
+    }
+    curName = null;
+    curParts = [];
+  };
+  for (const ln of lines) {
+    if (ln.startsWith(">")) {
+      flush();
+      const hdr = ln.slice(1).trim();
+      curName = hdr ? hdr.split(/\s+/)[0].replace(/[<>]/g, "") : `Peptide_${items.length + 1}`;
+    } else {
+      curParts.push(ln);
+    }
+  }
+  flush();
+  return { isFasta: true, items };
+}
+
+function buildSafeBatchPayload(rawText, { filename = null, maxItems = 500 } = {}) {
+  // Parse FASTA client-side into structured `items` so raw `>` characters never trigger upstream WAF HTTP 403.
+  const fasta = parseClientFastaItems(rawText, filename);
+  if (fasta.isFasta) {
+    if (!fasta.items.length) return { isEmptyFasta: true, body: null };
+    return { isEmptyFasta: false, body: { items: fasta.items.slice(0, maxItems) } };
+  }
+  if (/[<>]/.test(rawText) && state.batchParsed?.rows?.length && state.batchParsedSourceText === rawText) {
+    const items = state.batchParsed.rows.slice(0, maxItems).map((r) => ({
+      name: String(r.name || "").replace(/[<>]/g, ""),
+      sequence: r.sequence || null,
+      smiles: r.smiles || null,
+      query: !r.sequence && !r.smiles ? String(r.name || "").replace(/[<>]/g, "") : null,
+    }));
+    return { isEmptyFasta: false, body: { items } };
+  }
+  return { isEmptyFasta: false, body: filename ? { raw_text: rawText, filename } : { raw_text: rawText } };
+}
+
+function renderBatchPreviewMeta(data) {
+  const metaEl = document.getElementById("batch-preview-meta");
+  const badgesEl = document.getElementById("batch-preview-badges");
+  if (!metaEl || !badgesEl) return;
+  if (!data) {
+    metaEl.textContent = t(state.lang, "batch_preview_wait");
+    badgesEl.innerHTML = "";
+    return;
+  }
+  metaEl.textContent =
+    state.lang === "zh"
+      ? `已解析 ${data.total} 个分子（单次上限 ${data.max_batch}）`
+      : `Parsed ${data.total} molecules (max ${data.max_batch})`;
+  badgesEl.innerHTML = `
+    <span class="ad-pill ad-in_domain">${data.valid_count} ${state.lang === "zh" ? "有效" : "Valid"}</span>
+    ${data.invalid_count ? `<span class="ad-pill ad-ood">${data.invalid_count} ${state.lang === "zh" ? "无效" : "Invalid"}</span>` : ""}`;
+}
+
 async function handleBatchFile(file) {
   const text = await file.text();
   document.getElementById("batch-paste-area").value = text;
   document.getElementById("batch-task-title").value = file.name.replace(/\.[^.]+$/, "");
+  state.batchTitleIsAuto = true;
   document.getElementById("batch-file-label").textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
   await previewBatchText(text, file.name);
 }
@@ -3768,9 +4011,23 @@ async function previewBatchText(rawText, filename = null) {
   const badgesEl = document.getElementById("batch-preview-badges");
 
   if (!rawText.trim()) {
+    state.batchParsed = null;
+    state.batchParsedSourceText = "";
     tbody.innerHTML = `<tr><td colspan="5" class="empty-cell">${escapeHtml(t(state.lang, "batch_preview_empty"))}</td></tr>`;
-    metaEl.textContent = t(state.lang, "batch_preview_wait");
+    renderBatchPreviewMeta(null);
+    return;
+  }
+
+  const safeBatch = buildSafeBatchPayload(rawText, { filename, maxItems: 500 });
+  if (safeBatch.isEmptyFasta) {
+    state.batchParsed = null;
+    state.batchParsedSourceText = "";
+    metaEl.textContent =
+      state.lang === "zh"
+        ? "检测到 FASTA 标题行，请继续输入序列行…"
+        : "FASTA header detected — enter sequence lines…";
     badgesEl.innerHTML = "";
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-cell">${escapeHtml(t(state.lang, "batch_preview_empty"))}</td></tr>`;
     return;
   }
 
@@ -3778,17 +4035,17 @@ async function previewBatchText(rawText, filename = null) {
     const res = await apiFetch("/api/v1/batch/parse", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ raw_text: rawText, filename }),
+      body: JSON.stringify(safeBatch.body),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Parse error");
+    const rawBody = await res.text();
+    const data = _safeJsonFromText(rawBody);
+    if (!res.ok || !data) {
+      throw new Error(_formatApiError(data, rawBody, `HTTP ${res.status}: Parse error`));
+    }
     state.batchParsed = data;
+    state.batchParsedSourceText = rawText;
 
-    metaEl.textContent =
-      state.lang === "zh" ? `已解析 ${data.total} 个分子（单次上限 ${data.max_batch}）` : `Parsed ${data.total} molecules (max ${data.max_batch})`;
-    badgesEl.innerHTML = `
-      <span class="ad-pill ad-in_domain">${data.valid_count} ${state.lang === "zh" ? "有效" : "Valid"}</span>
-      ${data.invalid_count ? `<span class="ad-pill ad-ood">${data.invalid_count} ${state.lang === "zh" ? "无效" : "Invalid"}</span>` : ""}`;
+    renderBatchPreviewMeta(data);
 
     tbody.innerHTML = data.rows
       .slice(0, 60)
@@ -3806,7 +4063,7 @@ async function previewBatchText(rawText, filename = null) {
       })
       .join("");
   } catch (err) {
-    metaEl.textContent = err.message;
+    metaEl.textContent = err.message || String(err);
   }
 }
 
@@ -3830,12 +4087,20 @@ async function submitAsyncBatchTask() {
   btn.textContent = t(state.lang, "btn_submitting");
 
   try {
+    const safeBatch = buildSafeBatchPayload(rawText, { maxItems: 500 });
+    if (safeBatch.isEmptyFasta) {
+      throw new Error(
+        state.lang === "zh"
+          ? "检测到 FASTA 标题行，但尚未包含有效序列行。"
+          : "FASTA header detected, but no sequence lines were found."
+      );
+    }
     const res = await apiFetch("/api/v1/jobs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title: title || null,
-        raw_text: rawText,
+        ...safeBatch.body,
         include_tier2: document.getElementById("batch-tier2").checked,
         conditions: {
           rbc_species: document.getElementById("batch-rbc").value,
@@ -3843,8 +4108,11 @@ async function submitAsyncBatchTask() {
         },
       }),
     });
-    const job = await res.json();
-    if (!res.ok) throw new Error(job.detail || "Failed to submit task.");
+    const rawBody = await res.text();
+    const job = _safeJsonFromText(rawBody);
+    if (!res.ok || !job?.job_id) {
+      throw new Error(_formatApiError(job, rawBody, `HTTP ${res.status}: Failed to submit task.`));
+    }
 
     state.batchJobId = job.job_id;
     state.selectedTaskId = job.job_id;
@@ -4132,6 +4400,7 @@ function renderTasksQueue() {
         state.batchJobId = null;
         state.batchJobDetail = null;
         document.getElementById("batch-results-host")?.classList.add("hidden");
+        document.getElementById("batch-active-banner")?.classList.add("hidden");
       }
       await refreshJobsList({ autoSelectFirst: true });
     });
@@ -4139,33 +4408,14 @@ function renderTasksQueue() {
 }
 
 // ==================== UNIFIED RICH TASK / BATCH RESULT INSPECTOR ====================
-function renderJobInspector(viewKey) {
-  const hostEl = document.getElementById(viewKey === "tasks" ? "tasks-detail-host" : "batch-results-host");
-  const detail = viewKey === "tasks" ? state.selectedTaskDetail : state.batchJobDetail;
-  if (!hostEl) return;
-  if (!detail) {
-    if (viewKey === "batch") hostEl.classList.add("hidden");
-    return;
-  }
-  hostEl.classList.remove("hidden");
-
-  const ui = state.inspectorUi[viewKey];
-  const sum = detail.summary || {};
-  const isLive = detail.status === "running" || detail.status === "queued";
-  const rtText = detail.runtime_ms >= 1000 ? `${(detail.runtime_ms / 1000).toFixed(1)} s` : `${Math.round(detail.runtime_ms || 0)} ms`;
-  const hasTier2 = detail.include_tier2 || (detail.results || []).some((r) => (r.predictions || []).some((p) => p.tier === 2));
-  if (ui.colView === "micro" && !hasTier2) ui.colView = "overview";
-
-  const exportBase = apiUrl(`/api/v1/jobs/${encodeURIComponent(detail.job_id)}/export?client_id=${encodeURIComponent(getClientId())}`);
-
-  const cols = COLUMN_PRESETS[ui.colView] || COLUMN_PRESETS.overview;
-  const allRows = detail.results || [];
+function buildInspectorTbodyHtml(allRows, cols, ui, isLive) {
   let rows = [...allRows];
-  if (ui.search) {
+  const searchQ = (ui.search || "").trim().toLowerCase();
+  if (searchQ) {
     rows = rows.filter(
       (r) =>
-        (r.name || "").toLowerCase().includes(ui.search) ||
-        (r.modifications || []).join(" ").toLowerCase().includes(ui.search)
+        (r.name || "").toLowerCase().includes(searchQ) ||
+        (r.modifications || []).join(" ").toLowerCase().includes(searchQ)
     );
   }
   if (ui.riskFilter === "low_hem") {
@@ -4191,14 +4441,7 @@ function renderJobInspector(viewKey) {
     });
   }
 
-  const thHtml = cols
-    .map((c) => {
-      const arrow = ui.sortCol === c.key ? (ui.sortAsc ? " ↑" : " ↓") : "";
-      return `<th data-sort="${escapeHtml(c.key)}" class="${c.num ? "num" : ""}">${escapeHtml(state.lang === "zh" ? c.label_zh : c.label_en)}${arrow}</th>`;
-    })
-    .join("");
-
-  const tbodyHtml = rows.length
+  return rows.length
     ? rows
         .map((r) => {
           if (r.status !== "ok") {
@@ -4232,6 +4475,70 @@ function renderJobInspector(viewKey) {
         })
         .join("")
     : `<tr><td colspan="${cols.length + 3}" class="empty-cell">${escapeHtml(t(state.lang, isLive ? "btn_running" : "no_ep_match"))}</td></tr>`;
+}
+
+function wireInspectorRowEvents(hostEl, viewKey, detail, ui) {
+  hostEl.querySelectorAll(".ins-plot-chk").forEach((chk) => {
+    chk.addEventListener("click", (e) => e.stopPropagation());
+    chk.addEventListener("change", () => {
+      const idx = Number(chk.dataset.idx);
+      if (chk.checked) {
+        if (ui.selectedIds.size >= 4) {
+          const oldest = ui.selectedIds.values().next().value;
+          ui.selectedIds.delete(oldest);
+        }
+        ui.selectedIds.add(idx);
+      } else {
+        ui.selectedIds.delete(idx);
+      }
+      renderJobInspector(viewKey);
+    });
+  });
+
+  hostEl.querySelectorAll(".clickable-mol-row").forEach((tr) => {
+    tr.addEventListener("click", (e) => {
+      if (e.target.closest("input[type='checkbox']")) return;
+      openCompoundFromInspector(viewKey, detail, Number(tr.dataset.molIdx));
+    });
+  });
+  hostEl.querySelectorAll("[data-inspect-idx]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openCompoundFromInspector(viewKey, detail, Number(btn.dataset.inspectIdx));
+    });
+  });
+}
+
+function renderJobInspector(viewKey) {
+  const hostEl = document.getElementById(viewKey === "tasks" ? "tasks-detail-host" : "batch-results-host");
+  const detail = viewKey === "tasks" ? state.selectedTaskDetail : state.batchJobDetail;
+  if (!hostEl) return;
+  if (!detail) {
+    if (viewKey === "batch") hostEl.classList.add("hidden");
+    return;
+  }
+  hostEl.classList.remove("hidden");
+
+  const ui = state.inspectorUi[viewKey];
+  const sum = detail.summary || {};
+  const isLive = detail.status === "running" || detail.status === "queued";
+  const rtText = detail.runtime_ms >= 1000 ? `${(detail.runtime_ms / 1000).toFixed(1)} s` : `${Math.round(detail.runtime_ms || 0)} ms`;
+  const hasTier2 = detail.include_tier2 || (detail.results || []).some((r) => (r.predictions || []).some((p) => p.tier === 2));
+  if (ui.colView === "micro" && !hasTier2) ui.colView = "overview";
+
+  const exportBase = apiUrl(`/api/v1/jobs/${encodeURIComponent(detail.job_id)}/export?client_id=${encodeURIComponent(getClientId())}`);
+
+  const cols = COLUMN_PRESETS[ui.colView] || COLUMN_PRESETS.overview;
+  const allRows = detail.results || [];
+
+  const thHtml = cols
+    .map((c) => {
+      const arrow = ui.sortCol === c.key ? (ui.sortAsc ? " ↑" : " ↓") : "";
+      return `<th data-sort="${escapeHtml(c.key)}" class="${c.num ? "num" : ""}">${escapeHtml(state.lang === "zh" ? c.label_zh : c.label_en)}${arrow}</th>`;
+    })
+    .join("");
+
+  const tbodyHtml = buildInspectorTbodyHtml(allRows, cols, ui, isLive);
 
   const etaStr = detail.eta_seconds != null ? t(state.lang, "task_eta", { s: Math.ceil(detail.eta_seconds) }) : "";
   const liveProgressHtml = isLive
@@ -4296,13 +4603,13 @@ function renderJobInspector(viewKey) {
             <table class="data-table sortable-table">
               <thead>
                 <tr>
-                  <th class="col-check">Plot</th>
+                  <th class="col-check">${escapeHtml(state.lang === "zh" ? "对比" : "Plot")}</th>
                   <th data-sort="name">${escapeHtml(t(state.lang, "th_name"))}${ui.sortCol === "name" ? (ui.sortAsc ? " ↑" : " ↓") : ""}</th>
                   ${thHtml}
                   <th></th>
                 </tr>
               </thead>
-              <tbody>${tbodyHtml}</tbody>
+              <tbody class="ins-matrix-tbody">${tbodyHtml}</tbody>
             </table>
           </div>
         </div>
@@ -4336,12 +4643,11 @@ function renderJobInspector(viewKey) {
   });
   const searchEl = hostEl.querySelector(".ins-mol-search");
   searchEl?.addEventListener("input", (e) => {
-    ui.search = e.target.value.trim().toLowerCase();
-    renderJobInspector(viewKey);
-    const nextInput = hostEl.querySelector(".ins-mol-search");
-    if (nextInput) {
-      nextInput.focus();
-      nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+    ui.search = e.target.value;
+    const tb = hostEl.querySelector(".ins-matrix-tbody");
+    if (tb) {
+      tb.innerHTML = buildInspectorTbodyHtml(allRows, cols, ui, isLive);
+      wireInspectorRowEvents(hostEl, viewKey, detail, ui);
     }
   });
   hostEl.querySelectorAll("th[data-sort]").forEach((th) => {
@@ -4356,36 +4662,7 @@ function renderJobInspector(viewKey) {
     });
   });
 
-  hostEl.querySelectorAll(".ins-plot-chk").forEach((chk) => {
-    chk.addEventListener("click", (e) => e.stopPropagation());
-    chk.addEventListener("change", () => {
-      const idx = Number(chk.dataset.idx);
-      if (chk.checked) {
-        if (ui.selectedIds.size >= 4) {
-          const oldest = ui.selectedIds.values().next().value;
-          ui.selectedIds.delete(oldest);
-        }
-        ui.selectedIds.add(idx);
-      } else {
-        ui.selectedIds.delete(idx);
-      }
-      renderJobInspector(viewKey);
-    });
-  });
-
-  // Row click OR button click -> Instant 0ms Compound Detail with Return Bar!
-  hostEl.querySelectorAll(".clickable-mol-row").forEach((tr) => {
-    tr.addEventListener("click", (e) => {
-      if (e.target.closest("input[type='checkbox']")) return;
-      openCompoundFromInspector(viewKey, detail, Number(tr.dataset.molIdx));
-    });
-  });
-  hostEl.querySelectorAll("[data-inspect-idx]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openCompoundFromInspector(viewKey, detail, Number(btn.dataset.inspectIdx));
-    });
-  });
+  wireInspectorRowEvents(hostEl, viewKey, detail, ui);
 
   hostEl.querySelector("[data-cancel-job]")?.addEventListener("click", async (e) => {
     const jid = e.currentTarget.dataset.cancelJob;
@@ -4542,7 +4819,7 @@ function renderExtBaselinesCard(data) {
   const catLabel = (c) => {
     if (c === "published") return `<span class="mod-badge tone-cobalt" style="font-size:10px;">${state.lang === "zh" ? "已发表工具" : "Published Tool"}</span>`;
     if (c === "internal_qsar") return `<span class="mod-badge tone-teal" style="font-size:10px;">${state.lang === "zh" ? "内部 QSAR" : "Internal QSAR"}</span>`;
-    return `<span class="mod-badge tone-slate" style="font-size:10px;">Single FM</span>`;
+    return `<span class="mod-badge tone-slate" style="font-size:10px;">${state.lang === "zh" ? "单基座模型" : "Single FM"}</span>`;
   };
 
   const omniMetricHtml = isCls
@@ -4583,7 +4860,7 @@ function renderExtBaselinesCard(data) {
     <div class="val-audit-head">
       <div>
         <h3 class="card-title">${escapeHtml(t(state.lang, "val_ext_title"))}</h3>
-        <span class="card-sub">${escapeHtml(t(state.lang, "val_ext_sub"))}${mult.n_comparisons ? ` (${mult.n_comparisons} comparisons)` : ""}</span>
+        <span class="card-sub">${escapeHtml(t(state.lang, "val_ext_sub"))}${mult.n_comparisons ? (state.lang === "zh" ? `（${mult.n_comparisons} 项对照）` : ` (${mult.n_comparisons} comparisons)`) : ""}</span>
       </div>
       <div class="val-audit-controls">
         <div class="seg-group">${epBtns}</div>
@@ -4612,7 +4889,7 @@ function renderExtBaselinesCard(data) {
             <td><span class="mod-badge tone-emerald" style="font-size:10px;">PepGauge</span></td>
             <td class="num mono">${omni.n != null ? Number(omni.n).toLocaleString() : "—"}</td>
             <td class="num mono">${omniMetricHtml}</td>
-            <td class="num mono">Reference</td>
+            <td class="num mono">${escapeHtml(state.lang === "zh" ? "基准参照" : "Reference")}</td>
             <td class="num mono">—</td>
           </tr>
           ${rowsHtml}
@@ -4716,21 +4993,21 @@ function renderFdaBlindCard(data) {
 
     <div class="blind-kpi-grid">
       <div class="blind-kpi-tile">
-        <span class="dm-lbl">Half-Life T½ (log₁₀ h · n=${hl.n_evaluated ?? 11})</span>
+        <span class="dm-lbl">${state.lang === "zh" ? `血浆半衰期 T½（log₁₀ h · n=${hl.n_evaluated ?? 11}）` : `Half-Life T½ (log₁₀ h · n=${hl.n_evaluated ?? 11})`}</span>
         <span class="blind-kpi-val mono">ρ = ${hl.spearman != null ? Number(hl.spearman).toFixed(3) : "—"}</span>
         <span class="blind-kpi-ci mono">Fisher ${fmtCi(hl.spearman_fisher_ci95)}</span>
-        <span class="blind-kpi-ci mono">R² = ${hl.r2 != null ? Number(hl.r2).toFixed(3) : "—"} · MAE ${hl.mae != null ? Number(hl.mae).toFixed(3) : "—"} (${hl.mae_improvement_vs_constant_pct != null ? `−${hl.mae_improvement_vs_constant_pct}% vs median` : ""})</span>
+        <span class="blind-kpi-ci mono">R² = ${hl.r2 != null ? Number(hl.r2).toFixed(3) : "—"} · MAE ${hl.mae != null ? Number(hl.mae).toFixed(3) : "—"} (${hl.mae_improvement_vs_constant_pct != null ? (state.lang === "zh" ? `较中位数降 ${hl.mae_improvement_vs_constant_pct}%` : `−${hl.mae_improvement_vs_constant_pct}% vs median`) : ""})</span>
       </div>
       <div class="blind-kpi-tile">
-        <span class="dm-lbl">Plasma Protein Binding (PPB · n=${ppb.n_evaluated ?? 8})</span>
+        <span class="dm-lbl">${state.lang === "zh" ? `血浆蛋白结合率（PPB · n=${ppb.n_evaluated ?? 8}）` : `Plasma Protein Binding (PPB · n=${ppb.n_evaluated ?? 8})`}</span>
         <span class="blind-kpi-val mono">ρ = ${ppb.spearman != null ? Number(ppb.spearman).toFixed(3) : "—"}</span>
         <span class="blind-kpi-ci mono">Fisher ${fmtCi(ppb.spearman_fisher_ci95)}</span>
         <span class="blind-kpi-ci mono">R² = ${ppb.r2 != null ? Number(ppb.r2).toFixed(3) : "—"} · MAE ${ppb.mae != null ? Number(ppb.mae).toFixed(3) : "—"}</span>
       </div>
       <div class="blind-kpi-tile">
-        <span class="dm-lbl">Hemolysis Sanity Check (n=${hem.n_total ?? 11})</span>
+        <span class="dm-lbl">${state.lang === "zh" ? `溶血假阳性检验（n=${hem.n_total ?? 11}）` : `Hemolysis Sanity Check (n=${hem.n_total ?? 11})`}</span>
         <span class="blind-kpi-val mono" style="color:var(--emerald)">${hem.n_gt_0_50 ?? 0} / ${hem.n_total ?? 11} &gt; 0.50</span>
-        <span class="blind-kpi-ci mono">Median P = ${hem.median_pred_prob != null ? (Number(hem.median_pred_prob) * 100).toFixed(1) + "%" : "—"} · Max P = ${hem.max_pred_prob != null ? (Number(hem.max_pred_prob) * 100).toFixed(1) + "%" : "—"}</span>
+        <span class="blind-kpi-ci mono">${state.lang === "zh" ? "中位概率" : "Median P"} = ${hem.median_pred_prob != null ? (Number(hem.median_pred_prob) * 100).toFixed(1) + "%" : "—"} · ${state.lang === "zh" ? "最高概率" : "Max P"} = ${hem.max_pred_prob != null ? (Number(hem.max_pred_prob) * 100).toFixed(1) + "%" : "—"}</span>
         <span class="blind-kpi-ci">${escapeHtml(hem.caveat || "")}</span>
       </div>
     </div>
@@ -4743,12 +5020,12 @@ function renderFdaBlindCard(data) {
         <table class="data-table compact-table">
           <thead>
             <tr>
-              <th>Endpoint</th>
-              <th class="num">Train Before</th>
-              <th class="num">Excluded (Exact / Tc≥0.40 / 3-mer)</th>
-              <th class="num">Train After</th>
-              <th class="num">Retained %</th>
-              <th>Prod Stack</th>
+              <th>${state.lang === "zh" ? "端点" : "Endpoint"}</th>
+              <th class="num">${state.lang === "zh" ? "剔除前训练集" : "Train Before"}</th>
+              <th class="num">${state.lang === "zh" ? "剔除数 (精确 / Tc≥0.40 / 3-mer)" : "Excluded (Exact / Tc≥0.40 / 3-mer)"}</th>
+              <th class="num">${state.lang === "zh" ? "剔除后训练集" : "Train After"}</th>
+              <th class="num">${state.lang === "zh" ? "保留比例" : "Retained %"}</th>
+              <th>${state.lang === "zh" ? "生产集成架构" : "Prod Stack"}</th>
             </tr>
           </thead>
           <tbody>${ledgerRowsHtml}</tbody>
@@ -5009,6 +5286,10 @@ function renderValidationTable() {
   });
 
   const tbody = document.getElementById("val-tbody");
+  if (!eps.length) {
+    tbody.innerHTML = `<tr><td colspan="10" class="empty-cell">${escapeHtml(t(state.lang, "no_ep_match"))}</td></tr>`;
+    return;
+  }
   tbody.innerHTML = eps
     .map((e) => {
       const dm = DOMAIN_META[e.domain] || { en: e.domain, zh: e.domain };
@@ -5034,17 +5315,28 @@ function renderValidationTable() {
             : e.uq_reliability === "moderate"
               ? `<div style="margin-top:2px;"><span class="mod-badge tone-slate" style="font-size:10px;padding:1px 5px;" title="${escapeHtml(t(state.lang, "uq_mod_tip"))}">${escapeHtml(t(state.lang, "uq_mod_badge"))}</span></div>`
               : "";
-        covOrCal = `<span title="80% Empirical Cov (90%: ${e.conformal_coverage_90 != null ? (e.conformal_coverage_90 * 100).toFixed(1) + "%" : "—"})">${covPct}</span>${uqBadge}`;
+        const covTip =
+          state.lang === "zh"
+            ? `80% 实测覆盖率（90%：${e.conformal_coverage_90 != null ? (e.conformal_coverage_90 * 100).toFixed(1) + "%" : "—"}）`
+            : `80% Empirical Cov (90%: ${e.conformal_coverage_90 != null ? (e.conformal_coverage_90 * 100).toFixed(1) + "%" : "—"})`;
+        covOrCal = `<span title="${escapeHtml(covTip)}">${covPct}</span>${uqBadge}`;
       }
 
       const namePrimary = state.lang === "zh" ? e.display_zh : e.display_en;
-      const nameSub = state.lang === "zh" ? e.display_en : e.display_zh;
+      const notRecTip =
+        state.lang === "zh"
+          ? "独立留出集相关性或 R² 为负：仅探索性参考，不推荐定量使用"
+          : "Negative holdout correlation/R²: exploratory only, not recommended";
+      const rankOnlyTip =
+        state.lang === "zh"
+          ? "基于置信区间的证据分级：仅作排序参考"
+          : "CI-aware evidence grade: rank-ordering guidance only";
 
       return `
         <tr>
           <td>
             <strong>${escapeHtml(namePrimary)}</strong>
-            <div class="val-sub-row">${escapeHtml(nameSub)} · <code>${escapeHtml(e.endpoint)}</code></div>
+            <div class="val-sub-row"><code>${escapeHtml(e.endpoint)}</code></div>
           </td>
           <td class="nowrap">
             <span class="mod-badge ${e.tier === 1 ? "tone-cobalt" : "tone-amber"}">Tier ${e.tier}</span>
@@ -5066,9 +5358,9 @@ function renderValidationTable() {
             <strong style="color:var(--cobalt)">${e.holdout_score_v33 != null ? e.holdout_score_v33.toFixed(3) : "—"}</strong>
             ${Array.isArray(e.holdout_ci95) && e.holdout_ci95.length === 2 ? `<div class="val-sub-row mono" style="font-size:10px;">[${e.holdout_ci95[0].toFixed(2)}, ${e.holdout_ci95[1].toFixed(2)}]</div>` : ""}
             ${e.evidence_grade === "exploratory_not_recommended"
-              ? `<div style="margin-top:2px;"><span class="mod-badge tone-amber" style="font-size:9.5px;padding:1px 5px;" title="Negative holdout correlation/R²: exploratory only, not recommended">⚠ ${state.lang === "zh" ? "不推荐定量" : "Not Recommended"}</span></div>`
+              ? `<div style="margin-top:2px;"><span class="mod-badge tone-amber" style="font-size:9.5px;padding:1px 5px;" title="${escapeHtml(notRecTip)}">⚠ ${state.lang === "zh" ? "不推荐定量" : "Not Recommended"}</span></div>`
               : e.evidence_grade === "rank_only"
-                ? `<div style="margin-top:2px;"><span class="mod-badge tone-slate" style="font-size:9.5px;padding:1px 5px;" title="CI-aware evidence grade: rank-ordering guidance only">${state.lang === "zh" ? "仅排序参考" : "Rank-Only"}</span></div>`
+                ? `<div style="margin-top:2px;"><span class="mod-badge tone-slate" style="font-size:9.5px;padding:1px 5px;" title="${escapeHtml(rankOnlyTip)}">${state.lang === "zh" ? "仅排序参考" : "Rank-Only"}</span></div>`
                 : ""}
           </td>
           <td class="num">${covOrCal}</td>
@@ -5145,7 +5437,20 @@ function wireApiWorkspace() {
 
   document.getElementById("btn-copy-snippet")?.addEventListener("click", async () => {
     const txt = document.getElementById("api-code-snippet").textContent;
-    await navigator.clipboard?.writeText(txt);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(txt);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+    } catch (_) {}
     const btn = document.getElementById("btn-copy-snippet");
     btn.textContent = t(state.lang, "api_copied");
     setTimeout(() => (btn.textContent = t(state.lang, "api_copy")), 1400);
@@ -5174,13 +5479,20 @@ function wireApiWorkspace() {
         opts.body = bodyEl.value;
       }
       const res = await apiFetch(p.url, opts);
-      const data = await res.json();
+      const rawBody = await res.text();
+      const data = _safeJsonFromText(rawBody);
       const dt = (performance.now() - t0).toFixed(0);
       statusEl.textContent = `HTTP ${res.status} · ${dt} ms`;
-      if (data.svg && data.svg.length > 200) {
-        data.svg = data.svg.slice(0, 140) + `… [${data.svg.length} chars SVG truncated]`;
+      if (data && typeof data === "object") {
+        ["svg", "svg_2d", "atom_attribution_svg"].forEach((k) => {
+          if (typeof data[k] === "string" && data[k].length > 200) {
+            data[k] = data[k].slice(0, 140) + `… [${data[k].length} chars SVG truncated]`;
+          }
+        });
+        outEl.textContent = JSON.stringify(data, null, 2);
+      } else {
+        outEl.textContent = rawBody.slice(0, 4000);
       }
-      outEl.textContent = JSON.stringify(data, null, 2);
     } catch (err) {
       statusEl.textContent = "Error";
       outEl.textContent = String(err);
@@ -5198,10 +5510,11 @@ curl -sS -X POST "${baseFull}/api/v1/predict" \\
   -H "Content-Type: application/json" \\
   -d '{"query":"Semaglutide","include_tier2":true,"conditions":{"rbc_species":"human","pk_context":"human_sc"}}'
 
-# 2) Query factual FDA/DailyMed human clinical PK references (59 approved peptide drugs)
+# 2) Query factual FDA/DailyMed human clinical PK references (57 approved peptide drugs)
 curl -sS "${baseFull}/api/v1/clinical-evidence?query=Semaglutide"`;
   } else {
-    el.textContent = `import httpx
+    el.textContent = `import uuid
+import httpx
 
 headers = {"X-Client-Id": f"cli_{uuid.uuid4().hex[:16]}"}
 job = httpx.post(

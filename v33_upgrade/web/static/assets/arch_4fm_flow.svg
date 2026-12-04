@@ -40,12 +40,12 @@
   <g>
     <rect x="12" y="46" width="172" height="62" rx="6" fill="var(--surface, #FFFFFF)" stroke="var(--border, #DCE1E7)" stroke-width="1.2"/>
     <polygon points="30,69 36,72.5 36,79.5 30,83 24,79.5 24,72.5" fill="none" stroke="var(--cobalt, #164E87)" stroke-width="1.4"/>
-    <text x="46" y="73" font-size="11.8" font-weight="600" fill="var(--ink, #14191F)">SMILES / Macrocycles</text>
+    <text x="46" y="73" font-size="11.8" font-weight="600" fill="var(--ink, #14191F)" data-svg-i18n="arch_in1_t">SMILES / Macrocycles</text>
     <text x="46" y="90" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="arch_in1">环肽 · 脂化 · 非天然修饰</text>
 
     <rect x="12" y="122" width="172" height="62" rx="6" fill="var(--surface, #FFFFFF)" stroke="var(--border, #DCE1E7)" stroke-width="1.2"/>
     <path d="M 24 153 C 27 146, 30 160, 33 153 C 35 148, 37 158, 39 153" fill="none" stroke="var(--teal, #146C65)" stroke-width="1.5" stroke-linecap="round"/>
-    <text x="46" y="149" font-size="11.8" font-weight="600" fill="var(--ink, #14191F)">20-AA Sequence</text>
+    <text x="46" y="149" font-size="11.8" font-weight="600" fill="var(--ink, #14191F)" data-svg-i18n="arch_in2_t">20-AA Sequence</text>
     <text x="46" y="166" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="arch_in2">标准多肽 · 抗菌肽 · FASTA</text>
   </g>
 

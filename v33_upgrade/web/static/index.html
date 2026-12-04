@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PepGauge — Peptide ADMET, Selectivity &amp; Redesign Web Server</title>
-  <link rel="stylesheet" href="static/styles.css?v=1.4.13" />
+  <link rel="stylesheet" href="static/styles.css?v=1.4.14" />
 </head>
 <body>
   <!-- Clean Top Navigation Bar (56px) -->
@@ -43,7 +43,7 @@
         </div>
 
         <!-- Light / Dark Mode Toggle -->
-        <button type="button" id="btn-theme-toggle" class="icon-btn theme-btn" aria-label="Toggle Light/Dark Theme" title="切换明暗主题 / Toggle Theme">
+        <button type="button" id="btn-theme-toggle" class="icon-btn theme-btn" aria-label="Toggle Light/Dark Theme" data-i18n-title="theme_toggle_title" title="Toggle Light/Dark Theme">
           <svg id="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
@@ -145,7 +145,7 @@
             </div>
             <div class="examples-actions">
               <button type="button" id="btn-toggle-exlib" class="btn-exlib-toggle" aria-expanded="false">
-                <span id="exlib-btn-label">全部 25 个示例</span>
+                <span id="exlib-btn-label" data-i18n="exlib_btn_default">全部 25 个示例</span>
                 <span class="exlib-chevron">▾</span>
               </button>
               <button type="button" id="btn-toggle-modhelper" class="btn-link-subtle" aria-expanded="false">
@@ -221,7 +221,7 @@
                 </div>
                 <label class="checkbox-inline">
                   <input type="checkbox" id="toggle-tier2-req" checked />
-                  <span id="adv-tier2-label">包含 Tier 2 抗菌、杀菌与抗生物膜端点</span>
+                  <span id="adv-tier2-label" data-i18n="adv_tier2_default">包含 Tier 2 抗菌、杀菌与抗生物膜端点</span>
                 </label>
               </div>
             </div>
@@ -238,12 +238,12 @@
             <div class="kpi-divider"></div>
             <div class="kpi-item">
               <span class="kpi-val" id="kpi-ep-count" data-count-target="40">40</span>
-              <span class="kpi-lbl" id="kpi-ep-lbl">全端点模型</span>
+              <span class="kpi-lbl" id="kpi-ep-lbl" data-i18n="kpi_ep_default">全端点模型</span>
             </div>
             <div class="kpi-divider"></div>
             <div class="kpi-item">
               <span class="kpi-val" id="kpi-records" data-count-target="81589">81,589</span>
-              <span class="kpi-lbl" id="kpi-records-lbl">实验记录</span>
+              <span class="kpi-lbl" id="kpi-records-lbl" data-i18n="kpi_records_default">实验记录</span>
             </div>
             <div class="kpi-divider"></div>
             <div class="kpi-item">
@@ -409,12 +409,12 @@
                   <button type="button" class="seg-btn active" data-svg-mode="motifs" data-i18n="svg_tab_motifs">修饰高亮</button>
                   <button type="button" class="seg-btn" id="btn-svg-attr" data-svg-mode="attribution" disabled data-i18n="svg_tab_attr" data-i18n-title="svg_attr_pending">原子归因热图</button>
                 </div>
-                <button type="button" class="icon-btn" id="btn-zoom-svg" title="Zoom">
+                <button type="button" class="icon-btn" id="btn-zoom-svg" data-i18n-title="btn_zoom_svg" title="Zoom">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
                 </button>
-                <button type="button" class="icon-btn" id="btn-download-svg" title="Download SVG">
+                <button type="button" class="icon-btn" id="btn-download-svg" data-i18n-title="btn_dl_svg" title="Download SVG">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
@@ -878,7 +878,7 @@
       <div class="card val-c17-chart-card">
         <div class="card-head" style="margin-bottom:8px;">
           <div>
-            <h2 class="card-title" data-i18n="val_c17_title">17 个经典案例严格留出验证</h2>
+            <h2 class="card-title" data-i18n="val_c17_plot_title">17 临床多肽半衰期一致性散点图</h2>
             <span class="card-sub" data-i18n="c17_click_hint">悬停查看药物实测与预测对比，点击任意数据点直接运行实时预测</span>
           </div>
           <div class="seg-group" id="val-c17-mode-group">
@@ -905,7 +905,7 @@
       <div class="card val-table-card">
         <div class="val-toolbar">
           <div class="seg-group" id="val-tier-filter">
-            <button type="button" class="seg-btn active" data-tier="all" id="val-btn-all">All Endpoints</button>
+            <button type="button" class="seg-btn active" data-tier="all" id="val-btn-all" data-i18n="filter_all">全部</button>
             <button type="button" class="seg-btn" data-tier="1" id="val-btn-t1">Tier 1</button>
             <button type="button" class="seg-btn" data-tier="2" id="val-btn-t2">Tier 2</button>
           </div>
@@ -1295,6 +1295,6 @@
     </div>
   </div>
 
-  <script type="module" src="static/app.js?v=1.4.13"></script>
+  <script type="module" src="static/app.js?v=1.4.14"></script>
 </body>
 </html>

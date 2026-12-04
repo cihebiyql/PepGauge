@@ -176,7 +176,7 @@ export function renderAdmetRadar(containerEl, axes, readoutEl, lang = "en") {
     const defaultAxis = axes[2] || axes[0];
     const scoreWord = lang === "zh" ? "评分" : "Score";
     const showAxis = (ax) => {
-      const title = lang === "zh" ? `${ax.label_zh} (${ax.label_en})` : ax.label_en;
+      const title = lang === "zh" ? ax.label_zh || ax.label_en : ax.label_en;
       readoutEl.innerHTML = `<strong>${escapeHtml(title)}</strong> · ${scoreWord} <span class="mono">${ax.score}/100</span> · <span class="mono">${escapeHtml(ax.raw_display)}</span>`;
     };
     showAxis(defaultAxis);
@@ -466,8 +466,12 @@ export function buildIntervalBarHtml(pred, lang = "en") {
     const calPrefix = lang === "zh" ? "校准概率" : "Cal. P";
     const calMeta =
       pred.brier_holdout != null && pred.ece_holdout != null
-        ? `Holdout Brier ${pred.brier_holdout.toFixed(3)} · ECE ${pred.ece_holdout.toFixed(3)}`
-        : "Platt / Isotonic Calibrated Probability";
+        ? lang === "zh"
+          ? `留出集 Brier ${pred.brier_holdout.toFixed(3)} · ECE ${pred.ece_holdout.toFixed(3)}`
+          : `Holdout Brier ${pred.brier_holdout.toFixed(3)} · ECE ${pred.ece_holdout.toFixed(3)}`
+        : lang === "zh"
+          ? "Platt / 保序回归校准概率"
+          : "Platt / Isotonic Calibrated Probability";
     return `
       <div class="ci-track" title="${calPrefix}: ${pct.toFixed(1)}% (${escapeHtml(calMeta)})">
         <div class="prob-fill" style="width:${pct.toFixed(1)}%;background:${fillCol};"></div>

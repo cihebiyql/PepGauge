@@ -3,8 +3,8 @@
  * Zero external CDNs; respects Light/Dark CSS variables.
  */
 
-import { escapeHtml } from "./charts.js?v=1.31";
-import { t } from "./i18n.js?v=1.13";
+import { escapeHtml } from "./charts.js?v=1.32";
+import { t } from "./i18n.js?v=1.14";
 
 // ==================== 1. HERO CANVAS NO-OP (EDITORIAL FLAT STAGE) ====================
 export function setHeroCanvasPaused() {
@@ -151,7 +151,13 @@ export const ADMET_HOTSPOTS = {
     sampleLabel_en: "Semaglutide (C18 Diacid)",
     highlightStat: (epMap, c17, lang) => {
       const sp = c17?.non_circular_separation?.pure_ml_all_16?.spearman ?? c17?.half_life_pure_ml_route_matched_log10?.spearman;
-      return sp != null ? (lang === "zh" ? `16 药 ρ ${Number(sp).toFixed(3)}` : `16-Case ρ ${Number(sp).toFixed(3)}`) : "16-Case ρ 0.894";
+      return sp != null
+        ? lang === "zh"
+          ? `16 药 ρ ${Number(sp).toFixed(3)}`
+          : `16-Case ρ ${Number(sp).toFixed(3)}`
+        : lang === "zh"
+          ? "16 药 ρ 0.894"
+          : "16-Case ρ 0.894";
     },
   },
   gut: {
@@ -252,9 +258,9 @@ export const ADMET_HOTSPOTS = {
 };
 
 export function syncAdmetSvgStats(mapRoot, catalogData, lang) {
-  if (!mapRoot || !catalogData) return;
-  const epMap = new Map((catalogData.endpoints || []).map((e) => [e.endpoint, e]));
-  const c17 = catalogData.case17_scorecard || {};
+  if (!mapRoot) return;
+  const epMap = new Map(((catalogData && catalogData.endpoints) || []).map((e) => [e.endpoint, e]));
+  const c17 = (catalogData && catalogData.case17_scorecard) || {};
   Object.values(ADMET_HOTSPOTS).forEach((hs) => {
     const statEl = mapRoot.querySelector(`[data-svg-stat="${hs.id}"]`);
     if (statEl && typeof hs.highlightStat === "function") {
