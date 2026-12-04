@@ -133,7 +133,7 @@ html, body {
 .nav-tab {
   position: relative;
   height: 56px;
-  padding: 0 15px;
+  padding: 0 12px;
   background: none;
   border: none;
   font-family: var(--font-sans);
@@ -5687,5 +5687,164 @@ html, body {
   .opt-obj-col,
   .mpo-sliders-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==================== HELP / TUTORIAL TAB ==================== */
+.help-hero-card {
+  margin-bottom: 18px;
+}
+
+.help-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.help-hero-title {
+  margin-top: 4px;
+  font-size: 20px;
+}
+
+.help-hero-sub {
+  margin: 6px 0 0;
+  max-width: 720px;
+  line-height: 1.55;
+}
+
+.help-quick-try {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.help-try-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.help-try-btns,
+.help-nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.help-nav-actions {
+  margin-top: 12px;
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.help-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.help-step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.help-step-num {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cobalt);
+  background: var(--cobalt-soft);
+  border: 1px solid var(--cobalt-border);
+}
+
+.help-step-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.help-step-kicker {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.help-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--ink-secondary, var(--ink));
+}
+
+.help-list li strong {
+  color: var(--ink);
+}
+
+.help-callout {
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 12.2px;
+  line-height: 1.55;
+  border: 1px solid var(--border);
+}
+
+.help-callout-amber {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+  color: var(--amber-dark);
+}
+
+.help-callout-teal {
+  background: var(--teal-soft);
+  border-color: rgba(13, 148, 136, 0.28);
+  color: var(--teal-dark, #115E59);
+}
+
+.help-code {
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  line-height: 1.48;
+  overflow-x: auto;
+}
+
+[data-theme="dark"] .help-callout-amber {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #FCD34D;
+}
+
+[data-theme="dark"] .help-callout-teal {
+  background: rgba(20, 184, 166, 0.14);
+  border-color: rgba(45, 212, 191, 0.35);
+  color: #5EEAD4;
+}
+
+@media (max-width: 980px) {
+  .help-grid {
+    grid-template-columns: 1fr;
+  }
+  .help-quick-try {
+    align-items: flex-start;
   }
 }

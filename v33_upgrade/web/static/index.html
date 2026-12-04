@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PepGauge · 多肽证据分级性质画像与重设计平台</title>
-  <link rel="stylesheet" href="static/styles.css?v=1.4.10" />
+  <title>PepGauge — Peptide ADMET, Selectivity &amp; Redesign Web Server</title>
+  <link rel="stylesheet" href="static/styles.css?v=1.4.11" />
 </head>
 <body>
   <!-- Clean Top Navigation Bar (56px) -->
@@ -32,6 +32,7 @@
         </button>
         <button class="nav-tab" data-tab="validation" role="tab" aria-selected="false" data-i18n="nav_validation">端点与验证</button>
         <button class="nav-tab" data-tab="api" role="tab" aria-selected="false" data-i18n="nav_api">接口文档</button>
+        <button class="nav-tab" data-tab="help" role="tab" aria-selected="false" data-i18n="nav_help">Help / Tutorial</button>
       </nav>
 
       <div class="topbar-meta">
@@ -1066,6 +1067,145 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== VIEW 7: HELP / TUTORIAL ==================== -->
+    <section id="view-help" class="view-section">
+      <div class="card help-hero-card">
+        <div class="help-hero-top">
+          <div>
+            <div class="section-kicker" data-i18n="help_kicker">USER GUIDE &amp; QUICK START</div>
+            <h2 class="card-title help-hero-title" data-i18n="help_title">PepGauge Help &amp; Quick-Start Tutorial</h2>
+            <p class="card-sub help-hero-sub" data-i18n="help_sub">Step-by-step guide to peptide input formats, evidence-grade and uncertainty interpretation, batch screening, motif-locked redesign, and data privacy.</p>
+          </div>
+          <div class="help-quick-try">
+            <span class="help-try-lbl" data-i18n="help_try_lbl">One-click live examples:</span>
+            <div class="help-try-btns">
+              <button type="button" class="btn-primary btn-sm" data-help-try="Semaglutide" data-i18n="help_try_sema">Try Semaglutide →</button>
+              <button type="button" class="btn-ghost btn-sm" data-help-try="Cyclosporine A" data-i18n="help_try_csa">Try Cyclosporine A</button>
+              <button type="button" class="btn-ghost btn-sm" data-help-try="GIGKFLHSAKKFGKAFVGEIMNS" data-i18n="help_try_amp">Try 20-AA Sequence</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-grid">
+        <!-- Step 1: Input Formats -->
+        <article class="card help-step-card">
+          <div class="help-step-head">
+            <span class="help-step-num mono">01</span>
+            <div>
+              <h3 class="help-step-title" data-i18n="help_s1_title">Supported Input Formats</h3>
+              <p class="help-step-kicker" data-i18n="help_s1_sub">Auto-detected single input bar or explicit sequence / SMILES fields</p>
+            </div>
+          </div>
+          <ul class="help-list">
+            <li>
+              <strong data-i18n="help_s1_seq_lbl">Canonical 20-AA Sequences (2–1,022 residues):</strong>
+              <span data-i18n="help_s1_seq_desc">Plain 1-letter sequences (e.g., GIGKFLHSAKKFGKAFVGEIMNS) automatically build an RDKit peptide graph and run the Dual-Modality track (chemical + protein language models).</span>
+            </li>
+            <li>
+              <strong data-i18n="help_s1_smi_lbl">Covalent SMILES (≤800 heavy atoms):</strong>
+              <span data-i18n="help_s1_smi_desc">Recommended for macrocycles, D-amino acids, N-methylated backbones, disulfide bridges, fatty-acylated chains, and non-canonical amino acids (runs the SMILES-Only track).</span>
+            </li>
+            <li>
+              <strong data-i18n="help_s1_drug_lbl">Approved Reference Peptide Names:</strong>
+              <span data-i18n="help_s1_drug_desc">Type any of 57 US FDA/DailyMed-indexed peptide drugs (e.g., Semaglutide, Octreotide, Cyclosporine A) or choose a Mod Template / one-click example card.</span>
+            </li>
+          </ul>
+          <div class="help-callout help-callout-amber">
+            <strong data-i18n="help_s1_helm_lbl">Format Scope (No HELM/BILN Parser Yet):</strong>
+            <span data-i18n="help_s1_helm_desc">Native HELM and BILN notation parsing is not included in the current release. For cyclic or chemically modified peptides, please submit the valid covalent SMILES string.</span>
+          </div>
+        </article>
+
+        <!-- Step 2: Interpreting Evidence Grades, AD & CQR -->
+        <article class="card help-step-card">
+          <div class="help-step-head">
+            <span class="help-step-num mono">02</span>
+            <div>
+              <h3 class="help-step-title" data-i18n="help_s2_title">Evidence Grades, AD &amp; Uncertainty Intervals</h3>
+              <p class="help-step-kicker" data-i18n="help_s2_sub">Transparent reliability grading across all 40 active endpoints (22 core + 18 antimicrobial)</p>
+            </div>
+          </div>
+          <ul class="help-list">
+            <li>
+              <strong data-i18n="help_s2_grade_lbl">Quantitative (20 EPs) vs. Rank-Only (20 EPs):</strong>
+              <span data-i18n="help_s2_grade_desc">Every endpoint is graded automatically using cluster-block bootstrap 95% CIs on untouched holdouts (7 weak endpoints were retired; 0 exploratory endpoints are served). Use Quantitative endpoints for numeric prioritization and Rank-Only endpoints for relative ordering within a series.</span>
+            </li>
+            <li>
+              <strong data-i18n="help_s2_ad_lbl">Applicability Domain (AD) &amp; Nearest Analogs:</strong>
+              <span data-i18n="help_s2_ad_desc">Exact Morgan Tanimoto similarity against 50,994 reference peptides grades each query as In-Domain (≥0.65), Borderline (0.40–0.65), or OOD (&lt;0.40). Restricted upstream analogs are shown safely as license-compliant source pointers only.</span>
+            </li>
+            <li>
+              <strong data-i18n="help_s2_cqr_lbl">80% / 90% Conformal Intervals &amp; Track Tags:</strong>
+              <span data-i18n="help_s2_cqr_desc">Cluster-weighted AD-stratified conformal prediction intervals widen automatically when a scaffold moves out of domain. Each result header explicitly displays Track: Dual-Modality or Track: SMILES-Only; click any endpoint row to inspect Direct Ensemble Perturbation Attribution and route-stratified US FDA clinical percentiles.</span>
+            </li>
+          </ul>
+        </article>
+
+        <!-- Step 3: Batch Screening & Motif-Locked Redesign -->
+        <article class="card help-step-card">
+          <div class="help-step-head">
+            <span class="help-step-num mono">03</span>
+            <div>
+              <h3 class="help-step-title" data-i18n="help_s3_title">Batch Screening, Redesign &amp; REST API</h3>
+              <p class="help-step-kicker" data-i18n="help_s3_sub">High-throughput profiling, CoreLock optimization, and programmatic access</p>
+            </div>
+          </div>
+          <ul class="help-list">
+            <li>
+              <strong data-i18n="help_s3_batch_lbl">Batch Upload &amp; Peptide-MPO Screening:</strong>
+              <span data-i18n="help_s3_batch_desc">Upload CSV, TSV, or FASTA in Batch &amp; MPO: run up to 500 peptides asynchronously across all 40 endpoints in the Task Center, or rank up to 100 peptides instantly with customizable 4-pillar Peptide-MPO [0–100] scores and CSV/JSON export.</span>
+            </li>
+            <li>
+              <strong data-i18n="help_s3_opt_lbl">Motif-Locked Redesign (PeptideOpt &amp; Peptide-Harness):</strong>
+              <span data-i18n="help_s3_opt_desc">Open PeptideOpt, click residue chips to lock pharmacophores or disulfides (CoreLock), select strategies (Ala scan, point mutation, N-methylation, cyclization, C16/C18 lipidation), and explore Pareto-optimal variants screened by deterministic safety and AD gates.</span>
+            </li>
+            <li>
+              <strong data-i18n="help_s3_api_lbl">REST API Quick Example:</strong>
+              <span data-i18n="help_s3_api_desc">25 documented /api/v1/* endpoints with interactive Swagger UI (/docs) and zero authentication required.</span>
+            </li>
+          </ul>
+          <pre class="code-block help-code">curl -X POST "https://lmmd.ecust.edu.cn/peptide-omnipanel/api/v1/predict" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"Semaglutide","include_tier2":false}'</pre>
+          <div class="help-nav-actions">
+            <button type="button" class="btn-ghost btn-sm" data-help-nav="batch" data-i18n="help_go_batch">Open Batch &amp; MPO →</button>
+            <button type="button" class="btn-ghost btn-sm" data-help-nav="opt" data-i18n="help_go_opt">Open PeptideOpt →</button>
+            <button type="button" class="btn-ghost btn-sm" data-help-nav="api" data-i18n="help_go_api">Open API Docs →</button>
+          </div>
+        </article>
+
+        <!-- Step 4: Privacy & Data Handling -->
+        <article class="card help-step-card">
+          <div class="help-step-head">
+            <span class="help-step-num mono">04</span>
+            <div>
+              <h3 class="help-step-title" data-i18n="help_s4_title">Privacy, Data Handling &amp; Research Scope</h3>
+              <p class="help-step-kicker" data-i18n="help_s4_sub">Zero tracking, no registration, and strict non-retraining confidentiality</p>
+            </div>
+          </div>
+          <ul class="help-list">
+            <li>
+              <strong data-i18n="help_s4_notrack_lbl">No Tracking Cookies &amp; No Registration:</strong>
+              <span data-i18n="help_s4_notrack_desc">PepGauge requires no account, login, or email and sets zero third-party analytics or tracking cookies. Browser localStorage keeps only UI language/theme settings and a random local session token for your Task Center.</span>
+            </li>
+            <li>
+              <strong data-i18n="help_s4_noretrain_lbl">User Queries Are Never Retrained or Published:</strong>
+              <span data-i18n="help_s4_noretrain_desc">Single-peptide predictions are stateless. Sequences, SMILES, and prediction outputs submitted by users are never stored for model retraining, never redistributed, and never publicly displayed.</span>
+            </li>
+            <li>
+              <strong data-i18n="help_s4_jobs_lbl">Session-Isolated &amp; Deletable Async Jobs:</strong>
+              <span data-i18n="help_s4_jobs_desc">Batch and redesign jobs are scoped strictly to your browser's session token (inaccessible from other sessions) and can be permanently deleted with one click in Tasks.</span>
+            </li>
+          </ul>
+          <div class="help-callout help-callout-teal">
+            <strong data-i18n="help_s4_scope_lbl">Preclinical Academic Scope (internal_research_only):</strong>
+            <span data-i18n="help_s4_scope_desc">Intended exclusively for basic and preclinical peptide research and in-silico prioritization — not for clinical diagnosis, patient dosing, or regulatory submissions. Experimental confirmation remains essential.</span>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -1103,6 +1243,6 @@
     </div>
   </div>
 
-  <script type="module" src="static/app.js?v=1.4.11"></script>
+  <script type="module" src="static/app.js?v=1.4.12"></script>
 </body>
 </html>

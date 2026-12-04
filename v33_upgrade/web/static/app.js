@@ -10,7 +10,7 @@
  */
 
 import { buildIntervalBarHtml, escapeHtml, renderAdmetRadar, renderBatchRadarOverlay, renderCase17ParityChart } from "./charts.js?v=1.2";
-import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.11";
+import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.12";
 import {
   animateKpiValue,
   initHeroMolecularCanvas,
@@ -569,6 +569,20 @@ function wireNavigation() {
     clearInspectContext(false);
     switchTab("predict");
     if (state.lastPrediction) resetToLanding();
+  });
+  document.querySelectorAll("[data-help-try]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const q = btn.getAttribute("data-help-try");
+      if (!q) return;
+      switchTab("predict");
+      runExampleQuery(q);
+    });
+  });
+  document.querySelectorAll("[data-help-nav]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetTab = btn.getAttribute("data-help-nav");
+      if (targetTab) switchTab(targetTab);
+    });
   });
 }
 
