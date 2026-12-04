@@ -1,261 +1,30 @@
 /**
- * Peptide OmniPanel 1.1 — Scientific Graphics, Interactive ADMET Map,
- * DeepSeek-Harness Procedural Molecular Canvas, Scroll Reveals & Mod Templates.
- * Zero external CDNs; respects prefers-reduced-motion & Light/Dark CSS variables.
+ * PepGauge — Scientific Graphics, Interactive ADMET Map & Modification Templates.
+ * Zero external CDNs; respects Light/Dark CSS variables.
  */
 
-import { escapeHtml } from "./charts.js?v=1.1";
-import { t } from "./i18n.js?v=1.1";
+import { escapeHtml } from "./charts.js?v=1.3";
+import { t } from "./i18n.js?v=1.13";
 
-// ==================== 1. PROCEDURAL MOLECULAR HERO CANVAS ====================
-let _canvasPaused = false;
-let _canvasStarted = false;
-
-export function setHeroCanvasPaused(paused) {
-  _canvasPaused = Boolean(paused);
+// ==================== 1. HERO CANVAS NO-OP (EDITORIAL FLAT STAGE) ====================
+export function setHeroCanvasPaused() {
+  // Intentionally disabled in editorial redesign: keeps static flat hero stage.
 }
 
 export function initHeroMolecularCanvas() {
-  if (_canvasStarted) return;
-  const canvas = document.getElementById("hero-mol-canvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  _canvasStarted = true;
-
-  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const pointer = { x: -9999, y: -9999, active: false };
-  let width = 0;
-  let height = 0;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-  // Subtle peptide backbone & aromatic nodes
-  const NODE_COUNT = 34;
-  const nodes = [];
-  const paletteForTheme = () => {
-    const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    return dark
-      ? {
-          nodeColors: ["rgba(56,189,248,0.52)", "rgba(45,212,191,0.48)", "rgba(167,139,250,0.40)", "rgba(251,191,36,0.38)"],
-          edgeColor: "56, 189, 248",
-          ringStroke: "rgba(45, 212, 191, 0.14)",
-          edgeAlphaMax: 0.20,
-        }
-      : {
-          nodeColors: ["rgba(3,105,161,0.36)", "rgba(13,148,136,0.34)", "rgba(124,58,237,0.24)", "rgba(217,119,6,0.26)"],
-          edgeColor: "3, 105, 161",
-          ringStroke: "rgba(3, 105, 161, 0.11)",
-          edgeAlphaMax: 0.15,
-        };
-  };
-
-  function seedNodes() {
-    nodes.length = 0;
-    for (let i = 0; i < NODE_COUNT; i++) {
-      // Keep center text corridor airy by gently biasing nodes toward flanks & upper/lower mist
-      let x = Math.random() * width;
-      let y = Math.random() * height;
-      if (i % 3 === 0) {
-        x = Math.random() < 0.5 ? Math.random() * width * 0.28 : width * 0.72 + Math.random() * width * 0.28;
-      }
-      nodes.push({
-        x,
-        y,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.24,
-        r: 2.1 + Math.random() * 2.6,
-        colorIdx: i % 4,
-        isRing: i % 9 === 0,
-        phase: Math.random() * Math.PI * 2,
-      });
-    }
-  }
-
-  function resize() {
-    const parent = canvas.parentElement;
-    if (!parent) return;
-    const rect = parent.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
-    width = rect.width;
-    height = rect.height;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!nodes.length) seedNodes();
-  }
-
-  resize();
-  window.addEventListener("resize", resize, { passive: true });
-
-  const hero = document.getElementById("predict-hero");
-  hero?.addEventListener(
-    "mousemove",
-    (e) => {
-      const rect = canvas.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
-      pointer.active = true;
-    },
-    { passive: true }
-  );
-  hero?.addEventListener("mouseleave", () => {
-    pointer.active = false;
-  });
-
-  function drawFrame(stepPhysics = true) {
-    if (!width || !height) return;
-    const pal = paletteForTheme();
-    ctx.clearRect(0, 0, width, height);
-
-    if (stepPhysics) {
-      for (const n of nodes) {
-        n.x += n.vx;
-        n.y += n.vy;
-        n.phase += 0.008;
-
-        if (n.x < -20) n.x = width + 20;
-        if (n.x > width + 20) n.x = -20;
-        if (n.y < -20) n.y = height + 20;
-        if (n.y > height + 20) n.y = -20;
-
-        if (pointer.active) {
-          const dx = n.x - pointer.x;
-          const dy = n.y - pointer.y;
-          const dist2 = dx * dx + dy * dy;
-          if (dist2 > 1 && dist2 < 19000) {
-            const f = (1 - Math.sqrt(dist2) / 138) * 0.22;
-            n.x += (dx / Math.sqrt(dist2)) * f;
-            n.y += (dy / Math.sqrt(dist2)) * f;
-          }
-        }
-      }
-    }
-
-    // Draw covalent peptide-bond-like edges between nearby nodes
-    const maxDist = 148;
-    for (let i = 0; i < nodes.length; i++) {
-      const a = nodes[i];
-      for (let j = i + 1; j < nodes.length; j++) {
-        const b = nodes[j];
-        const dx = a.x - b.x;
-        const dy = a.y - b.y;
-        const d = Math.hypot(dx, dy);
-        if (d < maxDist) {
-          const alpha = (1 - d / maxDist) * pal.edgeAlphaMax;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = `rgba(${pal.edgeColor}, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = d < 72 ? 1.25 : 0.85;
-          ctx.stroke();
-        }
-      }
-    }
-
-    // Draw nodes and delicate cyclic/aromatic hexagon hints
-    for (const n of nodes) {
-      if (n.isRing) {
-        ctx.save();
-        ctx.translate(n.x, n.y);
-        ctx.rotate(n.phase * 0.35);
-        ctx.beginPath();
-        const rad = 11.5;
-        for (let k = 0; k < 6; k++) {
-          const ang = (Math.PI / 3) * k;
-          const px = Math.cos(ang) * rad;
-          const py = Math.sin(ang) * rad;
-          if (k === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.strokeStyle = pal.ringStroke;
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      ctx.fillStyle = pal.nodeColors[n.colorIdx];
-      ctx.fill();
-    }
-  }
-
-  // Render static crisp molecular backdrop if reduced motion is requested
-  if (reduceMotion) {
-    drawFrame(false);
-    return;
-  }
-
-  let rafId = null;
-  function tick() {
-    if (!document.hidden && !_canvasPaused) {
-      drawFrame(true);
-    }
-    rafId = requestAnimationFrame(tick);
-  }
-  rafId = requestAnimationFrame(tick);
-
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !rafId) {
-      rafId = requestAnimationFrame(tick);
-    }
-  });
+  // Intentionally disabled in editorial redesign: preserves DOM hook without CPU/GPU animation.
+  return;
 }
 
-// ==================== 2. ANIMATED KPI COUNT-UP ====================
-const _animatedIds = new Set();
-
-export function animateKpiValue(el, targetNum, { suffix = "", forceStatic = false } = {}) {
+// ==================== 2. STATIC KPI FORMATTER ====================
+export function animateKpiValue(el, targetNum, { suffix = "" } = {}) {
   if (!el || targetNum == null || Number.isNaN(Number(targetNum))) return;
-  const endVal = Number(targetNum);
-  const fmt = (v) => `${Math.round(v).toLocaleString()}${suffix}`;
-  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (forceStatic || reduceMotion || _animatedIds.has(el.id)) {
-    el.textContent = fmt(endVal);
-    return;
-  }
-  _animatedIds.add(el.id);
-
-  const durationMs = 760;
-  const startTs = performance.now();
-  const startVal = Math.max(0, Math.floor(endVal * 0.28));
-
-  function step(now) {
-    const p = Math.min(1, (now - startTs) / durationMs);
-    const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = fmt(startVal + (endVal - startVal) * eased);
-    if (p < 1) requestAnimationFrame(step);
-    else el.textContent = fmt(endVal);
-  }
-  requestAnimationFrame(step);
+  el.textContent = `${Math.round(Number(targetNum)).toLocaleString()}${suffix}`;
 }
 
-// ==================== 3. SCROLL-TRIGGERED STAGGERED REVEALS ====================
+// ==================== 3. IMMEDIATE SECTION VISIBILITY ====================
 export function initScrollReveals() {
-  const els = document.querySelectorAll(".reveal-on-scroll");
-  if (!els.length) return;
-  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduceMotion || typeof IntersectionObserver === "undefined") {
-    els.forEach((el) => el.classList.add("is-visible"));
-    return;
-  }
-  const obs = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) {
-          en.target.classList.add("is-visible");
-          obs.unobserve(en.target);
-        }
-      });
-    },
-    { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
-  );
-  els.forEach((el) => {
-    if (!el.classList.contains("is-visible")) obs.observe(el);
-  });
+  document.querySelectorAll(".reveal-on-scroll").forEach((el) => el.classList.add("is-visible"));
 }
 
 // ==================== 4. QUICK MODIFICATION TEMPLATE HELPER ====================
@@ -465,8 +234,8 @@ export const ADMET_HOTSPOTS = {
     id: "micro",
     tone: "emerald",
     colorVar: "var(--emerald)",
-    badge_zh: "Tier 2 · 22 项独立病原谱",
-    badge_en: "Tier 2 · 22 Pathogen Endpoints",
+    badge_zh: "Tier 2 · 18 项独立病原谱",
+    badge_en: "Tier 2 · 18 Pathogen Endpoints",
     title_zh: "ESKAPE 耐药菌 MIC、杀菌 MBC 与抗生物膜",
     title_en: "ESKAPE MIC, Bactericidal MBC & Anti-Biofilm",
     desc_zh: "严格按菌种拆分大肠杆菌、金葡菌、肺克菌、鲍曼不动杆菌、白色念珠菌 MIC/MBC/MFC 及生物膜抑制与清除浓度。",
@@ -476,8 +245,8 @@ export const ADMET_HOTSPOTS = {
     sampleLabel_zh: "爪蟾抗菌肽 (Magainin 2)",
     sampleLabel_en: "Magainin 2 (23-AA AMP)",
     highlightStat: (epMap, c17, lang) => {
-      const t2Cnt = Array.from(epMap.values()).filter((e) => e.tier === 2).length || 22;
-      return lang === "zh" ? `${t2Cnt} 菌种独立端点` : `${t2Cnt} Pathogen EPs`;
+      const t2Cnt = Array.from(epMap.values()).filter((e) => e.tier === 2).length || 18;
+      return lang === "zh" ? `${t2Cnt} 病原体端点` : `${t2Cnt} Pathogen EPs`;
     },
   },
 };

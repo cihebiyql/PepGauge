@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PepGauge — Peptide ADMET, Selectivity &amp; Redesign Web Server</title>
-  <link rel="stylesheet" href="static/styles.css?v=1.4.12" />
+  <link rel="stylesheet" href="static/styles.css?v=1.4.13" />
 </head>
 <body>
   <!-- Clean Top Navigation Bar (56px) -->
@@ -92,16 +92,16 @@
         </div>
       </div>
 
-      <!-- Adaptive Atmospheric Hero (DeepSeek-Harness Misty Gradient + Procedural Molecular Canvas) -->
+      <!-- Editorial Workspace Hero -->
       <div id="predict-hero" class="predict-hero hero-centered">
         <canvas id="hero-mol-canvas" class="hero-mol-canvas" aria-hidden="true"></canvas>
         <div class="hero-ambient-halo" aria-hidden="true"></div>
 
         <div class="hero-content-layer">
           <div class="hero-intro">
-            <div class="hero-eyebrow" data-i18n="hero_eyebrow">多模态基座超集成 · 40 端点多肽 ADMET / 药代安全与抗菌选择性引擎</div>
-            <h1 class="hero-title"><span data-i18n="hero_title_zh">多肽证据分级性质画像与重设计平台</span> <span class="title-sep">·</span> <span class="title-en">PepGauge</span></h1>
-            <p class="hero-sub" data-i18n="hero_sub">覆盖线性肽、环肽与化学修饰多肽 — 一键输出 22 项核心 ADMET/药代/安全与 18 项可选抗菌选择性预测、80%/90% 共形区间、精确适用域与 FDA 公开药代参照。</p>
+            <div class="hero-eyebrow" data-i18n="hero_eyebrow">华东理工大学药学院 LMMD · 学术开放多肽预测服务器</div>
+            <h1 class="hero-title"><span class="hero-brand-serif">PepGauge</span><span class="hero-title-sub" data-i18n="hero_title_zh">多肽证据分级 ADMET、抗菌选择性与重设计平台</span></h1>
+            <p class="hero-sub" data-i18n="hero_sub">覆盖标准 20-AA 序列、大环肽与化学修饰多肽 — 一次计算输出 40 项证据分级端点、80%/90% 适用域分层置信区间、精确 Tanimoto 适用域与 US FDA 公开药代参照。</p>
           </div>
 
           <div class="query-bar-wrap">
@@ -229,26 +229,26 @@
 
           <div id="predict-error" class="alert-error hidden" role="alert"></div>
 
-          <!-- Compact Glass KPI Strip inside Hero (Animated Count-Up) -->
+          <!-- Editorial Corpus Spec Strip -->
           <div class="kpi-ribbon hero-kpi-ribbon">
             <div class="kpi-item">
-              <span class="kpi-val mono" id="kpi-compounds" data-count-target="51007">—</span>
+              <span class="kpi-val" id="kpi-compounds" data-count-target="51007">51,007</span>
               <span class="kpi-lbl" data-i18n="kpi_compounds">标准化多肽</span>
             </div>
             <div class="kpi-divider"></div>
             <div class="kpi-item">
-              <span class="kpi-val mono" id="kpi-ep-count" data-count-target="40">—</span>
+              <span class="kpi-val" id="kpi-ep-count" data-count-target="40">40</span>
               <span class="kpi-lbl" id="kpi-ep-lbl">全端点模型</span>
             </div>
             <div class="kpi-divider"></div>
             <div class="kpi-item">
-              <span class="kpi-val mono" id="kpi-records" data-count-target="81589">—</span>
+              <span class="kpi-val" id="kpi-records" data-count-target="81589">81,589</span>
               <span class="kpi-lbl" id="kpi-records-lbl">实验记录</span>
             </div>
             <div class="kpi-divider"></div>
             <div class="kpi-item">
-              <span class="kpi-val mono" id="kpi-uq" data-count-target="80" data-count-suffix="%">80%</span>
-              <span class="kpi-lbl" data-i18n="kpi_uq">共形区间 · Tanimoto AD</span>
+              <span class="kpi-val" id="kpi-uq" data-count-target="80" data-count-suffix="%">80%</span>
+              <span class="kpi-lbl" data-i18n="kpi_uq">AD 分层经验区间 · Tanimoto AD</span>
             </div>
           </div>
         </div>
@@ -262,57 +262,57 @@
           <div class="landing-sec-head">
             <div>
               <span class="landing-kicker" data-i18n="sec_modalities_kicker">REPRESENTATIVE MODALITIES</span>
-              <h2 class="landing-sec-title" data-i18n="sec_modalities_title">四大临床多肽模态 · 一键实时预测</h2>
+              <h2 class="landing-sec-title" data-i18n="sec_modalities_title">代表性临床多肽模态与一键实时预测</h2>
             </div>
-            <span class="landing-sec-sub" data-i18n="sec_modalities_sub">点击卡片即刻运行完整 46 端点预测与二维修饰高亮</span>
+            <span class="landing-sec-sub" data-i18n="sec_modalities_sub">点击任意化学结构图版，运行完整 40 端点预测与二维修饰高亮</span>
           </div>
 
           <div class="modality-grid">
             <article class="modality-card" data-modality-query="Semaglutide" role="button" tabindex="0">
               <div class="modality-img-wrap">
-                <img src="static/assets/card_semaglutide.png?v=1.1" alt="Semaglutide C18 fatty-diacid helical peptide" width="512" height="320" loading="eager" />
-                <span class="modality-pill pill-amber" data-i18n="mc1_pill">T½ 120–168 h ★</span>
+                <img src="static/assets/card_semaglutide.png?v=1.12" alt="Semaglutide 2D chemical structure highlighting C18 fatty diacid side chain" width="960" height="600" loading="eager" />
               </div>
               <div class="modality-body">
+                <span class="modality-meta-tag tone-amber" data-i18n="mc1_pill">T½ 120–168 h · C18 脂化</span>
                 <h3 data-i18n="mc1_title">司美格鲁肽 · Semaglutide</h3>
                 <p data-i18n="mc1_sub">C18 脂肪二酸 · 白蛋白长效锚定</p>
-                <span class="modality-cta" data-i18n="mod_card_run">运行 46 端点 →</span>
+                <span class="modality-cta" data-i18n="mod_card_run">运行 40 端点 →</span>
               </div>
             </article>
 
             <article class="modality-card" data-modality-query="Cyclosporine A" role="button" tabindex="0">
               <div class="modality-img-wrap">
-                <img src="static/assets/card_cyclosporine.png?v=1.1" alt="Cyclosporine A cyclic macrocycle traversing bilayer" width="512" height="320" loading="eager" />
-                <span class="modality-pill pill-cobalt" data-i18n="mc2_pill">33-Atom 大环</span>
+                <img src="static/assets/card_cyclosporine.png?v=1.12" alt="Cyclosporine A 2D macrocycle structure highlighting N-methylated amides" width="960" height="600" loading="eager" />
               </div>
               <div class="modality-body">
+                <span class="modality-meta-tag tone-cobalt" data-i18n="mc2_pill">33-Atom 大环</span>
                 <h3 data-i18n="mc2_title">环孢素 A · Cyclosporine A</h3>
                 <p data-i18n="mc2_sub">7× N-甲基化 · 跨磷脂膜渗透</p>
-                <span class="modality-cta" data-i18n="mod_card_run">运行 46 端点 →</span>
+                <span class="modality-cta" data-i18n="mod_card_run">运行 40 端点 →</span>
               </div>
             </article>
 
             <article class="modality-card" data-modality-query="Micafungin" role="button" tabindex="0">
               <div class="modality-img-wrap">
-                <img src="static/assets/card_micafungin.png?v=1.1" alt="Micafungin echinocandin cyclic lipopeptide" width="512" height="320" loading="eager" />
-                <span class="modality-pill pill-emerald" data-i18n="mc3_pill">抗真菌脂环肽</span>
+                <img src="static/assets/card_micafungin.png?v=1.12" alt="Micafungin echinocandin 2D structure highlighting aromatic lipid tail" width="960" height="600" loading="eager" />
               </div>
               <div class="modality-body">
+                <span class="modality-meta-tag tone-emerald" data-i18n="mc3_pill">抗真菌脂环肽</span>
                 <h3 data-i18n="mc3_title">米卡芬净 · Micafungin</h3>
                 <p data-i18n="mc3_sub">棘白菌素 · 靶向真菌细胞壁</p>
-                <span class="modality-cta" data-i18n="mod_card_run">运行 46 端点 →</span>
+                <span class="modality-cta" data-i18n="mod_card_run">运行 40 端点 →</span>
               </div>
             </article>
 
             <article class="modality-card" data-modality-query="Magainin 2" role="button" tabindex="0">
               <div class="modality-img-wrap">
-                <img src="static/assets/card_magainin.png?v=1.1" alt="Magainin 2 amphipathic antimicrobial helix" width="512" height="320" loading="eager" />
-                <span class="modality-pill pill-teal" data-i18n="mc4_pill">18 ESKAPE 端点</span>
+                <img src="static/assets/card_magainin.png?v=1.12" alt="Magainin 2 Schiffer-Edmundson amphipathic alpha-helical wheel projection" width="960" height="600" loading="eager" />
               </div>
               <div class="modality-body">
+                <span class="modality-meta-tag tone-teal" data-i18n="mc4_pill">18 ESKAPE 端点</span>
                 <h3 data-i18n="mc4_title">爪蟾抗菌肽 · Magainin 2</h3>
                 <p data-i18n="mc4_sub">两亲 α-螺旋 · 扰动细菌外膜</p>
-                <span class="modality-cta" data-i18n="mod_card_run">运行 46 端点 →</span>
+                <span class="modality-cta" data-i18n="mod_card_run">运行 40 端点 →</span>
               </div>
             </article>
           </div>
@@ -370,19 +370,19 @@
                 <div class="c17-kpi-stack" id="landing-c17-kpis">
                   <div class="c17-mini-kpi">
                     <span class="c17-mini-lbl" data-i18n="c17_kpi_rho">16 药纯 ML Spearman</span>
-                    <strong class="c17-mini-val mono" id="lc17-rho">0.894</strong>
+                    <strong class="c17-mini-val" id="lc17-rho">0.894</strong>
                   </div>
                   <div class="c17-mini-kpi">
                     <span class="c17-mini-lbl" data-i18n="c17_kpi_r2">纯 ML 对数 R²</span>
-                    <strong class="c17-mini-val mono" id="lc17-r2">0.771</strong>
+                    <strong class="c17-mini-val" id="lc17-r2">0.771</strong>
                   </div>
                   <div class="c17-mini-kpi">
                     <span class="c17-mini-lbl" data-i18n="c17_kpi_mae">纯 ML MAE (log₁₀ h)</span>
-                    <strong class="c17-mini-val mono" id="lc17-mae">0.319</strong>
+                    <strong class="c17-mini-val" id="lc17-mae">0.319</strong>
                   </div>
                   <div class="c17-mini-kpi">
                     <span class="c17-mini-lbl" data-i18n="c17_kpi_fp">临床药溶血概率 >0.5</span>
-                    <strong class="c17-mini-val mono" id="lc17-fp" style="color:var(--emerald)">0 / 17</strong>
+                    <strong class="c17-mini-val" id="lc17-fp" style="color:var(--emerald)">0 / 17</strong>
                   </div>
                 </div>
                 <button type="button" class="btn-ghost btn-sm c17-goto-val" id="btn-landing-goto-val">
@@ -1070,12 +1070,12 @@
 
     <!-- ==================== VIEW 7: HELP / TUTORIAL ==================== -->
     <section id="view-help" class="view-section">
-      <div class="card help-hero-card">
+      <div class="help-doc-header">
         <div class="help-hero-top">
           <div>
-            <div class="section-kicker" data-i18n="help_kicker">USER GUIDE &amp; QUICK START</div>
-            <h2 class="card-title help-hero-title" data-i18n="help_title">PepGauge Help &amp; Quick-Start Tutorial</h2>
-            <p class="card-sub help-hero-sub" data-i18n="help_sub">Step-by-step guide to peptide input formats, evidence-grade and uncertainty interpretation, batch screening, motif-locked redesign, and data privacy.</p>
+            <span class="landing-kicker" data-i18n="help_kicker">USER GUIDE &amp; QUICK START</span>
+            <h2 class="help-hero-title" data-i18n="help_title">PepGauge Help &amp; Quick-Start Tutorial</h2>
+            <p class="help-hero-sub" data-i18n="help_sub">Step-by-step guide to peptide input formats, evidence-grade and uncertainty interpretation, batch screening, motif-locked redesign, and data privacy.</p>
           </div>
           <div class="help-quick-try">
             <span class="help-try-lbl" data-i18n="help_try_lbl">One-click live examples:</span>
@@ -1088,122 +1088,174 @@
         </div>
       </div>
 
-      <div class="help-grid">
-        <!-- Step 1: Input Formats -->
-        <article class="card help-step-card">
-          <div class="help-step-head">
-            <span class="help-step-num mono">01</span>
-            <div>
-              <h3 class="help-step-title" data-i18n="help_s1_title">Supported Input Formats</h3>
-              <p class="help-step-kicker" data-i18n="help_s1_sub">Auto-detected single input bar or explicit sequence / SMILES fields</p>
-            </div>
-          </div>
-          <ul class="help-list">
-            <li>
-              <strong data-i18n="help_s1_seq_lbl">Canonical 20-AA Sequences (2–1,022 residues):</strong>
-              <span data-i18n="help_s1_seq_desc">Plain 1-letter sequences (e.g., GIGKFLHSAKKFGKAFVGEIMNS) automatically build an RDKit peptide graph and run the Dual-Modality track (chemical + protein language models).</span>
-            </li>
-            <li>
-              <strong data-i18n="help_s1_smi_lbl">Covalent SMILES (≤800 heavy atoms):</strong>
-              <span data-i18n="help_s1_smi_desc">Recommended for macrocycles, D-amino acids, N-methylated backbones, disulfide bridges, fatty-acylated chains, and non-canonical amino acids (runs the SMILES-Only track).</span>
-            </li>
-            <li>
-              <strong data-i18n="help_s1_drug_lbl">Approved Reference Peptide Names:</strong>
-              <span data-i18n="help_s1_drug_desc">Type any of 57 US FDA/DailyMed-indexed peptide drugs (e.g., Semaglutide, Octreotide, Cyclosporine A) or choose a Mod Template / one-click example card.</span>
-            </li>
-          </ul>
-          <div class="help-callout help-callout-amber">
-            <strong data-i18n="help_s1_helm_lbl">Format Scope (No HELM/BILN Parser Yet):</strong>
-            <span data-i18n="help_s1_helm_desc">Native HELM and BILN notation parsing is not included in the current release. For cyclic or chemically modified peptides, please submit the valid covalent SMILES string.</span>
-          </div>
-        </article>
+      <div class="help-doc-layout">
+        <aside class="help-toc" aria-label="Documentation contents">
+          <div class="help-toc-heading" data-i18n="help_toc_title">Contents</div>
+          <nav class="help-toc-nav">
+            <a href="#help-sec-1" class="help-toc-link active" data-help-toc="help-sec-1" data-i18n="help_toc_1">01 Input Formats</a>
+            <a href="#help-sec-2" class="help-toc-link" data-help-toc="help-sec-2" data-i18n="help_toc_2">02 Evidence Grades &amp; AD</a>
+            <a href="#help-sec-3" class="help-toc-link" data-help-toc="help-sec-3" data-i18n="help_toc_3">03 Batch, Redesign &amp; API</a>
+            <a href="#help-sec-4" class="help-toc-link" data-help-toc="help-sec-4" data-i18n="help_toc_4">04 Privacy &amp; Scope</a>
+          </nav>
+        </aside>
 
-        <!-- Step 2: Interpreting Evidence Grades, AD & CQR -->
-        <article class="card help-step-card">
-          <div class="help-step-head">
-            <span class="help-step-num mono">02</span>
-            <div>
-              <h3 class="help-step-title" data-i18n="help_s2_title">Evidence Grades, AD &amp; Uncertainty Intervals</h3>
-              <p class="help-step-kicker" data-i18n="help_s2_sub">Transparent reliability grading across all 40 active endpoints (22 core + 18 antimicrobial)</p>
+        <div class="help-doc-main">
+          <!-- Section 01: Input Formats -->
+          <article id="help-sec-1" class="help-doc-section">
+            <div class="help-sec-head">
+              <span class="help-sec-idx mono">01</span>
+              <div>
+                <h3 class="help-doc-title" data-i18n="help_s1_title">Supported Input Formats</h3>
+                <p class="help-step-kicker" data-i18n="help_s1_sub">Auto-detected single input bar or explicit sequence / SMILES fields</p>
+              </div>
             </div>
-          </div>
-          <ul class="help-list">
-            <li>
-              <strong data-i18n="help_s2_grade_lbl">Quantitative (20 EPs) vs. Rank-Only (20 EPs):</strong>
-              <span data-i18n="help_s2_grade_desc">Every endpoint is graded automatically using cluster-block bootstrap 95% CIs on untouched holdouts (7 weak endpoints were retired; 0 exploratory endpoints are served). Use Quantitative endpoints for numeric prioritization and Rank-Only endpoints for relative ordering within a series.</span>
-            </li>
-            <li>
-              <strong data-i18n="help_s2_ad_lbl">Applicability Domain (AD) &amp; Nearest Analogs:</strong>
-              <span data-i18n="help_s2_ad_desc">Exact Morgan Tanimoto similarity against 50,994 reference peptides grades each query as In-Domain (≥0.65), Borderline (0.40–0.65), or OOD (&lt;0.40). Restricted upstream analogs are shown safely as license-compliant source pointers only.</span>
-            </li>
-            <li>
-              <strong data-i18n="help_s2_cqr_lbl">80% / 90% Conformal Intervals &amp; Track Tags:</strong>
-              <span data-i18n="help_s2_cqr_desc">Cluster-weighted AD-stratified conformal prediction intervals widen automatically when a scaffold moves out of domain. Each result header explicitly displays Track: Dual-Modality or Track: SMILES-Only; click any endpoint row to inspect Direct Ensemble Perturbation Attribution and route-stratified US FDA clinical percentiles.</span>
-            </li>
-          </ul>
-        </article>
 
-        <!-- Step 3: Batch Screening & Motif-Locked Redesign -->
-        <article class="card help-step-card">
-          <div class="help-step-head">
-            <span class="help-step-num mono">03</span>
-            <div>
-              <h3 class="help-step-title" data-i18n="help_s3_title">Batch Screening, Redesign &amp; REST API</h3>
-              <p class="help-step-kicker" data-i18n="help_s3_sub">High-throughput profiling, CoreLock optimization, and programmatic access</p>
+            <div class="table-scroll help-format-table-wrap">
+              <table class="help-format-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="help_tbl_fmt">Format</th>
+                    <th data-i18n="help_tbl_scope">Scope &amp; Limits</th>
+                    <th data-i18n="help_tbl_track">Inference Track</th>
+                    <th data-i18n="help_tbl_status">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong data-i18n="help_tbl_r1_fmt">Canonical 20-AA Sequence</strong></td>
+                    <td data-i18n="help_tbl_r1_scope">2–1,022 standard 1-letter residues</td>
+                    <td class="mono" data-i18n="help_tbl_r1_track">Dual-Modality</td>
+                    <td><span class="help-status-ok" data-i18n="help_tbl_r1_status">Supported</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong data-i18n="help_tbl_r2_fmt">Covalent SMILES</strong></td>
+                    <td data-i18n="help_tbl_r2_scope">≤800 heavy atoms (cyclic, D-AA, N-Me, lipidated, S–S)</td>
+                    <td class="mono" data-i18n="help_tbl_r2_track">SMILES-Only</td>
+                    <td><span class="help-status-ok" data-i18n="help_tbl_r2_status">Supported</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong data-i18n="help_tbl_r3_fmt">Approved Drug Name</strong></td>
+                    <td data-i18n="help_tbl_r3_scope">57 US FDA / DailyMed-indexed peptide drugs</td>
+                    <td data-i18n="help_tbl_r3_track">Auto-routed</td>
+                    <td><span class="help-status-ok" data-i18n="help_tbl_r3_status">Supported</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong data-i18n="help_tbl_r4_fmt">HELM / BILN Notation</strong></td>
+                    <td data-i18n="help_tbl_r4_scope">Convert to valid covalent SMILES before submission</td>
+                    <td class="mono" data-i18n="help_tbl_r4_track">—</td>
+                    <td><span class="help-status-na" data-i18n="help_tbl_r4_status">Not included</span></td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-          </div>
-          <ul class="help-list">
-            <li>
-              <strong data-i18n="help_s3_batch_lbl">Batch Upload &amp; Peptide-MPO Screening:</strong>
-              <span data-i18n="help_s3_batch_desc">Upload CSV, TSV, or FASTA in Batch &amp; MPO: run up to 500 peptides asynchronously across all 40 endpoints in the Task Center, or rank up to 100 peptides instantly with customizable 4-pillar Peptide-MPO [0–100] scores and CSV/JSON export.</span>
-            </li>
-            <li>
-              <strong data-i18n="help_s3_opt_lbl">Motif-Locked Redesign (PeptideOpt &amp; Peptide-Harness):</strong>
-              <span data-i18n="help_s3_opt_desc">Open PeptideOpt, click residue chips to lock pharmacophores or disulfides (CoreLock), select strategies (Ala scan, point mutation, N-methylation, cyclization, C16/C18 lipidation), and explore Pareto-optimal variants screened by deterministic safety and AD gates.</span>
-            </li>
-            <li>
-              <strong data-i18n="help_s3_api_lbl">REST API Quick Example:</strong>
-              <span data-i18n="help_s3_api_desc">25 documented /api/v1/* endpoints with interactive Swagger UI (/docs) and zero authentication required.</span>
-            </li>
-          </ul>
-          <pre class="code-block help-code">curl -X POST "https://lmmd.ecust.edu.cn/peptide-omnipanel/api/v1/predict" \
+
+            <ul class="help-list">
+              <li>
+                <strong data-i18n="help_s1_seq_lbl">Canonical 20-AA Sequences (2–1,022 residues):</strong>
+                <span data-i18n="help_s1_seq_desc">Plain 1-letter sequences (e.g., GIGKFLHSAKKFGKAFVGEIMNS) automatically build an RDKit peptide graph and run the Dual-Modality track (chemical + protein language models).</span>
+              </li>
+              <li>
+                <strong data-i18n="help_s1_smi_lbl">Covalent SMILES (≤800 heavy atoms):</strong>
+                <span data-i18n="help_s1_smi_desc">Recommended for macrocycles, D-amino acids, N-methylated backbones, disulfide bridges, fatty-acylated chains, and non-canonical amino acids (runs the SMILES-Only track).</span>
+              </li>
+              <li>
+                <strong data-i18n="help_s1_drug_lbl">Approved Reference Peptide Names:</strong>
+                <span data-i18n="help_s1_drug_desc">Type any of 57 US FDA/DailyMed-indexed peptide drugs (e.g., Semaglutide, Octreotide, Cyclosporine A) or choose a Mod Template / one-click example card.</span>
+              </li>
+            </ul>
+            <div class="help-callout help-callout-amber">
+              <strong data-i18n="help_s1_helm_lbl">Format Scope (No HELM/BILN Parser Yet):</strong>
+              <span data-i18n="help_s1_helm_desc">Native HELM and BILN notation parsing is not included in the current release. For cyclic or chemically modified peptides, please submit the valid covalent SMILES string.</span>
+            </div>
+          </article>
+
+          <!-- Section 02: Interpreting Evidence Grades, AD & CQR -->
+          <article id="help-sec-2" class="help-doc-section">
+            <div class="help-sec-head">
+              <span class="help-sec-idx mono">02</span>
+              <div>
+                <h3 class="help-doc-title" data-i18n="help_s2_title">Evidence Grades, AD &amp; Uncertainty Intervals</h3>
+                <p class="help-step-kicker" data-i18n="help_s2_sub">Transparent reliability grading across all 40 active endpoints (22 core + 18 antimicrobial)</p>
+              </div>
+            </div>
+            <ul class="help-list">
+              <li>
+                <strong data-i18n="help_s2_grade_lbl">Quantitative (20 EPs) vs. Rank-Only (20 EPs):</strong>
+                <span data-i18n="help_s2_grade_desc">Every endpoint is graded automatically using cluster-block bootstrap 95% CIs on untouched holdouts (7 weak endpoints were retired; 0 exploratory endpoints are served). Use Quantitative endpoints for numeric prioritization and Rank-Only endpoints for relative ordering within a series.</span>
+              </li>
+              <li>
+                <strong data-i18n="help_s2_ad_lbl">Applicability Domain (AD) &amp; Nearest Analogs:</strong>
+                <span data-i18n="help_s2_ad_desc">Exact Morgan Tanimoto similarity against 50,994 reference peptides grades each query as In-Domain (≥0.65), Borderline (0.40–0.65), or OOD (&lt;0.40). Restricted upstream analogs are shown safely as license-compliant source pointers only.</span>
+              </li>
+              <li>
+                <strong data-i18n="help_s2_cqr_lbl">80% / 90% Conformal Intervals &amp; Track Tags:</strong>
+                <span data-i18n="help_s2_cqr_desc">Cluster-weighted AD-stratified conformal prediction intervals widen automatically when a scaffold moves out of domain. Each result header explicitly displays Track: Dual-Modality or Track: SMILES-Only; click any endpoint row to inspect Direct Ensemble Perturbation Attribution and route-stratified US FDA clinical percentiles.</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Section 03: Batch Screening & Motif-Locked Redesign -->
+          <article id="help-sec-3" class="help-doc-section">
+            <div class="help-sec-head">
+              <span class="help-sec-idx mono">03</span>
+              <div>
+                <h3 class="help-doc-title" data-i18n="help_s3_title">Batch Screening, Redesign &amp; REST API</h3>
+                <p class="help-step-kicker" data-i18n="help_s3_sub">High-throughput profiling, CoreLock optimization, and programmatic access</p>
+              </div>
+            </div>
+            <ul class="help-list">
+              <li>
+                <strong data-i18n="help_s3_batch_lbl">Batch Upload &amp; Peptide-MPO Screening:</strong>
+                <span data-i18n="help_s3_batch_desc">Upload CSV, TSV, or FASTA in Batch &amp; MPO: run up to 500 peptides asynchronously across all 40 endpoints in the Task Center, or rank up to 100 peptides instantly with customizable 4-pillar Peptide-MPO [0–100] scores and CSV/JSON export.</span>
+              </li>
+              <li>
+                <strong data-i18n="help_s3_opt_lbl">Motif-Locked Redesign (PeptideOpt &amp; Peptide-Harness):</strong>
+                <span data-i18n="help_s3_opt_desc">Open PeptideOpt, click residue chips to lock pharmacophores or disulfides (CoreLock), select strategies (Ala scan, point mutation, N-methylation, cyclization, C16/C18 lipidation), and explore Pareto-optimal variants screened by deterministic safety and AD gates.</span>
+              </li>
+              <li>
+                <strong data-i18n="help_s3_api_lbl">REST API Quick Example:</strong>
+                <span data-i18n="help_s3_api_desc">25 documented /api/v1/* endpoints with interactive Swagger UI (/docs) and zero authentication required.</span>
+              </li>
+            </ul>
+            <pre class="code-block help-code">curl -X POST "https://lmmd.ecust.edu.cn/peptide-omnipanel/api/v1/predict" \
   -H "Content-Type: application/json" \
   -d '{"query":"Semaglutide","include_tier2":false}'</pre>
-          <div class="help-nav-actions">
-            <button type="button" class="btn-ghost btn-sm" data-help-nav="batch" data-i18n="help_go_batch">Open Batch &amp; MPO →</button>
-            <button type="button" class="btn-ghost btn-sm" data-help-nav="opt" data-i18n="help_go_opt">Open PeptideOpt →</button>
-            <button type="button" class="btn-ghost btn-sm" data-help-nav="api" data-i18n="help_go_api">Open API Docs →</button>
-          </div>
-        </article>
-
-        <!-- Step 4: Privacy & Data Handling -->
-        <article class="card help-step-card">
-          <div class="help-step-head">
-            <span class="help-step-num mono">04</span>
-            <div>
-              <h3 class="help-step-title" data-i18n="help_s4_title">Privacy, Data Handling &amp; Research Scope</h3>
-              <p class="help-step-kicker" data-i18n="help_s4_sub">Zero tracking, no registration, and strict non-retraining confidentiality</p>
+            <div class="help-nav-actions">
+              <button type="button" class="btn-ghost btn-sm" data-help-nav="batch" data-i18n="help_go_batch">Open Batch &amp; MPO →</button>
+              <button type="button" class="btn-ghost btn-sm" data-help-nav="opt" data-i18n="help_go_opt">Open PeptideOpt →</button>
+              <button type="button" class="btn-ghost btn-sm" data-help-nav="api" data-i18n="help_go_api">Open API Docs →</button>
             </div>
-          </div>
-          <ul class="help-list">
-            <li>
-              <strong data-i18n="help_s4_notrack_lbl">No Tracking Cookies &amp; No Registration:</strong>
-              <span data-i18n="help_s4_notrack_desc">PepGauge requires no account, login, or email and sets zero third-party analytics or tracking cookies. Browser localStorage keeps only UI language/theme settings and a random local session token for your Task Center.</span>
-            </li>
-            <li>
-              <strong data-i18n="help_s4_noretrain_lbl">User Queries Are Never Retrained or Published:</strong>
-              <span data-i18n="help_s4_noretrain_desc">Single-peptide predictions are stateless. Sequences, SMILES, and prediction outputs submitted by users are never stored for model retraining, never redistributed, and never publicly displayed.</span>
-            </li>
-            <li>
-              <strong data-i18n="help_s4_jobs_lbl">Session-Isolated &amp; Deletable Async Jobs:</strong>
-              <span data-i18n="help_s4_jobs_desc">Batch and redesign jobs are scoped strictly to your browser's session token (inaccessible from other sessions) and can be permanently deleted with one click in Tasks.</span>
-            </li>
-          </ul>
-          <div class="help-callout help-callout-teal">
-            <strong data-i18n="help_s4_scope_lbl">Preclinical Academic Scope (internal_research_only):</strong>
-            <span data-i18n="help_s4_scope_desc">Intended exclusively for basic and preclinical peptide research and in-silico prioritization — not for clinical diagnosis, patient dosing, or regulatory submissions. Experimental confirmation remains essential.</span>
-          </div>
-        </article>
+          </article>
+
+          <!-- Section 04: Privacy & Data Handling -->
+          <article id="help-sec-4" class="help-doc-section">
+            <div class="help-sec-head">
+              <span class="help-sec-idx mono">04</span>
+              <div>
+                <h3 class="help-doc-title" data-i18n="help_s4_title">Privacy, Data Handling &amp; Research Scope</h3>
+                <p class="help-step-kicker" data-i18n="help_s4_sub">Zero tracking, no registration, and strict non-retraining confidentiality</p>
+              </div>
+            </div>
+            <ul class="help-list">
+              <li>
+                <strong data-i18n="help_s4_notrack_lbl">No Tracking Cookies &amp; No Registration:</strong>
+                <span data-i18n="help_s4_notrack_desc">PepGauge requires no account, login, or email and sets zero third-party analytics or tracking cookies. Browser localStorage keeps only UI language/theme settings and a random local session token for your Task Center.</span>
+              </li>
+              <li>
+                <strong data-i18n="help_s4_noretrain_lbl">User Queries Are Never Retrained or Published:</strong>
+                <span data-i18n="help_s4_noretrain_desc">Single-peptide predictions are stateless. Sequences, SMILES, and prediction outputs submitted by users are never stored for model retraining, never redistributed, and never publicly displayed.</span>
+              </li>
+              <li>
+                <strong data-i18n="help_s4_jobs_lbl">Session-Isolated &amp; Deletable Async Jobs:</strong>
+                <span data-i18n="help_s4_jobs_desc">Batch and redesign jobs are scoped strictly to your browser's session token (inaccessible from other sessions) and can be permanently deleted with one click in Tasks.</span>
+              </li>
+            </ul>
+            <div class="help-callout help-callout-teal">
+              <strong data-i18n="help_s4_scope_lbl">Preclinical Academic Scope (internal_research_only):</strong>
+              <span data-i18n="help_s4_scope_desc">Intended exclusively for basic and preclinical peptide research and in-silico prioritization — not for clinical diagnosis, patient dosing, or regulatory submissions. Experimental confirmation remains essential.</span>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
   </main>
@@ -1220,7 +1272,7 @@
         <span class="footer-sep">·</span>
         <span data-i18n="footer_policy">免费开放 · 无需登录 · 单次预测无状态 · 异步任务按会话隔离且可随时删除 · 仅供非商业学术科研使用</span>
         <span class="footer-sep">·</span>
-        <span class="mono">internal_research_only</span>
+        <span data-i18n="footer_scope">仅供学术科研使用</span>
       </div>
     </div>
   </footer>
@@ -1243,6 +1295,6 @@
     </div>
   </div>
 
-  <script type="module" src="static/app.js?v=1.4.12"></script>
+  <script type="module" src="static/app.js?v=1.4.13"></script>
 </body>
 </html>

@@ -9,8 +9,8 @@
  *  - Seamless Batch/Task <-> Compound Detail navigation (0ms cached drill-down, Back, Prev/Next, Jump, Esc/Arrows/Browser Back)
  */
 
-import { buildIntervalBarHtml, escapeHtml, renderAdmetRadar, renderBatchRadarOverlay, renderCase17ParityChart } from "./charts.js?v=1.2";
-import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.12";
+import { buildIntervalBarHtml, escapeHtml, renderAdmetRadar, renderBatchRadarOverlay, renderCase17ParityChart } from "./charts.js?v=1.3";
+import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.13";
 import {
   animateKpiValue,
   initHeroMolecularCanvas,
@@ -20,7 +20,7 @@ import {
   renderModTemplateGrid,
   setHeroCanvasPaused,
   syncAdmetSvgStats,
-} from "./visuals.js?v=1.3";
+} from "./visuals.js?v=1.4";
 
 const API_BASE = (() => {
   const p = window.location.pathname || "/";
@@ -57,10 +57,10 @@ const DOMAIN_META = {
 };
 
 const FM_DISPLAY_NAMES = {
-  ncaa_repdistill_v2: { label: "ncAA-RepDistill v2", modality: "SMILES · 768+2048+1280d", color: "#0369A1" },
-  esmc_600m: { label: "ESM-C 600M (4-Region)", modality: "Sequence · 4×1152d", color: "#0D9488" },
-  peptideclm2: { label: "PeptideCLM-2", modality: "SMILES · 512d", color: "#7C3AED" },
-  chemberta_mtr: { label: "ChemBERTa-MTR", modality: "SMILES · 384d", color: "#D97706" },
+  ncaa_repdistill_v2: { label: "ncAA-RepDistill v2", modality: "SMILES · 768+2048+1280d", color: "#164E87" },
+  esmc_600m: { label: "ESM-C 600M (4-Region)", modality: "Sequence · 4×1152d", color: "#146C65" },
+  peptideclm2: { label: "PeptideCLM-2", modality: "SMILES · 512d", color: "#6D4C9E" },
+  chemberta_mtr: { label: "ChemBERTa-MTR", modality: "SMILES · 384d", color: "#A16207" },
 };
 
 const COLUMN_PRESETS = {
@@ -379,8 +379,8 @@ async function initInlineScientificSvgs() {
   const archHost = document.getElementById("arch-flow-host");
 
   await Promise.all([
-    loadInlineSvgAsset(apiUrl("/static/assets/admet_human_map.svg?v=1.3"), mapHost),
-    loadInlineSvgAsset(apiUrl("/static/assets/arch_4fm_flow.svg?v=1.1"), archHost),
+    loadInlineSvgAsset(apiUrl("/static/assets/admet_human_map.svg?v=1.4"), mapHost),
+    loadInlineSvgAsset(apiUrl("/static/assets/arch_4fm_flow.svg?v=1.2"), archHost),
   ]);
 
   if (mapHost) {
@@ -475,8 +475,7 @@ function renderAllCase17Charts() {
 // ==================== THEME & LANGUAGE ====================
 function initThemeAndLang() {
   const savedTheme = localStorage.getItem("omnipanel_theme");
-  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  applyTheme(savedTheme === "dark" || savedTheme === "light" ? savedTheme : prefersDark ? "dark" : "light", false);
+  applyTheme(savedTheme === "dark" ? "dark" : "light", false);
   applyLanguage(state.lang, false);
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -584,6 +583,17 @@ function wireNavigation() {
       if (targetTab) switchTab(targetTab);
     });
   });
+  document.querySelectorAll("[data-help-toc]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const targetId = link.getAttribute("data-help-toc");
+      const targetEl = targetId ? document.getElementById(targetId) : null;
+      if (targetEl) {
+        document.querySelectorAll("[data-help-toc]").forEach((a) => a.classList.toggle("active", a === link));
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
 }
 
 function switchTab(tab) {
@@ -662,7 +672,7 @@ async function loadHealth() {
   }
 }
 
-function hydrateHealthUi(data, { forceStatic = false } = {}) {
+function hydrateHealthUi(data, { forceStatic = true } = {}) {
   const pill = document.getElementById("backend-status");
   const txt = pill.querySelector(".status-text");
   pill.classList.remove("offline", "fallback");
@@ -1574,7 +1584,7 @@ function renderPredictionResult(data, { keepContext = false } = {}) {
   document.getElementById("res-mol-name").textContent = ref
     ? state.lang === "zh"
       ? `${ref.zh_name} · ${data.query_name}`
-      : `${data.query_name} · ${ref.zh_name}`
+      : data.query_name
     : data.query_name;
   const trackTag =
     data.modality_track === "dual_modality"
@@ -1673,7 +1683,7 @@ function renderPredictionResult(data, { keepContext = false } = {}) {
     const rngStr = anch.range_h ? `${anch.range_h[0]}–${anch.range_h[1]} h` : `${anch.value_h} h`;
     const anchorsText = (anch.anchor_drugs || []).join(" · ");
     const routeTag = anch.ml_baseline_route ? ` (${anch.ml_baseline_route})` : "";
-    const mechTitle = state.lang === "zh" ? `${anch.label_zh || anch.label_en} · ${anch.label_en}` : `${anch.label_en} / ${anch.label_zh || ""}`;
+    const mechTitle = state.lang === "zh" ? `${anch.label_zh || anch.label_en} · ${anch.label_en}` : anch.label_en || anch.label_zh || "";
     mechEl.innerHTML = `
       <div class="mech-left">
         <div class="mech-kicker">${escapeHtml(t(state.lang, "mech_kicker"))}</div>
@@ -3230,7 +3240,7 @@ function renderPeptideHarnessResults(data) {
             <div class="harness-rec-head">
               <strong>#${idx + 1} ${escapeHtml(r.mutation_label)}</strong>
               <div>
-                ${r.is_pareto_optimal ? `<span class="pareto-badge">★ Pareto</span>` : ""}
+                ${r.is_pareto_optimal ? `<span class="pareto-badge">Pareto</span>` : ""}
                 <span class="badge badge-info">${escapeHtml(r.strategy)}</span>
               </div>
             </div>
@@ -3439,16 +3449,16 @@ function renderPeptideOptParetoSvg(containerEl, readoutEl, data) {
 
   const dark = document.documentElement.getAttribute("data-theme") === "dark";
   const pal = {
-    bg: dark ? "#162033" : "#FAFBFD",
-    grid: dark ? "#2B3A54" : "#E2E8F0",
-    axis: dark ? "#3A4E6E" : "#CBD5E1",
-    lbl: dark ? "#CBD5E1" : "#334155",
-    tick: dark ? "#94A3B8" : "#64748B",
-    parentCol: dark ? "#A78BFA" : "#7C3AED",
-    paretoCol: dark ? "#34D399" : "#059669",
-    paretoGlow: dark ? "#FBBF24" : "#D97706",
-    otherCol: dark ? "#38BDF8" : "#0369A1",
-    ring: dark ? "#0F172A" : "#FFFFFF",
+    bg: dark ? "#181B20" : "#FAF9F6",
+    grid: dark ? "#2B313B" : "#DFE3E8",
+    axis: dark ? "#3A4250" : "#C4CCD4",
+    lbl: dark ? "#D5DBE3" : "#344054",
+    tick: dark ? "#8C96A5" : "#5A6472",
+    parentCol: dark ? "#9B87D9" : "#6D4C9E",
+    paretoCol: dark ? "#4DAE7E" : "#1E7A56",
+    paretoGlow: dark ? "#D9A441" : "#A16207",
+    otherCol: dark ? "#5B9BD5" : "#164E87",
+    ring: dark ? "#111317" : "#FFFFFF",
   };
 
   const xs = allPts.map((p) => Number(p.x_raw));
@@ -3480,8 +3490,8 @@ function renderPeptideOptParetoSvg(containerEl, readoutEl, data) {
     const yp = yOf(yv);
     gridSvg += `<line x1="${xp.toFixed(1)}" y1="${pad.t}" x2="${xp.toFixed(1)}" y2="${pad.t + plotH}" stroke="${pal.grid}" stroke-width="0.9" stroke-dasharray="3 3"/>`;
     gridSvg += `<line x1="${pad.l}" y1="${yp.toFixed(1)}" x2="${pad.l + plotW}" y2="${yp.toFixed(1)}" stroke="${pal.grid}" stroke-width="0.9" stroke-dasharray="3 3"/>`;
-    gridSvg += `<text x="${xp.toFixed(1)}" y="${pad.t + plotH + 16}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="${pal.tick}">${xv.toFixed(2)}</text>`;
-    gridSvg += `<text x="${pad.l - 7}" y="${(yp + 3).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9.5" fill="${pal.tick}">${yv.toFixed(2)}</text>`;
+    gridSvg += `<text x="${xp.toFixed(1)}" y="${pad.t + plotH + 16}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="${pal.tick}">${xv.toFixed(2)}</text>`;
+    gridSvg += `<text x="${pad.l - 7}" y="${(yp + 3).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="${pal.tick}">${yv.toFixed(2)}</text>`;
   }
 
   let parentCrossSvg = "";
@@ -3544,13 +3554,13 @@ function renderPeptideOptParetoSvg(containerEl, readoutEl, data) {
       ${parentCrossSvg}
       ${frontierSvg}
       ${dotsSvg}
-      <text x="${(pad.l + plotW / 2).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-family="Inter, PingFang SC, sans-serif" font-size="11" font-weight="600" fill="${pal.lbl}">${escapeHtml(xLbl)}</text>
-      <text x="15" y="${(pad.t + plotH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 15 ${(pad.t + plotH / 2).toFixed(1)})" font-family="Inter, PingFang SC, sans-serif" font-size="11" font-weight="600" fill="${pal.lbl}">${escapeHtml(yLbl)}</text>
+      <text x="${(pad.l + plotW / 2).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-family="IBM Plex Sans, PingFang SC, sans-serif" font-size="11" font-weight="600" fill="${pal.lbl}">${escapeHtml(xLbl)}</text>
+      <text x="15" y="${(pad.t + plotH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 15 ${(pad.t + plotH / 2).toFixed(1)})" font-family="IBM Plex Sans, PingFang SC, sans-serif" font-size="11" font-weight="600" fill="${pal.lbl}">${escapeHtml(yLbl)}</text>
     </svg>`;
 
   const ptMap = new Map(allPts.map((p) => [p.id, p]));
   const fmtReadout = (v) => {
-    const tag = v.is_parent ? "Parent" : v.is_pareto_optimal ? "★ Pareto" : v.strategy;
+    const tag = v.is_parent ? "Parent" : v.is_pareto_optimal ? "Pareto" : v.strategy;
     return `<strong>${escapeHtml(v.mutation_label || v.name)}</strong> [${escapeHtml(tag)}] · X: <span class="mono">${escapeHtml(v.x_display || "—")}</span> · Y: <span class="mono">${escapeHtml(v.y_display || "—")}</span> · MPO <span class="mono" style="color:var(--emerald)">${Number(v.mpo_score ?? 0).toFixed(1)}</span> · AD: <span class="mono">${escapeHtml(trAd(state.lang, v.ad_status))}</span>`;
   };
   if (readoutEl) {
@@ -3622,7 +3632,7 @@ function renderPeptideOptResults(data) {
       const badge = v.is_parent
         ? `<span class="parent-badge">Parent</span>`
         : v.is_pareto_optimal
-          ? `<span class="pareto-badge">★ Pareto</span>`
+          ? `<span class="pareto-badge">Pareto</span>`
           : "";
       const dx = v.is_parent ? "" : fmtDelta(v.delta_x_pct, v.delta_x_raw);
       const dy = v.is_parent ? "" : fmtDelta(v.delta_y_pct, v.delta_y_raw);
@@ -4461,7 +4471,7 @@ function formatHolmBadgeHtml(boot) {
   const cls = pUse < 0.05 ? "holm-sig" : pUse < 0.1 ? "holm-marginal" : "holm-ns";
   const prefix = ph != null ? "p_holm " : "p ";
   const valStr = pUse <= 0.001 ? "≤0.001" : pUse.toFixed(3);
-  const sigMark = pUse < 0.05 ? " ★" : "";
+  const sigMark = pUse < 0.05 ? " *" : "";
   return `<span class="holm-badge ${cls}" title="raw p=${boot.p_value_display ?? pv ?? "—"} · clusters=${boot.n_clusters ?? "—"}">${prefix}${valStr}${sigMark}</span>`;
 }
 
@@ -4521,7 +4531,7 @@ function renderExtBaselinesCard(data) {
         rows.push({
           name: (sv.label || sv.name || "HemoPI2-ML (<=40aa)").replace(/_/g, " "),
           category: "published",
-          citation: sv.citation || sv.note || "v3.4 HemoPI2-ML / <=40aa length-matched audit",
+          citation: sv.citation || sv.note || "HemoPI2-ML / <=40aa length-matched audit",
           ...sv,
         });
       }
@@ -4598,7 +4608,7 @@ function renderExtBaselinesCard(data) {
         </thead>
         <tbody>
           <tr class="val-omni-row">
-            <td><strong>★ PepGauge 4-FM Super-Ensemble</strong></td>
+            <td><strong>PepGauge 4-FM Super-Ensemble</strong></td>
             <td><span class="mod-badge tone-emerald" style="font-size:10px;">PepGauge</span></td>
             <td class="num mono">${omni.n != null ? Number(omni.n).toLocaleString() : "—"}</td>
             <td class="num mono">${omniMetricHtml}</td>
@@ -4688,7 +4698,7 @@ function renderFdaBlindCard(data) {
   const seqBlind = v34.sequence_scaffold_blind || v34.domain_mtl_blind || null;
   const v34BlindHtml = seqBlind
     ? `<div class="v34-upgrade-subcard">
-         <h4>★ v3.4 Sequence / Scaffold Blind Isolation & Domain-MTL Comparison</h4>
+         <h4>Sequence / Scaffold Blind Isolation &amp; Domain-MTL Comparison</h4>
          <pre class="code-block" style="max-height:180px;font-size:11px;margin:0;">${escapeHtml(JSON.stringify(seqBlind, null, 2))}</pre>
        </div>`
     : "";
@@ -4825,7 +4835,7 @@ function renderTemporalBenchCard(data) {
   const imhb = v34.conformer_3d_imhb || null;
   const imhbHtml = imhb
     ? `<div class="v34-upgrade-subcard">
-         <h4>★ v3.4 3D-Conformer / Intramolecular H-Bond (IMHB) Temporal PAMPA Audit</h4>
+         <h4>3D-Conformer / Intramolecular H-Bond (IMHB) Temporal PAMPA Audit</h4>
          <pre class="code-block" style="max-height:170px;font-size:11px;margin:0;">${escapeHtml(JSON.stringify(imhb, null, 2))}</pre>
        </div>`
     : "";
@@ -4833,7 +4843,7 @@ function renderTemporalBenchCard(data) {
   const dmtl = v34.domain_mtl || null;
   const dmtlHtml = dmtl
     ? `<div class="v34-upgrade-subcard">
-         <h4>★ v3.4 Domain-Grouped Multi-Task Learning (Domain-MTL) Audit</h4>
+         <h4>Domain-Grouped Multi-Task Learning (Domain-MTL) Audit</h4>
          <pre class="code-block" style="max-height:170px;font-size:11px;margin:0;">${escapeHtml(JSON.stringify(dmtl, null, 2))}</pre>
        </div>`
     : "";
@@ -4949,7 +4959,7 @@ function renderValidationHighlights(data) {
   const rep = data.representation_ablation_summary || {};
   const wins = rep.single_foundation_model_holdout_wins || rep.single_foundation_model_holdout_wins_out_of_24 || {};
   const famCounts = (data.overall_summary || {}).dual_modality_winning_family_counts || {};
-  const totalEp = (data.endpoints || []).length || 46;
+  const totalEp = (data.endpoints || []).length || 40;
   const fmDenom = Object.values(wins).reduce((a, b) => a + Number(b || 0), 0) || totalEp;
 
   const order = ["ncaa_repdistill_v2", "esmc_600m", "peptideclm2", "chemberta_mtr"];

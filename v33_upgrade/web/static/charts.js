@@ -1,5 +1,5 @@
 /**
- * Theme- & language-aware zero-dependency crisp SVG visualizations for Peptide OmniPanel 1.1:
+ * Theme- & language-aware zero-dependency crisp SVG visualizations for PepGauge:
  *  - 6-axis single-molecule ADMET Radar Chart (Light + Dark mode, ZH + EN)
  *  - Multi-molecule Batch/Task Comparison Radar Overlay (up to 4 series)
  *  - 80% Conformal Prediction Interval Range Bar (regression)
@@ -8,24 +8,24 @@
  */
 
 const SERIES_COLORS_LIGHT = [
-  { stroke: "#0369A1", fill: "rgba(3, 105, 161, 0.16)" },
-  { stroke: "#0D9488", fill: "rgba(13, 148, 136, 0.15)" },
-  { stroke: "#D97706", fill: "rgba(217, 119, 6, 0.14)" },
-  { stroke: "#7C3AED", fill: "rgba(124, 58, 237, 0.14)" },
+  { stroke: "#164E87", fill: "rgba(22, 78, 135, 0.14)" },
+  { stroke: "#146C65", fill: "rgba(20, 108, 101, 0.13)" },
+  { stroke: "#A16207", fill: "rgba(161, 98, 7, 0.12)" },
+  { stroke: "#6D4C9E", fill: "rgba(109, 76, 158, 0.12)" },
 ];
 
 const SERIES_COLORS_DARK = [
-  { stroke: "#38BDF8", fill: "rgba(56, 189, 248, 0.20)" },
-  { stroke: "#2DD4BF", fill: "rgba(45, 212, 191, 0.19)" },
-  { stroke: "#FBBF24", fill: "rgba(251, 191, 36, 0.18)" },
-  { stroke: "#A78BFA", fill: "rgba(167, 139, 250, 0.18)" },
+  { stroke: "#5B9BD5", fill: "rgba(91, 155, 213, 0.18)" },
+  { stroke: "#4BA89F", fill: "rgba(75, 168, 159, 0.17)" },
+  { stroke: "#D9A441", fill: "rgba(217, 164, 65, 0.16)" },
+  { stroke: "#9B87D9", fill: "rgba(155, 135, 217, 0.16)" },
 ];
 
 const STATUS_DOT_COLOR = {
-  favorable: "#10B981",
-  moderate: "#F59E0B",
-  caution: "#F43F5E",
-  info: "#0EA5E9",
+  favorable: "#1E7A56",
+  moderate: "#B45309",
+  caution: "#B43448",
+  info: "#164E87",
 };
 
 const CASE17_ZH_MAP = {
@@ -66,18 +66,18 @@ function chartPalette() {
   const dark = isDarkMode();
   return {
     dark,
-    outerFill: dark ? "#162033" : "#FAFBFD",
-    gridStroke: dark ? "#2B3A54" : "#E2E8F0",
-    axisStroke: dark ? "#3A4E6E" : "#CBD5E1",
-    bandFill: dark ? "rgba(56, 189, 248, 0.08)" : "rgba(3, 105, 161, 0.055)",
-    labelFill: dark ? "#CBD5E1" : "#334155",
-    tickFill: dark ? "#94A3B8" : "#64748B",
-    accentStroke: dark ? "#38BDF8" : "#0369A1",
-    accentFill: dark ? "rgba(56, 189, 248, 0.19)" : "rgba(3, 105, 161, 0.14)",
-    dotRing: dark ? "#0F172A" : "#FFFFFF",
-    lipColor: dark ? "#FBBF24" : "#D97706",
-    cycColor: dark ? "#38BDF8" : "#0369A1",
-    linColor: dark ? "#2DD4BF" : "#0D9488",
+    outerFill: dark ? "#181B20" : "#FAF9F6",
+    gridStroke: dark ? "#2B313B" : "#DFE3E8",
+    axisStroke: dark ? "#3A4250" : "#C4CCD4",
+    bandFill: dark ? "rgba(91, 155, 213, 0.08)" : "rgba(22, 78, 135, 0.05)",
+    labelFill: dark ? "#D5DBE3" : "#344054",
+    tickFill: dark ? "#8C96A5" : "#5A6472",
+    accentStroke: dark ? "#5B9BD5" : "#164E87",
+    accentFill: dark ? "rgba(91, 155, 213, 0.18)" : "rgba(22, 78, 135, 0.13)",
+    dotRing: dark ? "#111317" : "#FFFFFF",
+    lipColor: dark ? "#D9A441" : "#A16207",
+    cycColor: dark ? "#5B9BD5" : "#164E87",
+    linColor: dark ? "#4BA89F" : "#146C65",
     series: dark ? SERIES_COLORS_DARK : SERIES_COLORS_LIGHT,
   };
 }
@@ -141,7 +141,7 @@ export function renderAdmetRadar(containerEl, axes, readoutEl, lang = "en") {
 
     labelsSvg += `
       <text x="${(lp.x + dx).toFixed(1)}" y="${(lp.y + dy).toFixed(1)}" text-anchor="${anchor}"
-            font-family="Inter, PingFang SC, Microsoft YaHei, sans-serif" font-size="11" font-weight="600" fill="${pal.labelFill}">
+            font-family="IBM Plex Sans, PingFang SC, Microsoft YaHei, sans-serif" font-size="11" font-weight="600" fill="${pal.labelFill}">
         ${escapeHtml(axisLabel(ax, lang))}
       </text>`;
   });
@@ -168,15 +168,15 @@ export function renderAdmetRadar(containerEl, axes, readoutEl, lang = "en") {
       <polygon points="${polyStr}" fill="${pal.accentFill}" stroke="${pal.accentStroke}" stroke-width="2" stroke-linejoin="round" />
       ${dotsSvg}
       ${labelsSvg}
-      <text x="${cx + 3}" y="${cy - R * 0.5 + 3}" font-family="JetBrains Mono, monospace" font-size="8.5" fill="${pal.tickFill}">50</text>
-      <text x="${cx + 3}" y="${cy - R + 10}" font-family="JetBrains Mono, monospace" font-size="8.5" fill="${pal.tickFill}">100</text>
+      <text x="${cx + 3}" y="${cy - R * 0.5 + 3}" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="${pal.tickFill}">50</text>
+      <text x="${cx + 3}" y="${cy - R + 10}" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="${pal.tickFill}">100</text>
     </svg>`;
 
   if (readoutEl) {
     const defaultAxis = axes[2] || axes[0];
     const scoreWord = lang === "zh" ? "评分" : "Score";
     const showAxis = (ax) => {
-      const title = lang === "zh" ? `${ax.label_zh} (${ax.label_en})` : `${ax.label_en} (${ax.label_zh})`;
+      const title = lang === "zh" ? `${ax.label_zh} (${ax.label_en})` : ax.label_en;
       readoutEl.innerHTML = `<strong>${escapeHtml(title)}</strong> · ${scoreWord} <span class="mono">${ax.score}/100</span> · <span class="mono">${escapeHtml(ax.raw_display)}</span>`;
     };
     showAxis(defaultAxis);
@@ -245,7 +245,7 @@ export function renderBatchRadarOverlay(containerEl, legendEl, selectedMolecules
     let dy = 3;
     if (Math.sin(ang) < -0.7) dy = -4;
     if (Math.sin(ang) > 0.7) dy = 11;
-    labelsSvg += `<text x="${(lp.x + dx).toFixed(1)}" y="${(lp.y + dy).toFixed(1)}" text-anchor="${anchor}" font-family="Inter, PingFang SC, Microsoft YaHei, sans-serif" font-size="11" font-weight="600" fill="${pal.labelFill}">${escapeHtml(axisLabel(ax, lang))}</text>`;
+    labelsSvg += `<text x="${(lp.x + dx).toFixed(1)}" y="${(lp.y + dy).toFixed(1)}" text-anchor="${anchor}" font-family="IBM Plex Sans, PingFang SC, Microsoft YaHei, sans-serif" font-size="11" font-weight="600" fill="${pal.labelFill}">${escapeHtml(axisLabel(ax, lang))}</text>`;
   });
 
   let seriesSvg = "";
@@ -314,8 +314,8 @@ export function renderCase17ParityChart(containerEl, readoutEl, drugs, { mode = 
     const y = yOf(tk.lg);
     gridSvg += `<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${pad.t + plotH}" stroke="${pal.gridStroke}" stroke-width="0.9" stroke-dasharray="3 3" />`;
     gridSvg += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${pad.l + plotW}" y2="${y.toFixed(1)}" stroke="${pal.gridStroke}" stroke-width="0.9" stroke-dasharray="3 3" />`;
-    gridSvg += `<text x="${x.toFixed(1)}" y="${pad.t + plotH + 16}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="${pal.tickFill}">${tk.lbl}</text>`;
-    gridSvg += `<text x="${pad.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="${pal.tickFill}">${tk.lbl}</text>`;
+    gridSvg += `<text x="${x.toFixed(1)}" y="${pad.t + plotH + 16}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="${pal.tickFill}">${tk.lbl}</text>`;
+    gridSvg += `<text x="${pad.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="${pal.tickFill}">${tk.lbl}</text>`;
   });
 
   // ±0.48 log10 (3-fold) accuracy band around y = x
@@ -339,8 +339,8 @@ export function renderCase17ParityChart(containerEl, readoutEl, drugs, { mode = 
     Semaglutide: { dx: -10, dy: -9, anchor: "end" },
     Tirzepatide: { dx: -10, dy: 14, anchor: "end" },
     Insulin_degludec: { dx: 9, dy: 3, anchor: "start" },
-    Cyclosporine_A: { dx: -9, dy: -8, anchor: "end" },
-    Caspofungin: { dx: 9, dy: 4, anchor: "start" },
+    Cyclosporine_A: { dx: -10, dy: 13, anchor: "end" },
+    Caspofungin: { dx: 10, dy: -6, anchor: "start" },
     Leuprolide: { dx: 9, dy: 4, anchor: "start" },
     Glucagon: { dx: 9, dy: 4, anchor: "start" },
     Oxytocin: { dx: 9, dy: -3, anchor: "start" },
@@ -395,28 +395,28 @@ export function renderCase17ParityChart(containerEl, readoutEl, drugs, { mode = 
               : dispName;
       labelsSvg += `
         <text x="${(cx + lo.dx).toFixed(1)}" y="${(cy + lo.dy).toFixed(1)}" text-anchor="${lo.anchor}"
-              font-family="Inter, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.2" font-weight="600" fill="${pal.labelFill}" pointer-events="none">
+              font-family="IBM Plex Sans, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.2" font-weight="600" fill="${pal.labelFill}" pointer-events="none">
           ${escapeHtml(shortLbl)}
         </text>`;
     }
   });
 
   const xAxisTitle = lang === "zh" ? "FDA 临床半衰期 T½ (小时, log₁₀ 刻度)" : "FDA Clinical Half-Life T½ (h, log₁₀ scale)";
-  const yAxisTitle = lang === "zh" ? "OmniPanel 预测 T½ (h)" : "Predicted T½ (h)";
+  const yAxisTitle = lang === "zh" ? "PepGauge 预测 T½ (h)" : "Predicted T½ (h)";
   const bandTag = lang === "zh" ? "±3× 误差带" : "±3× fold band";
 
   containerEl.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" class="c17-parity-svg" role="img" aria-label="17 Clinical Cases Half-Life Parity Plot">
-      <rect x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" rx="6" fill="${pal.outerFill}" stroke="${pal.axisStroke}" stroke-width="1"/>
+      <rect x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" rx="4" fill="${pal.outerFill}" stroke="${pal.axisStroke}" stroke-width="1"/>
       <polygon points="${bandPts}" fill="${pal.bandFill}"/>
       ${gridSvg}
       ${diagLine}
-      <text x="${(pad.l + 10).toFixed(1)}" y="${(pad.t + 16).toFixed(1)}" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="9.5" fill="${pal.tickFill}">${escapeHtml(bandTag)}</text>
+      <text x="${(pad.l + 10).toFixed(1)}" y="${(pad.t + 16).toFixed(1)}" text-anchor="start" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="${pal.tickFill}">${escapeHtml(bandTag)}</text>
       ${arrowsSvg}
       ${labelsSvg}
       ${pointsSvg}
-      <text x="${(pad.l + plotW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-family="Inter, PingFang SC, sans-serif" font-size="11" font-weight="600" fill="${pal.labelFill}">${escapeHtml(xAxisTitle)}</text>
-      <text x="15" y="${(pad.t + plotH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 15 ${(pad.t + plotH / 2).toFixed(1)})" font-family="Inter, PingFang SC, sans-serif" font-size="11" font-weight="600" fill="${pal.labelFill}">${escapeHtml(yAxisTitle)}</text>
+      <text x="${(pad.l + plotW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-family="IBM Plex Sans, PingFang SC, sans-serif" font-size="11" font-weight="600" fill="${pal.labelFill}">${escapeHtml(xAxisTitle)}</text>
+      <text x="15" y="${(pad.t + plotH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 15 ${(pad.t + plotH / 2).toFixed(1)})" font-family="IBM Plex Sans, PingFang SC, sans-serif" font-size="11" font-weight="600" fill="${pal.labelFill}">${escapeHtml(yAxisTitle)}</text>
     </svg>`;
 
   const formatReadout = (d) => {

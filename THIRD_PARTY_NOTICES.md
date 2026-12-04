@@ -99,3 +99,12 @@ SOFTWARE.
 
 - **US FDA Drugs@FDA NDA/BLA Clinical Pharmacology Reviews:** US Federal Government works (17 U.S.C. § 105), linked directly via official application URLs (`https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=...`).
 - **NLM DailyMed SPL:** Manufacturer-submitted prescribing information hosted by the US National Library of Medicine (https://dailymed.nlm.nih.gov/). PepGauge stores strictly factual numeric PK observations and official `setid` hyperlinks without reproducing narrative label text.
+
+---
+
+## 7. Self-Hosted Web Fonts (SIL Open Font License 1.1)
+
+To ensure zero third-party CDN tracking requests, the PepGauge web interface self-hosts Latin WOFF2 subsets of the following open-source typefaces under `v33_upgrade/web/static/fonts/`:
+
+- **Source Serif 4** (Regular/Semibold/Bold Latin WOFF2): Copyright 2014–2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Licensed under the SIL Open Font License, Version 1.1 (https://scripts.sil.org/OFL).
+- **IBM Plex Sans & IBM Plex Mono** (Regular/Medium/Semibold/Bold Latin WOFF2): Copyright © 2017–2024 IBM Corp., with Reserved Font Name 'Plex'. Licensed under the SIL Open Font License, Version 1.1 (https://scripts.sil.org/OFL).
