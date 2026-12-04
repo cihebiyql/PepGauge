@@ -244,15 +244,33 @@ def _aggregate_drug_records(
     entries: list[dict[str, Any]],
     log10_space: bool,
     linear_unit: str,
+    split_by_route: bool = False,
 ) -> list[dict[str, Any]]:
-    """Aggregate multiple observations per drug into 1 representative record per approved peptide."""
+    """Aggregate multiple observations per drug into representative records per approved peptide.
+
+    When `split_by_route=True` (used for bioavailability `F`), distinct explicit routes such as
+    oral (`PO`, e.g., Rybelsus 0.4–2.0%) and subcutaneous (`SC`, e.g., Ozempic/Wegovy 89%) are
+    preserved as separate route-stratified entries rather than averaged together.
+    """
     by_drug: dict[str, list[dict[str, Any]]] = {}
     for e in entries:
         dk = _norm_drug_name(e["name"])
         by_drug.setdefault(dk, []).append(e)
 
-    merged: list[dict[str, Any]] = []
+    buckets: list[tuple[str, str, list[dict[str, Any]]]] = []
     for dk, recs in by_drug.items():
+        if split_by_route:
+            explicit = [r for r in recs if _norm_route(r.get("route", "")) not in ("", "unspecified")]
+            distinct_routes = sorted({_norm_route(r.get("route", "")) for r in explicit})
+            if len(distinct_routes) >= 2:
+                for rt in distinct_routes:
+                    rt_recs = [r for r in explicit if _norm_route(r.get("route", "")) == rt]
+                    buckets.append((dk, rt, rt_recs))
+                continue
+        buckets.append((dk, "", recs))
+
+    merged: list[dict[str, Any]] = []
+    for dk, forced_route, recs in buckets:
         # If a drug has intrathecal (CSF) records mixed with systemic IV/SC/PO records
         # (e.g. Ziconotide), isolate explicit systemic routes so CSF values don't distort systemic PK.
         has_it = any(r.get("route") in ("IT", "intrathecal") for r in recs)
@@ -281,14 +299,18 @@ def _aggregate_drug_records(
         )
         # Preserve 6 significant digits across orders of magnitude (avoids 1e-7 cm/s underflowing to 0.0)
         stored_val = float(f"{rep_val:.6g}") if rep_val != 0.0 else 0.0
+        disp_name = _display_drug_name(best["name"])
+        out_route = forced_route or _norm_route(best.get("route", ""))
+        if forced_route:
+            disp_name = f"{disp_name} ({forced_route})"
         merged.append(
             {
-                "name": _display_drug_name(best["name"]),
+                "name": disp_name,
                 "value": stored_val,
                 "compare_value": round(math.log10(rep_val), 6) if (log10_space and rep_val > 0) else round(rep_val, 6),
                 "value_display": _fmt_example_value(rep_val, linear_unit),
                 "unit": linear_unit,
-                "route": _norm_route(best.get("route", "")),
+                "route": out_route,
                 "source": best.get("source", "NLM DailyMed / US FDA"),
             }
         )
@@ -443,7 +465,12 @@ def build_clinical_percentiles_data(
         n_total = int((meta.get("counts") or {}).get("n_total") or 0)
 
         if ep in approved_raw and approved_raw[ep]:
-            examples = _aggregate_drug_records(approved_raw[ep], log10_space=log10_sp, linear_unit=linear_unit)
+            examples = _aggregate_drug_records(
+                approved_raw[ep],
+                log10_space=log10_sp,
+                linear_unit=linear_unit,
+                split_by_route=(ep == "F"),
+            )
             comp_vals = [e["compare_value"] for e in examples]
             endpoints_out[ep] = {
                 "endpoint": ep,

@@ -707,3 +707,70 @@ def test_v336_logd_decadiene_chameleonicity_dailymed_pk_true_lodo_and_adversaria
     ep_d = r_ep.json()
     for blk in ("v335_protocol_audit", "egat_fidelity_audit", "external_baselines_same_split", "temporal_split_benchmarks", "recent_fda_2019_2023_blind_set"):
         assert blk in ep_d
+
+
+def test_tier_c_nearest_analog_redaction_and_open_passthrough():
+    from v33_upgrade.web.adapter import _format_analog_entry, _load_analog_license_index
+
+    ep_doc = {"task_type": "regression", "log10_space": True, "linear_unit": "cm/s"}
+
+    # 1. Fail-closed default for unknown / unidentified compound_key -> Tier C pointer only
+    raw_unk = {
+        "compound_key": "SMI:deadbeef00000000",
+        "smiles": "CC(=O)NC",
+        "sequence": "ACDEF",
+        "similarity": 0.8765,
+        "experimental_value": -5.5,
+        "censor_type": "exact",
+    }
+    a_unk = _format_analog_entry(raw_unk, ep_doc, endpoint="PAMPA")
+    assert a_unk.license_tier == "tier_c_restricted"
+    assert a_unk.redistributable is False
+    assert a_unk.smiles is None
+    assert a_unk.sequence is None
+    assert a_unk.observed_value is None
+    assert a_unk.observed_display == "Pointer only (see upstream source)"
+    assert a_unk.name == "SMI:deadbeef00000000"
+    assert "Restricted upstream reference (pointer only)" in a_unk.source
+    assert a_unk.tanimoto == 0.8765
+
+    # 2. Explicit Tier A open source passes structure & observed value through
+    raw_open = dict(raw_unk, compound_key="SMI:open000000000001", license_tier="tier_a_open", source_ref="SweMacrocycleDB (CC BY 4.0)")
+    a_open = _format_analog_entry(raw_open, ep_doc, endpoint="PAMPA")
+    assert a_open.license_tier == "tier_a_open"
+    assert a_open.redistributable is True
+    assert a_open.smiles == "CC(=O)NC"
+    assert a_open.sequence == "ACDEF"
+    assert a_open.observed_value is not None and a_open.observed_value > 0
+    assert "SweMacrocycleDB" in a_open.source
+
+    # 3. Verify real bundled analog_license_tiers.json.gz maps restricted vs open entries accurately
+    idx = _load_analog_license_index()
+    pampa_map = idx.get("endpoints", {}).get("PAMPA", {})
+    assert len(pampa_map) > 1000
+    ck_c = next(k for k, v in pampa_map.items() if v[0] == "C")
+    ck_a = next(k for k, v in pampa_map.items() if v[0] == "A")
+
+    a_c = _format_analog_entry(dict(raw_unk, compound_key=ck_c), ep_doc, endpoint="PAMPA")
+    assert a_c.redistributable is False
+    assert a_c.smiles is None and a_c.sequence is None and a_c.observed_value is None
+    assert a_c.observed_display == "Pointer only (see upstream source)"
+
+    a_a = _format_analog_entry(dict(raw_unk, compound_key=ck_a), ep_doc, endpoint="PAMPA")
+    assert a_a.redistributable is True
+    assert a_a.smiles == "CC(=O)NC" and a_a.observed_value is not None
+
+
+def test_predict_deprecated_v32_cv_field_and_zero_retired_endpoints():
+    r = client.post("/api/v1/predict", json={"query": "Semaglutide", "include_tier2": True, "include_svg": False})
+    assert r.status_code == 200
+    data = r.json()
+    preds = data["predictions"]
+    assert len(preds) == 40
+    retired = {"Vd_absolute", "CL_absolute", "Cmax", "MBEC_biofilm", "MFC_C_albicans", "MBIC_biofilm", "MBC_E_faecalis"}
+    returned_eps = {p["endpoint"] for p in preds}
+    assert retired.isdisjoint(returned_eps)
+    for p in preds:
+        assert "v32_cv_score" not in p
+        assert "deprecated_legacy_unisolated_v32_cv_score" in p
+        assert "deprecated_legacy" in p["v32_cv_note"]

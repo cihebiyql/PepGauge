@@ -1,32 +1,38 @@
 {
-  "release_version": "Peptide OmniPanel 1.5 / Engine v33.6 + v34 + v35.3 (Peptide-Harness)",
-  "updated_at": "2026-11-28",
+  "release_version": "PepGauge 1.6 (NAR Web Server Pre-Submission Release)",
+  "updated_at": "2026-12-04",
   "scope": "internal_research_only",
-  "data_redistribution_policy": "Zero row-level third-party observation tables redistributed in either the working tree or main git history (including git-filter-repo history removal of 60 legacy v2_upgrade oof/holdout_predictions.tsv files). Aggregate corpus statistics and 57 deduplicated factual NLM DailyMed/FDA regulatory PK pointers only (see DATA_LICENSES.md and NOTICE).",
-  "v35_highlights": [
-    "Peptide-Harness multi-round controlled evolutionary peptide optimization (/api/v1/peptide-harness/jobs, /tiers, capped sync /api/v1/peptide-harness) with deterministic fail-closed Stage A/B gatekeeper, CoreLock pharmacophore & disulfide protection, track-matched Pure-ML Feas-gMPO (mechanism_anchor=None), headless multi-endpoint Critic recycling, deterministic strategy tuples, and shared sync/async per-client/IP mutual exclusion",
-    "Dual-mode #view-opt interactive workbench (?v=1.4.7 / i18n.js?v=1.7; 472==472 symmetric ZH/EN keys) supporting residue lock chips, Tier-A functional preservation, real-time async progress polling with job_id race guard, collaborative cancel, and cross-track epistemic audit badges",
-    "16-lead x 7-method equal-budget (20 evals) live 4-FM V33 + external HemoPI2 v1.3 benchmark (v35.3, native engine_sha256 bound, unrounded Holm p-values; 8 in-corpus, 3 OOS near-neighbors >=90%, 5 strict OOS <90%, 4 related lead pairs): within-metric Holm (m=6) / exploratory Feas-cHV gain over capped balanced 1-step baseline (+0.0312, 11W/3T/2L, p_raw=0.0058, p_holm_6=0.0289, global m=18 p_holm_18=0.0750), global m=18 significant Feas-cHV gain over NoLipidation (p_holm_18=0.0118), within-metric significant / global m=18 borderline deployment gain over Unconstrained-Greedy (p_holm_6=0.0189, p_holm_18=0.0503), and 0/16 in-silico Stage B gate violations, while transparently disclosing non-significant single-best ΔgMPO vs capped baseline (p_raw=0.1730), 10/15 modest predicted hemolysis increases below 0.45, and 0/15 whole-molecule HemoPI2/cross-track coverage on Full chemical-leaf Top-1s (12/13=92.3% non-worsening on linear leaf AA backbones only)"
-  ],
-  "v34_highlights": [
-    "57 deduplicated FDA-approved peptide products (413 unique factual PK records; 399 exact DailyMed SPL setid URLs) + approved-peptide clinical percentiles across all 47 endpoints",
-    "PeptideOpt 5-strategy Pareto analog optimization (/api/v1/peptide-opt), Batch-MPO 4-pillar screening (/api/v1/batch-screen), and model-faithful Direct Ensemble Perturbation Attribution (/api/v1/direct-attribution)",
-    "HemoPI2-ML sklearn 1.3.1 recovery, zero-leakage same-split RF/ET/LGBM/XGB benchmarks, <=40 aa vs >40 aa length sensitivity, and pepADMET/PeptiVerse comparison",
-    "3D-IMHB conformer audit (N=9,114, 100% success): temporal PAMPA ranking rho=+0.351 + honest 0/6 in-domain OOF gate retaining 2D_Baseline",
-    "Domain-MTL (4 domains, 23 endpoints, 13/23 OOF-promoted, 0/115 fold leaks) + dual-protocol 11-drug FDA 2019-2023 blind evaluation"
-  ],
-  "removed_legacy_raw_tables": [
-    "data/peptide_ml_cleaning_v1/normalized_observations.tsv",
-    "data/peptide_ml_cleaning_v1/strict_numeric.tsv",
-    "data/peptide_ml_cleaning_v1/censored_observations.tsv",
-    "data/peptide_ml_cleaning_v1/binary_evidence_catalog.tsv",
-    "data/peptide_ml_cleaning_v1/condition_conflicts.tsv",
-    "data/peptide_ml_cleaning_v1/exact_duplicates.tsv",
-    "data/peptide_ml_cleaning_v1/literature_review_cleaned.tsv",
-    "data/peptide_ml_cleaning_v1/positive_unlabeled.tsv",
-    "data/peptide_ml_cleaning_v1/review_observations.tsv"
+  "active_endpoints": {
+    "total_active": 40,
+    "core_admet_pk_safety": 22,
+    "optional_antimicrobial_selectivity": 18,
+    "retired_underpowered_or_confounded": 7,
+    "evidence_grades": {
+      "quantitative": 20,
+      "rank_only": 20,
+      "exploratory_not_recommended": 0
+    }
+  },
+  "clinical_pk_index": {
+    "path": "v33_upgrade/web/clinical_evidence_index.json",
+    "n_products": 57,
+    "n_pk_records": 413,
+    "n_dailymed_setid_verified": 53,
+    "n_pk_records_exact_setid_url": 399,
+    "n_pk_records_discontinued_fda_appl_url": 14,
+    "n_pk_records_dailymed_search_url": 0
+  },
+  "data_redistribution_policy": "Zero row-level third-party observation tables are redistributed in either the working tree or main git history. Live API nearest_analogs enforce fail-closed Tier C redaction (v33_upgrade/web/analog_license_tiers.json.gz): Tier A/B open-license sources may return structure/observed values with attribution, while all Tier C / non-commercial / unidentified sources return pointer-only references (smiles=null, sequence=null, observed_value=null). See DATA_LICENSES.md, NOTICE, and THIRD_PARTY_NOTICES.md.",
+  "release_highlights": [
+    "40 active evidence-graded endpoints (22 core ADMET/PK/safety + 18 optional antimicrobial selectivity; 7 sparse/dose-confounded endpoints retired prior to deployment) with bilingual UI counts, explicit inference track badges (Track: Dual-Modality vs Track: SMILES-Only), and deprecated_legacy_unisolated_v32_cv_score provenance isolation",
+    "Fail-closed Tier C nearest_analogs redaction guardrail in web/adapter.py backed by opaque hash-keyed analog_license_tiers.json.gz (0 row-level restricted SMILES/sequence/value exposure via REST API)",
+    "100% record-level official regulatory URLs across all 57 FDA/DailyMed-indexed peptide products (413 factual PK records: 399 exact DailyMed SPL setid URLs + 14 exact US FDA Drugs@FDA NDA/BLA archive URLs for the 4 discontinued products; 0 search.cfm URLs) plus route-stratified bioavailability percentiles (Semaglutide PO vs SC cleanly separated)",
+    "Strictly independent Fusion-vs-CPU Wilcoxon statistics (26/33 ablated active regression endpoints, paired Wilcoxon p = 1.58e-4; 32/41 across full regression panel on SD-normalized MAE, Holm-adjusted p = 3.05e-4)",
+    "Peptide-Harness multi-round controlled evolutionary optimizer (/api/v1/peptide-harness/jobs) with deterministic fail-closed Stage A/B gating, CoreLock, and 16-lead equal-budget live 4-FM + external HemoPI2 benchmark"
   ],
   "retained_aggregate_statistics_dir": "data/peptide_ml_cleaning_v1_statistics_v1/",
   "authoritative_manifest": "v33_upgrade/bundle/v33_manifest.json",
+  "reproducibility_guide": "REPRODUCIBILITY.md",
+  "third_party_notices": "THIRD_PARTY_NOTICES.md",
   "checksum_manifest": "SHA256SUMS"
 }

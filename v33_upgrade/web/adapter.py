@@ -21,6 +21,7 @@ Supports two clean runtime modes with identical API contracts:
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import math
@@ -750,14 +751,119 @@ def _ad_status_from_tanimoto(max_tc: float, in_thr: float = 0.65, border_thr: fl
     return "ood"
 
 
-def _format_analog_entry(raw_a: dict[str, Any], ep_doc: dict[str, Any]) -> AnalogEntry:
-    """Convert raw V33 analog record into clean UI AnalogEntry with linear value & censor sign."""
+_ANALOG_LICENSE_INDEX: Optional[dict[str, Any]] = None
+_ANALOG_LICENSE_LOCK = threading.Lock()
+_TIER_CODE_MAP: dict[str, str] = {
+    "A": "tier_a_open",
+    "B": "tier_b_attribution",
+    "C": "tier_c_restricted",
+}
+
+
+def _load_analog_license_index() -> dict[str, Any]:
+    """Lazily load compact opaque compound_key -> license_tier index (fail-closed if absent)."""
+    global _ANALOG_LICENSE_INDEX
+    if _ANALOG_LICENSE_INDEX is not None:
+        return _ANALOG_LICENSE_INDEX
+    with _ANALOG_LICENSE_LOCK:
+        if _ANALOG_LICENSE_INDEX is not None:
+            return _ANALOG_LICENSE_INDEX
+        idx_path = WEB_DIR / "analog_license_tiers.json.gz"
+        if idx_path.exists():
+            try:
+                with gzip.open(idx_path, "rt", encoding="utf-8") as gz:
+                    _ANALOG_LICENSE_INDEX = json.load(gz)
+                return _ANALOG_LICENSE_INDEX
+            except Exception:
+                pass
+        _ANALOG_LICENSE_INDEX = {"labels": [], "endpoints": {}}
+        return _ANALOG_LICENSE_INDEX
+
+
+def _resolve_analog_license(
+    endpoint: Optional[str],
+    compound_key: str,
+    raw_a: dict[str, Any],
+) -> tuple[str, str]:
+    """Return (license_tier, source_ref), strictly fail-closed to tier_c_restricted."""
+    explicit_tier = str(raw_a.get("license_tier") or "").strip().lower()
+    explicit_src = str(raw_a.get("source_ref") or "").strip()
+    if explicit_tier in ("tier_a_open", "tier_b_attribution", "tier_c_restricted"):
+        return explicit_tier, explicit_src or "Upstream training corpus"
+    if raw_a.get("redistributable") is True:
+        return "tier_a_open", explicit_src or "Verified open-license source"
+    if raw_a.get("redistributable") is False:
+        return "tier_c_restricted", explicit_src or "Upstream training corpus"
+
+    idx = _load_analog_license_index()
+    labels: list[str] = idx.get("labels") or []
+    ep_maps: dict[str, dict[str, list[Any]]] = idx.get("endpoints") or {}
+    entry = None
+    if endpoint and endpoint in ep_maps:
+        entry = ep_maps[endpoint].get(compound_key)
+    if entry is None:
+        # Conservative fallback across endpoints: only open if every matching endpoint record is open
+        found_tiers: list[str] = []
+        found_lbl: Optional[str] = None
+        for rec_map in ep_maps.values():
+            cand = rec_map.get(compound_key)
+            if cand is not None:
+                t = _TIER_CODE_MAP.get(str(cand[0]), "tier_c_restricted")
+                found_tiers.append(t)
+                if found_lbl is None and isinstance(cand[1], int) and 0 <= cand[1] < len(labels):
+                    found_lbl = labels[cand[1]]
+        if found_tiers:
+            if "tier_c_restricted" in found_tiers:
+                return "tier_c_restricted", explicit_src or found_lbl or "Upstream training corpus"
+            if "tier_b_attribution" in found_tiers:
+                return "tier_b_attribution", explicit_src or found_lbl or "Attribution-required open source"
+            return "tier_a_open", explicit_src or found_lbl or "Open-license source"
+        return "tier_c_restricted", explicit_src or "Upstream training corpus"
+
+    tier = _TIER_CODE_MAP.get(str(entry[0]), "tier_c_restricted")
+    lid = entry[1] if len(entry) > 1 else -1
+    lbl = labels[lid] if isinstance(lid, int) and 0 <= lid < len(labels) else "Upstream training corpus"
+    return tier, explicit_src or lbl
+
+
+def _format_analog_entry(
+    raw_a: dict[str, Any],
+    ep_doc: dict[str, Any],
+    endpoint: Optional[str] = None,
+) -> AnalogEntry:
+    """Convert raw V33 analog record into license-compliant AnalogEntry.
+
+    Enforces fail-closed Tier C redaction:
+      - Tier A / Tier B (verified open-redistribution sources): return full structure & observed value.
+      - Tier C / unidentified (default): redact smiles, sequence, and observed_value to None and
+        return a pointer-only entry referencing the internal hash ID and upstream source.
+    """
     ck = str(raw_a.get("compound_key") or "REF")
     seq = raw_a.get("sequence") or ""
     smi = raw_a.get("smiles") or ""
     sim = float(raw_a.get("similarity", 0.0))
     exp_raw = raw_a.get("experimental_value")
     ctype = str(raw_a.get("censor_type") or "exact").lower()
+    ep_name = endpoint or ep_doc.get("endpoint")
+    license_tier, source_ref = _resolve_analog_license(ep_name, ck, raw_a)
+
+    if license_tier not in ("tier_a_open", "tier_b_attribution"):
+        # Fail-closed Tier C pointer-only redaction: zero third-party SMILES / sequence / value leakage
+        return AnalogEntry(
+            name=ck,
+            compound_id=ck,
+            tanimoto=round(sim, 4),
+            observed_value=None,
+            observed_display="Pointer only (see upstream source)",
+            unit="",
+            censor_type=ctype,
+            smiles=None,
+            sequence=None,
+            source=f"Restricted upstream reference (pointer only) · {source_ref}",
+            license_tier="tier_c_restricted",
+            redistributable=False,
+        )
+
     task_type = ep_doc.get("task_type", "regression")
     log10_space = bool(ep_doc.get("log10_space", False))
     lin_unit = ep_doc.get("linear_unit", "")
@@ -784,7 +890,7 @@ def _format_analog_entry(raw_a: dict[str, Any], ep_doc: dict[str, Any]) -> Analo
 
     # Display readable short label (sequence preview if available, else compound_key)
     short_name = (seq[:16] + "…" if len(seq) > 16 else seq) if seq else ck
-    src = f"Censored ({ctype})" if ctype not in ("exact", "") else "Exact Exp."
+    exp_tag = f"Censored ({ctype})" if ctype not in ("exact", "") else "Exact Exp."
     return AnalogEntry(
         name=short_name,
         compound_id=ck,
@@ -795,7 +901,9 @@ def _format_analog_entry(raw_a: dict[str, Any], ep_doc: dict[str, Any]) -> Analo
         censor_type=ctype,
         smiles=smi or None,
         sequence=seq or None,
-        source=src,
+        source=f"{exp_tag} · {source_ref}",
+        license_tier=license_tier,  # type: ignore[arg-type]
+        redistributable=True,
     )
 
 
@@ -2239,7 +2347,7 @@ class OmniPanelAdapter:
             if cond_used:
                 assay_ctx = ", ".join(f"{k.replace('cond_', '')}={v}" for k, v in cond_used.items())
 
-            analogs = [_format_analog_entry(a, ep_doc or r) for a in (r.get("top3_analogs") or [])]
+            analogs = [_format_analog_entry(a, ep_doc or r, endpoint=ep) for a in (r.get("top3_analogs") or [])]
 
             ev_g = ep_doc.get("evidence_grade") if ep_doc.get("evidence_grade") in ("quantitative", "rank_only", "exploratory_not_recommended") else None
             not_rec_warn = None
@@ -2292,7 +2400,7 @@ class OmniPanelAdapter:
                 holdout_ci95=tr_ci95,
                 evidence_grade=ev_g,  # type: ignore[arg-type]
                 not_recommended_warning=not_rec_warn,
-                v32_cv_score=round(float(v32_cv), 4) if v32_cv is not None else None,
+                deprecated_legacy_unisolated_v32_cv_score=round(float(v32_cv), 4) if v32_cv is not None else None,
                 clinical_percentile=_safe_clinical_percentile(ep, val, log10_space=False),
                 conformal_coverage_80=round(float(cov["cov80"]), 4) if cov.get("cov80") is not None else None,
                 conformal_coverage_90=round(float(cov["cov90"]), 4) if cov.get("cov90") is not None else None,
@@ -2646,7 +2754,7 @@ class OmniPanelAdapter:
                 holdout_ci95=off_ci95,
                 evidence_grade=ev_g_off,  # type: ignore[arg-type]
                 not_recommended_warning=not_rec_off,
-                v32_cv_score=round(float(v32_cv), 4) if v32_cv is not None else None,
+                deprecated_legacy_unisolated_v32_cv_score=round(float(v32_cv), 4) if v32_cv is not None else None,
                 clinical_percentile=_safe_clinical_percentile(ep, val, log10_space=False),
                 conformal_coverage_80=round(float(cov["cov80"]), 4) if cov.get("cov80") is not None else None,
                 conformal_coverage_90=round(float(cov["cov90"]), 4) if cov.get("cov90") is not None else None,
@@ -2736,7 +2844,9 @@ class OmniPanelAdapter:
                     observed_value=None,
                     observed_display=rec["entry"]["drug_class"],
                     unit="",
-                    source="Offline Library Ref",
+                    source="Offline Library Ref (Approved Clinical Drug)",
+                    license_tier="tier_a_open",
+                    redistributable=True,
                 )
             )
             if len(out) >= 3:

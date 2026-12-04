@@ -13,11 +13,12 @@
     "n_dailymed_setid_verified": 53,
     "n_pk_records_indexed": 413,
     "n_pk_records_exact_setid_url": 399,
-    "n_pk_records_fda_portal_url": 4,
-    "n_pk_records_dailymed_search_url": 10,
+    "n_pk_records_discontinued_fda_appl_url": 14,
+    "n_pk_records_fda_portal_url": 0,
+    "n_pk_records_dailymed_search_url": 0,
     "n_seq_keys": 21,
     "n_ik14_keys": 34,
-    "n_name_keys": 107
+    "n_name_keys": 111
   },
   "products": {
     "fda_abaloparatide": {
@@ -129,7 +130,7 @@
     "fda_abarelix": {
       "name": "Abarelix",
       "generic_name": "Abarelix",
-      "brand_name": "",
+      "brand_name": "Plenaxis",
       "approval_year": null,
       "dailymed_setid": null,
       "dailymed_spl_title": null,
@@ -141,8 +142,8 @@
           "route": "intramuscular",
           "population": "",
           "source": "US FDA Drugs@FDA NDA/BLA Review",
-          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/",
-          "source_url_type": "fda_drugs_portal_search"
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021320",
+          "source_url_type": "discontinued_fda_label"
         },
         {
           "endpoint": "PPB",
@@ -151,23 +152,28 @@
           "route": "unspecified",
           "population": "",
           "source": "US FDA Drugs@FDA NDA/BLA Review",
-          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/",
-          "source_url_type": "fda_drugs_portal_search"
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021320",
+          "source_url_type": "discontinued_fda_label"
         }
       ],
       "external_links": {
         "dailymed_search": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Abarelix",
-        "fda_drugs_portal": "https://www.accessdata.fda.gov/scripts/cder/daf/"
+        "fda_drugs_portal": "https://www.accessdata.fda.gov/scripts/cder/daf/",
+        "fda_drugs_application": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021320",
+        "fda_application_number": "NDA021320"
       },
       "product_id": "fda_abarelix",
       "aliases": [
-        "Abarelix"
+        "Abarelix",
+        "Plenaxis"
       ],
       "route": "intramuscular",
       "atc": [
         "L02BX01:abarelix"
       ],
-      "n_pk_records": 2
+      "n_pk_records": 2,
+      "fda_application_number": "NDA021320",
+      "label_status": "discontinued_fda_label"
     },
     "fda_afamelanotide": {
       "name": "Afamelanotide",
@@ -1763,7 +1769,7 @@
     "fda_enfuvirtide": {
       "name": "Enfuvirtide",
       "generic_name": "Enfuvirtide",
-      "brand_name": "",
+      "brand_name": "Fuzeon",
       "approval_year": null,
       "dailymed_setid": null,
       "dailymed_spl_title": null,
@@ -1774,9 +1780,9 @@
           "unit": "",
           "route": "intravenous",
           "population": "",
-          "source": "NLM DailyMed FDA Prescribing Information",
-          "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Enfuvirtide",
-          "source_url_type": "dailymed_search"
+          "source": "US FDA Drugs@FDA NDA/BLA Review",
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021481",
+          "source_url_type": "discontinued_fda_label"
         },
         {
           "endpoint": "CL",
@@ -1784,9 +1790,9 @@
           "unit": "",
           "route": "subcutaneous",
           "population": "",
-          "source": "NLM DailyMed FDA Prescribing Information",
-          "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Enfuvirtide",
-          "source_url_type": "dailymed_search"
+          "source": "US FDA Drugs@FDA NDA/BLA Review",
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021481",
+          "source_url_type": "discontinued_fda_label"
         },
         {
           "endpoint": "CL",
@@ -1794,9 +1800,9 @@
           "unit": "",
           "route": "subcutaneous",
           "population": "",
-          "source": "NLM DailyMed FDA Prescribing Information",
-          "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Enfuvirtide",
-          "source_url_type": "dailymed_search"
+          "source": "US FDA Drugs@FDA NDA/BLA Review",
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021481",
+          "source_url_type": "discontinued_fda_label"
         },
         {
           "endpoint": "Vd",
@@ -1804,9 +1810,9 @@
           "unit": "",
           "route": "intravenous",
           "population": "",
-          "source": "NLM DailyMed FDA Prescribing Information",
-          "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Enfuvirtide",
-          "source_url_type": "dailymed_search"
+          "source": "US FDA Drugs@FDA NDA/BLA Review",
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021481",
+          "source_url_type": "discontinued_fda_label"
         },
         {
           "endpoint": "Tmax",
@@ -1814,9 +1820,9 @@
           "unit": "",
           "route": "subcutaneous",
           "population": "",
-          "source": "NLM DailyMed FDA Prescribing Information",
-          "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Enfuvirtide",
-          "source_url_type": "dailymed_search"
+          "source": "US FDA Drugs@FDA NDA/BLA Review",
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021481",
+          "source_url_type": "discontinued_fda_label"
         },
         {
           "endpoint": "Tmax",
@@ -1824,9 +1830,9 @@
           "unit": "",
           "route": "subcutaneous",
           "population": "",
-          "source": "NLM DailyMed FDA Prescribing Information",
-          "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Enfuvirtide",
-          "source_url_type": "dailymed_search"
+          "source": "US FDA Drugs@FDA NDA/BLA Review",
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021481",
+          "source_url_type": "discontinued_fda_label"
         },
         {
           "endpoint": "PPB",
@@ -1834,24 +1840,29 @@
           "unit": "",
           "route": "unspecified",
           "population": "",
-          "source": "NLM DailyMed FDA Prescribing Information",
-          "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Enfuvirtide",
-          "source_url_type": "dailymed_search"
+          "source": "US FDA Drugs@FDA NDA/BLA Review",
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021481",
+          "source_url_type": "discontinued_fda_label"
         }
       ],
       "external_links": {
         "dailymed_search": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Enfuvirtide",
-        "fda_drugs_portal": "https://www.accessdata.fda.gov/scripts/cder/daf/"
+        "fda_drugs_portal": "https://www.accessdata.fda.gov/scripts/cder/daf/",
+        "fda_drugs_application": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021481",
+        "fda_application_number": "NDA021481"
       },
       "product_id": "fda_enfuvirtide",
       "aliases": [
-        "Enfuvirtide"
+        "Enfuvirtide",
+        "Fuzeon"
       ],
       "route": "subcutaneous",
       "atc": [
         "J05AX07:enfuvirtide"
       ],
-      "n_pk_records": 7
+      "n_pk_records": 7,
+      "fda_application_number": "NDA021481",
+      "label_status": "discontinued_fda_label"
     },
     "fda_eptifibatide": {
       "name": "Eptifibatide",
@@ -3354,7 +3365,7 @@
     "fda_nesiritide": {
       "name": "Nesiritide",
       "generic_name": "Nesiritide",
-      "brand_name": "",
+      "brand_name": "Natrecor",
       "approval_year": null,
       "dailymed_setid": null,
       "dailymed_spl_title": null,
@@ -3365,9 +3376,9 @@
           "unit": "",
           "route": "unspecified",
           "population": "",
-          "source": "NLM DailyMed FDA Prescribing Information",
-          "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Nesiritide",
-          "source_url_type": "dailymed_search"
+          "source": "US FDA Drugs@FDA NDA/BLA Review",
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020920",
+          "source_url_type": "discontinued_fda_label"
         },
         {
           "endpoint": "Vd",
@@ -3375,9 +3386,9 @@
           "unit": "",
           "route": "unspecified",
           "population": "",
-          "source": "NLM DailyMed FDA Prescribing Information",
-          "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Nesiritide",
-          "source_url_type": "dailymed_search"
+          "source": "US FDA Drugs@FDA NDA/BLA Review",
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020920",
+          "source_url_type": "discontinued_fda_label"
         },
         {
           "endpoint": "Vd",
@@ -3385,18 +3396,21 @@
           "unit": "",
           "route": "unspecified",
           "population": "",
-          "source": "NLM DailyMed FDA Prescribing Information",
-          "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Nesiritide",
-          "source_url_type": "dailymed_search"
+          "source": "US FDA Drugs@FDA NDA/BLA Review",
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020920",
+          "source_url_type": "discontinued_fda_label"
         }
       ],
       "external_links": {
         "dailymed_search": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Nesiritide",
-        "fda_drugs_portal": "https://www.accessdata.fda.gov/scripts/cder/daf/"
+        "fda_drugs_portal": "https://www.accessdata.fda.gov/scripts/cder/daf/",
+        "fda_drugs_application": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020920",
+        "fda_application_number": "NDA020920"
       },
       "product_id": "fda_nesiritide",
       "aliases": [
         "Nesiritide",
+        "Natrecor",
         "Human brain natriuretic peptide (hBNP)",
         "Human BNP"
       ],
@@ -3404,7 +3418,9 @@
       "atc": [
         "C01DX19:nesiritide"
       ],
-      "n_pk_records": 3
+      "n_pk_records": 3,
+      "fda_application_number": "NDA020920",
+      "label_status": "discontinued_fda_label"
     },
     "fda_octreotide": {
       "name": "Octreotide",
@@ -3701,7 +3717,7 @@
     "fda_parathyroid_hormone": {
       "name": "Parathyroid hormone",
       "generic_name": "Parathyroid hormone",
-      "brand_name": "",
+      "brand_name": "Natpara",
       "approval_year": null,
       "dailymed_setid": null,
       "dailymed_spl_title": null,
@@ -3713,8 +3729,8 @@
           "route": "subcutaneous",
           "population": "",
           "source": "US FDA Drugs@FDA NDA/BLA Review",
-          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/",
-          "source_url_type": "fda_drugs_portal_search"
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125511",
+          "source_url_type": "discontinued_fda_label"
         },
         {
           "endpoint": "Tmax",
@@ -3723,17 +3739,20 @@
           "route": "subcutaneous",
           "population": "",
           "source": "US FDA Drugs@FDA NDA/BLA Review",
-          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/",
-          "source_url_type": "fda_drugs_portal_search"
+          "source_url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125511",
+          "source_url_type": "discontinued_fda_label"
         }
       ],
       "external_links": {
         "dailymed_search": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=Parathyroid%20hormone",
-        "fda_drugs_portal": "https://www.accessdata.fda.gov/scripts/cder/daf/"
+        "fda_drugs_portal": "https://www.accessdata.fda.gov/scripts/cder/daf/",
+        "fda_drugs_application": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125511",
+        "fda_application_number": "BLA125511"
       },
       "product_id": "fda_parathyroid_hormone",
       "aliases": [
         "Parathyroid hormone",
+        "Natpara",
         "NATPARA (parathyroid hormone)",
         "Natpar",
         "Preotact"
@@ -3742,7 +3761,9 @@
       "atc": [
         "H05AA03:parathyroid hormone"
       ],
-      "n_pk_records": 2
+      "n_pk_records": 2,
+      "fda_application_number": "BLA125511",
+      "label_status": "discontinued_fda_label"
     },
     "fda_pasireotide": {
       "name": "Pasireotide",
@@ -5652,6 +5673,7 @@
       "eptifibatide": "fda_eptifibatide",
       "exenatide": "fda_exenatide",
       "forteo": "fda_teriparatide",
+      "fuzeon": "fda_enfuvirtide",
       "ganirelix": "fda_ganirelix",
       "gattex": "fda_teduglutide",
       "glucag0n": "fda_glucagon",
@@ -5680,7 +5702,9 @@
       "mounjaro": "fda_tirzepatide",
       "nafarelin": "fda_nafarelin",
       "natpar": "fda_parathyroid_hormone",
+      "natpara": "fda_parathyroid_hormone",
       "natpara (parathyroid hormone)": "fda_parathyroid_hormone",
+      "natrecor": "fda_nesiritide",
       "nesiritide": "fda_nesiritide",
       "octreotide": "fda_octreotide",
       "ogluo": "fda_glucagon",
@@ -5690,6 +5714,7 @@
       "pasireotide": "fda_pasireotide",
       "pitressin": "fda_vasopressin",
       "plecanatide": "fda_plecanatide",
+      "plenaxis": "fda_abarelix",
       "pramlintide": "fda_pramlintide",
       "preotact": "fda_parathyroid_hormone",
       "revestive": "fda_teduglutide",

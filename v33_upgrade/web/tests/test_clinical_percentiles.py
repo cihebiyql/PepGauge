@@ -93,9 +93,10 @@ def test_clinical_index_exact_stats_and_idempotent_builder():
 def test_clinical_index_exact_setid_urls_and_honest_url_types():
     data = json.loads(CLINICAL_INDEX_PATH.read_text(encoding="utf-8"))
     products = data["products"]
-    valid_url_types = {"dailymed_spl_setid", "fda_drugs_portal_search", "dailymed_search"}
+    valid_url_types = {"dailymed_spl_setid", "discontinued_fda_label", "fda_drugs_portal_search", "dailymed_search"}
 
     n_setid_urls = 0
+    n_disc_fda = 0
     n_fda_portal = 0
     n_dm_search = 0
 
@@ -105,26 +106,35 @@ def test_clinical_index_exact_setid_urls_and_honest_url_types():
             url = rec["source_url"]
             utype = rec.get("source_url_type")
             assert utype in valid_url_types, f"{pid} invalid source_url_type={utype!r}"
+            assert "search.cfm" not in url, f"{pid} record still has search.cfm URL: {url}"
 
             if setid:
                 expected_url = f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
                 assert url == expected_url, f"{pid} record still has non-setid URL: {url}"
-                assert "search.cfm" not in url
                 assert utype == "dailymed_spl_setid"
                 n_setid_urls += 1
             else:
-                if "Review" in rec["source"] or "Drugs@FDA" in rec["source"]:
-                    assert utype == "fda_drugs_portal_search"
-                    assert "accessdata.fda.gov" in url
-                    n_fda_portal += 1
-                else:
-                    assert utype == "dailymed_search"
-                    assert "dailymed.nlm.nih.gov/dailymed/search.cfm" in url
-                    n_dm_search += 1
+                assert utype == "discontinued_fda_label", f"{pid} missing discontinued_fda_label type: {utype}"
+                assert "accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=" in url
+                assert prod.get("label_status") == "discontinued_fda_label"
+                assert prod.get("fda_application_number")
+                n_disc_fda += 1
 
     assert n_setid_urls == data["stats"]["n_pk_records_exact_setid_url"] == 399
-    assert n_fda_portal == data["stats"]["n_pk_records_fda_portal_url"] == 4
-    assert n_dm_search == data["stats"]["n_pk_records_dailymed_search_url"] == 10
+    assert n_disc_fda == data["stats"]["n_pk_records_discontinued_fda_appl_url"] == 14
+    assert n_fda_portal == data["stats"]["n_pk_records_fda_portal_url"] == 0
+    assert n_dm_search == data["stats"]["n_pk_records_dailymed_search_url"] == 0
+
+
+def test_semaglutide_bioavailability_split_by_route_not_averaged():
+    pct_db = json.loads(CLINICAL_PERCENTILES_PATH.read_text(encoding="utf-8"))
+    f_samples = pct_db["endpoints"]["F"]["samples"]
+    sema = [s for s in f_samples if "semaglutide" in s["name"].lower()]
+    assert len(sema) == 2, f"Expected separate PO and SC Semaglutide F entries, got: {sema}"
+    by_route = {s["route"]: s for s in sema}
+    assert set(by_route.keys()) == {"PO", "SC"}
+    assert 0.004 <= by_route["PO"]["value"] <= 0.025
+    assert 0.85 <= by_route["SC"]["value"] <= 0.92
 
 
 def test_zero_forbidden_strings_in_clinical_json_assets():

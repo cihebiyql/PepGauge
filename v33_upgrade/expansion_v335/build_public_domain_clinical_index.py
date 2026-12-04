@@ -59,6 +59,39 @@ FORBIDDEN_SUBSTRINGS: tuple[str, ...] = (
 
 FDA_DRUGS_PORTAL_URL = "https://www.accessdata.fda.gov/scripts/cder/daf/"
 
+# Official US FDA Drugs@FDA application packages for the 4 discontinued peptide drug products
+# that no longer carry an active DailyMed SPL setid (verified live against openFDA & accessdata.fda.gov).
+DISCONTINUED_FDA_APPL_MAP: dict[str, dict[str, str]] = {
+    "fda_abarelix": {
+        "appl_no": "021320",
+        "appl_id": "NDA021320",
+        "brand_name": "Plenaxis",
+        "label_status": "discontinued_fda_label",
+        "url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021320",
+    },
+    "fda_enfuvirtide": {
+        "appl_no": "021481",
+        "appl_id": "NDA021481",
+        "brand_name": "Fuzeon",
+        "label_status": "discontinued_fda_label",
+        "url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021481",
+    },
+    "fda_nesiritide": {
+        "appl_no": "020920",
+        "appl_id": "NDA020920",
+        "brand_name": "Natrecor",
+        "label_status": "discontinued_fda_label",
+        "url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020920",
+    },
+    "fda_parathyroid_hormone": {
+        "appl_no": "125511",
+        "appl_id": "BLA125511",
+        "brand_name": "Natpara",
+        "label_status": "discontinued_fda_label",
+        "url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125511",
+    },
+}
+
 
 def _slugify(name: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "_", name.strip().lower()).strip("_")
@@ -122,14 +155,20 @@ def _upgrade_record_url(
     rec: dict[str, Any],
     drug_name: str,
     setid: str | None,
+    fda_appl: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Assign exact DailyMed SPL setid URL or explicit honest fallback source_url_type."""
+    """Assign exact DailyMed SPL setid URL or exact US FDA Drugs@FDA NDA/BLA archive URL."""
     src = str(rec.get("source") or "").strip()
     is_fda_review = "Review" in src or "Drugs@FDA" in src or "DATA433" in src
 
     if setid:
         source_url = f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
         source_url_type = "dailymed_spl_setid"
+    elif fda_appl is not None:
+        source_url = fda_appl["url"]
+        source_url_type = "discontinued_fda_label"
+        if "Drugs@FDA" not in src:
+            src = f"US FDA Drugs@FDA Historical Label ({fda_appl['appl_id']}, discontinued)"
     elif is_fda_review:
         source_url = FDA_DRUGS_PORTAL_URL
         source_url_type = "fda_drugs_portal_search"
@@ -168,6 +207,7 @@ def build_clean_index(raw: dict[str, Any], refresh_setids: bool = False) -> dict
     n_pk_total = 0
     n_setid_resolved = 0
     n_exact_setid_url = 0
+    n_discontinued_fda_appl_url = 0
     n_fda_portal_url = 0
     n_dailymed_search_url = 0
 
@@ -204,9 +244,14 @@ def build_clean_index(raw: dict[str, Any], refresh_setids: bool = False) -> dict
 
         if setid:
             n_setid_resolved += 1
+        fda_appl = None if setid else DISCONTINUED_FDA_APPL_MAP.get(canon_key)
+        if fda_appl and not brand_name:
+            brand_name = fda_appl["brand_name"]
 
         # Merge aliases and ATC codes across all merged entries
         all_aliases: list[str] = [name]
+        if brand_name:
+            all_aliases.append(brand_name)
         all_atc: list[str] = []
         for _, p in entries_sorted:
             if p.get("name"):
@@ -263,10 +308,12 @@ def build_clean_index(raw: dict[str, Any], refresh_setids: bool = False) -> dict
                 if sig in seen_sigs:
                     continue
                 seen_sigs.add(sig)
-                upgraded = _upgrade_record_url(normalized, name, setid)
+                upgraded = _upgrade_record_url(normalized, name, setid, fda_appl=fda_appl)
                 pk_clean.append(upgraded)
                 if upgraded["source_url_type"] == "dailymed_spl_setid":
                     n_exact_setid_url += 1
+                elif upgraded["source_url_type"] == "discontinued_fda_label":
+                    n_discontinued_fda_appl_url += 1
                 elif upgraded["source_url_type"] == "fda_drugs_portal_search":
                     n_fda_portal_url += 1
                 else:
@@ -287,8 +334,11 @@ def build_clean_index(raw: dict[str, Any], refresh_setids: bool = False) -> dict
                 f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
             )
             ext_links["dailymed_setid"] = setid
+        elif fda_appl is not None:
+            ext_links["fda_drugs_application"] = fda_appl["url"]
+            ext_links["fda_application_number"] = fda_appl["appl_id"]
 
-        clean_products[canon_key] = {
+        prod_entry: dict[str, Any] = {
             "name": name,
             "generic_name": generic_name,
             "brand_name": brand_name,
@@ -303,6 +353,10 @@ def build_clean_index(raw: dict[str, Any], refresh_setids: bool = False) -> dict
             "atc": atc,
             "n_pk_records": len(pk_clean),
         }
+        if fda_appl is not None:
+            prod_entry["fda_application_number"] = fda_appl["appl_id"]
+            prod_entry["label_status"] = fda_appl["label_status"]
+        clean_products[canon_key] = prod_entry
         n_pk_total += len(pk_clean)
 
     # Remap lookup maps cleanly to canonical fda_<slug> keys (supporting both nested `lookup` and flat legacy layout)
@@ -364,6 +418,7 @@ def build_clean_index(raw: dict[str, Any], refresh_setids: bool = False) -> dict
             "n_dailymed_setid_verified": n_setid_resolved,
             "n_pk_records_indexed": n_pk_total,
             "n_pk_records_exact_setid_url": n_exact_setid_url,
+            "n_pk_records_discontinued_fda_appl_url": n_discontinued_fda_appl_url,
             "n_pk_records_fda_portal_url": n_fda_portal_url,
             "n_pk_records_dailymed_search_url": n_dailymed_search_url,
             "n_seq_keys": len(by_seq),

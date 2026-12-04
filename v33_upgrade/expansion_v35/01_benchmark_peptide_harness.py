@@ -92,9 +92,9 @@ from v33_upgrade.web.schemas import AssayConditions, BatchMoleculeResult, BatchP
 
 csv.field_size_limit(10_000_000)
 
-HEMOPI_ROOT = Path("/data/qlyu/projects/peptide_author_reproduction_20261014")
-HEMOPI_MODEL_DIR = HEMOPI_ROOT / "peptide_reference_bundle_20261013/external_assets/HemoPI2/extracted/Model"
-HEMOPI_SKLEARN_PY_PATH = str(HEMOPI_ROOT / "runtime_sklearn")
+HEMOPI_ROOT = Path(os.environ.get("PEPGAUGE_HEMOPI_ROOT", str(Path(__file__).resolve().parents[2] / "external_assets" / "HemoPI2")))
+HEMOPI_MODEL_DIR = Path(os.environ.get("PEPGAUGE_HEMOPI_MODEL_DIR", str(HEMOPI_ROOT / "Model")))
+HEMOPI_SKLEARN_PY_PATH = os.environ.get("PEPGAUGE_HEMOPI_SKLEARN_PATH", str(HEMOPI_ROOT / "runtime_sklearn"))
 
 EQUAL_BUDGET_EVALS = 20
 BENCH_SEED = 20261128
@@ -476,7 +476,8 @@ def _patched_load(p, *a, **kw):
     ps = str(p)
     if ps.endswith("_cpu.joblib"):
         ep = pathlib.Path(ps).stem[:-4]
-        alt = pathlib.Path("/data/qlyu/v33_upgrade/models_cpu") / ep / "models_5fold.joblib"
+        models_cpu_root = pathlib.Path(os.environ.get("PEPGAUGE_MODELS_CPU_DIR", str(pathlib.Path({repr(str(svc_script))}).resolve().parents[1] / "models_cpu")))
+        alt = models_cpu_root / ep / "models_5fold.joblib"
         if alt.exists():
             return _orig_load(alt)
     return _orig_load(p, *a, **kw)

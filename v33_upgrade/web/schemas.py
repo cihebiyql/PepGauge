@@ -211,6 +211,8 @@ class AnalogEntry(BaseModel):
     smiles: Optional[str] = None
     sequence: Optional[str] = None
     source: str = "V33 Training Corpus"
+    license_tier: Literal["tier_a_open", "tier_b_attribution", "tier_c_restricted"] = "tier_c_restricted"
+    redistributable: bool = False
 
 
 class EndpointPrediction(BaseModel):
@@ -255,7 +257,7 @@ class EndpointPrediction(BaseModel):
     holdout_ci95: Optional[list[float]] = None
     evidence_grade: Optional[Literal["quantitative", "rank_only", "exploratory_not_recommended"]] = None
     not_recommended_warning: Optional[str] = None
-    v32_cv_score: Optional[float] = None
+    deprecated_legacy_unisolated_v32_cv_score: Optional[float] = None
     v32_cv_note: str = Field(
         default="deprecated_legacy_unclustered_cv (historical reference only; do not use for model selection)",
         description="Explicit methodological provenance tag for legacy v3.2 CV values.",

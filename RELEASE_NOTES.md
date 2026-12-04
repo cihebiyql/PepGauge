@@ -1,5 +1,17 @@
 # Release Notes (`RELEASE_NOTES.md`)
 
+## PepGauge 1.6 — WSI Pre-Submission Hygiene, Legal Guardrails & Clinical URL Closure (2026-12-04)
+- **40-Endpoint UI Consistency & Explicit Track Provenance (`web/static/{i18n.js,index.html,app.js}`, `web/{schemas,adapter}.py`)**:
+  - Eliminated all remaining legacy `47`-endpoint / `22 ESKAPE` / `82327` strings across bilingual ZH/EN UI copy and KPI pre-hydration defaults (`40` active endpoints = `22` core ADMET/PK/safety + `18` antimicrobial selectivity; `51,007` peptides / `81,589` measurements), and corrected competitor descriptions (`pepADMET`, `PeptiVerse`) to avoid mischaracterizing them as sequence-only.
+  - Added explicit top-of-card inference track pills (`Track: Dual-Modality` vs. `Track: SMILES-Only`) and renamed `/predict`'s legacy unclustered score field to `deprecated_legacy_unisolated_v32_cv_score`.
+- **Fail-Closed Tier C `nearest_analogs` API Redaction (`web/adapter.py`, `web/analog_license_tiers.json.gz`, `web/static/app.js`)**:
+  - Added an opaque hash-keyed (`SMI:*`/`SEQMOD:*`) license-tier lookup (`analog_license_tiers.json.gz`, containing zero third-party structures or values) enforcing fail-closed redaction on `POST /api/v1/predict`: verified Tier A/B open sources return structure/observed values with attribution, while all Tier C / non-commercial / GPL / ambiguous / unidentified sources return pointer-only entries (`smiles=null`, `sequence=null`, `observed_value=null`, `observed_display="Pointer only (see upstream source)"`).
+- **100% Record-Level FDA/DailyMed Clinical PK URLs & Route-Split Bioavailability (`expansion_v335/build_public_domain_clinical_index.py`, `web/clinical_percentile_engine.py`)**:
+  - Upgraded the remaining 10 `search.cfm` and 4 generic FDA portal links across the 4 discontinued US FDA peptide products (`Abarelix` NDA021320, `Enfuvirtide` NDA021481, `Nesiritide` NDA020920, `Parathyroid hormone` BLA125511) to verified record-level US FDA Drugs@FDA application archive URLs (`399` exact DailyMed SPL `setid` URLs + `14` exact FDA Drugs@FDA application URLs = `413/413`, **`0` `search.cfm` URLs**).
+  - Split oral vs. subcutaneous bioavailability (`F`) records by route in `clinical_percentiles.json` so `Semaglutide (PO)` (`~1.0%`, Rybelsus) and `Semaglutide (SC)` (`89%`, Ozempic/Wegovy) are never averaged together (`54/54` pytest passing).
+- **Non-Circular Statistical Reporting & Reproducibility Packaging**:
+  - Standardized Fusion-vs-CPU significance reporting to strictly independent `26/33` active ablated regression tasks (paired Wilcoxon `p = 1.58e-4`; `32/41` on SD-normalized MAE, `p_holm = 3.05e-4`), added `THIRD_PARTY_NOTICES.md` and `REPRODUCIBILITY.md`, parameterized all published evaluation scripts, and refreshed `RELEASE_MANIFEST.json`, `DATA_LICENSES.md`, `NOTICE`, `DATA_DICTIONARY.md`, `DATA_USE_NOTICE.md`, and `SHA256SUMS`.
+
 ## Peptide OmniPanel 1.5 / Engine v35.3 — Peptide-Harness (2026-11-28)
 - **Multi-Round Controlled Evolutionary Optimization (`web/peptide_harness.py`, `web/harness_jobs.py`)**:
   - Added **Peptide-Harness** (`POST/GET /api/v1/peptide-harness/jobs`, `GET/DELETE /api/v1/peptide-harness/jobs/{job_id}`, `GET /api/v1/peptide-harness/tiers`, capped sync `POST /api/v1/peptide-harness`) built on top of the live 47-endpoint 4-FM Oracle (`v33_remote`, `0 MiB` GPU VRAM on CPU-only production).

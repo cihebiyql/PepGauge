@@ -10,7 +10,7 @@
  */
 
 import { buildIntervalBarHtml, escapeHtml, renderAdmetRadar, renderBatchRadarOverlay, renderCase17ParityChart } from "./charts.js?v=1.2";
-import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.10";
+import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.11";
 import {
   animateKpiValue,
   initHeroMolecularCanvas,
@@ -1562,7 +1562,12 @@ function renderPredictionResult(data, { keepContext = false } = {}) {
       ? `${ref.zh_name} · ${data.query_name}`
       : `${data.query_name} · ${ref.zh_name}`
     : data.query_name;
-  const trackTag = data.modality_track === "dual_modality" ? "DUAL TRACK" : (data.resolved_type || "SMILES").replace("_", " ").toUpperCase();
+  const trackTag =
+    data.modality_track === "dual_modality"
+      ? "Track: Dual-Modality"
+      : data.modality_track === "smiles_only"
+        ? "Track: SMILES-Only"
+        : `Track: ${(data.modality_track || data.resolved_type || "SMILES").replace("_", " ")}`;
   document.getElementById("res-type-pill").textContent = trackTag;
   document.getElementById("res-mol-subtitle").textContent = ref
     ? ref.drug_class
@@ -1696,7 +1701,11 @@ function renderClinicalEvidence(data) {
   const routeTag = ce.route ? `<span class="mod-badge tone-cobalt" style="font-size:10.5px;">${escapeHtml(ce.route)}</span>` : "";
 
   const extPills = [];
-  if (extLinks.dailymed_search) {
+  if (extLinks.dailymed_spl_url) {
+    extPills.push(`<a href="${escapeHtml(extLinks.dailymed_spl_url)}" target="_blank" rel="noopener noreferrer" class="clin-sig-pill clin-src-link"><span>US FDA DailyMed SPL</span><strong>↗</strong></a>`);
+  } else if (extLinks.fda_drugs_application) {
+    extPills.push(`<a href="${escapeHtml(extLinks.fda_drugs_application)}" target="_blank" rel="noopener noreferrer" class="clin-sig-pill clin-src-link"><span>US FDA Drugs@FDA (${escapeHtml(extLinks.fda_application_number || "Archive")})</span><strong>↗</strong></a>`);
+  } else if (extLinks.dailymed_search) {
     extPills.push(`<a href="${escapeHtml(extLinks.dailymed_search)}" target="_blank" rel="noopener noreferrer" class="clin-sig-pill clin-src-link"><span>US FDA DailyMed SPL</span><strong>↗</strong></a>`);
   }
   if (extLinks.admetatlas_portal) {
@@ -2238,15 +2247,23 @@ function buildEndpointItemHtml(p) {
 
   const analogsHtml = (p.nearest_analogs || [])
     .map((a) => {
-      const cBadge = a.censor_type && a.censor_type !== "exact" ? `<span class="censor-mini">${escapeHtml(a.censor_type)}</span>` : "";
+      const isPtr = a.redistributable === false || a.license_tier === "tier_c_restricted";
+      const cBadge = !isPtr && a.censor_type && a.censor_type !== "exact" ? `<span class="censor-mini">${escapeHtml(a.censor_type)}</span>` : "";
+      const ptrBadge = isPtr
+        ? `<span class="censor-mini" title="Upstream license restricts row-level structure/value redistribution; internal hash ID and Tanimoto similarity only">${escapeHtml(state.lang === "zh" ? "仅来源指针" : "Pointer Only")}</span>`
+        : "";
+      const obsTxt = isPtr
+        ? escapeHtml(state.lang === "zh" ? "仅来源指针（请查阅上游数据库）" : a.observed_display || "Pointer only (see upstream source)")
+        : `${escapeHtml(a.observed_display)} ${escapeHtml(a.unit === "probability" || a.unit === "fraction_bound" ? "" : a.unit)}`;
+      const subTxt = isPtr ? a.source : (a.name !== a.compound_id ? a.name : a.source);
       return `
-      <div class="analog-card">
+      <div class="analog-card${isPtr ? " analog-card-pointer" : ""}">
         <div class="analog-top">
-          <span class="analog-name mono" title="${escapeHtml(a.sequence || a.compound_id)}">${escapeHtml(a.compound_id)}</span>
+          <span class="analog-name mono" title="${escapeHtml(isPtr ? a.compound_id : (a.sequence || a.compound_id))}">${escapeHtml(a.compound_id)}</span>
           <span class="analog-tc">Tc ${a.tanimoto.toFixed(2)}</span>
         </div>
-        <div class="analog-obs">${escapeHtml(a.observed_display)} ${escapeHtml(a.unit === "probability" || a.unit === "fraction_bound" ? "" : a.unit)} ${cBadge}</div>
-        <span class="analog-src" title="${escapeHtml(a.sequence || a.name)}">${escapeHtml(a.name !== a.compound_id ? a.name : a.source)}</span>
+        <div class="analog-obs">${obsTxt} ${cBadge}${ptrBadge}</div>
+        <span class="analog-src" title="${escapeHtml(isPtr ? a.source : (a.sequence || a.name))}">${escapeHtml(subTxt)}</span>
       </div>`;
     })
     .join("");

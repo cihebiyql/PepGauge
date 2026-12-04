@@ -502,7 +502,7 @@
           "value_display": "0.46 mL/min/kg",
           "unit": "mL/min/kg",
           "route": "SC",
-          "source": "NLM DailyMed FDA Prescribing Information"
+          "source": "US FDA Drugs@FDA NDA/BLA Review"
         },
         {
           "name": "Mecasermin",
@@ -556,7 +556,7 @@
           "value_display": "9.2 mL/min/kg",
           "unit": "mL/min/kg",
           "route": "unspecified",
-          "source": "NLM DailyMed FDA Prescribing Information"
+          "source": "US FDA Drugs@FDA NDA/BLA Review"
         },
         {
           "name": "Cyclosporine A",
@@ -958,11 +958,20 @@
       "unit": "fraction [0,1]",
       "linear_unit": "fraction",
       "log10_space": false,
-      "n_reference": 24,
-      "min_compare": 0.0258,
+      "n_reference": 26,
+      "min_compare": 0.010233,
       "median_compare": 0.767,
       "max_compare": 1.0,
       "samples": [
+        {
+          "name": "Semaglutide (PO)",
+          "value": 0.0102333,
+          "compare_value": 0.010233,
+          "value_display": "1.0%",
+          "unit": "fraction",
+          "route": "PO",
+          "source": "NLM DailyMed FDA Prescribing Information"
+        },
         {
           "name": "Desmopressin",
           "value": 0.0258,
@@ -1018,15 +1027,6 @@
           "source": "NLM DailyMed FDA Prescribing Information"
         },
         {
-          "name": "Semaglutide",
-          "value": 0.452071,
-          "compare_value": 0.452071,
-          "value_display": "45.2%",
-          "unit": "fraction",
-          "route": "PO",
-          "source": "NLM DailyMed FDA Prescribing Information"
-        },
-        {
           "name": "Parathyroid hormone",
           "value": 0.53,
           "compare_value": 0.53,
@@ -1054,12 +1054,21 @@
           "source": "NLM DailyMed FDA Prescribing Information"
         },
         {
-          "name": "Salmon Calcitonin",
+          "name": "Salmon Calcitonin (IM)",
           "value": 0.66,
           "compare_value": 0.66,
           "value_display": "66.0%",
           "unit": "fraction",
           "route": "IM",
+          "source": "NLM DailyMed FDA Prescribing Information"
+        },
+        {
+          "name": "Salmon Calcitonin (SC)",
+          "value": 0.71,
+          "compare_value": 0.71,
+          "value_display": "71.0%",
+          "unit": "fraction",
+          "route": "SC",
           "source": "NLM DailyMed FDA Prescribing Information"
         },
         {
@@ -1096,7 +1105,7 @@
           "value_display": "84.3%",
           "unit": "fraction",
           "route": "IV",
-          "source": "NLM DailyMed FDA Prescribing Information"
+          "source": "US FDA Drugs@FDA NDA/BLA Review"
         },
         {
           "name": "Cetrorelix",
@@ -1112,6 +1121,15 @@
           "value": 0.88,
           "compare_value": 0.88,
           "value_display": "88.0%",
+          "unit": "fraction",
+          "route": "SC",
+          "source": "NLM DailyMed FDA Prescribing Information"
+        },
+        {
+          "name": "Semaglutide (SC)",
+          "value": 0.89,
+          "compare_value": 0.89,
+          "value_display": "89.0%",
           "unit": "fraction",
           "route": "SC",
           "source": "NLM DailyMed FDA Prescribing Information"
@@ -2013,7 +2031,7 @@
           "value_display": "92.0%",
           "unit": "fraction_bound",
           "route": "unspecified",
-          "source": "NLM DailyMed FDA Prescribing Information"
+          "source": "US FDA Drugs@FDA NDA/BLA Review"
         },
         {
           "name": "Dalbavancin",
@@ -2242,7 +2260,7 @@
           "value_display": "0.12 L/kg",
           "unit": "L/kg",
           "route": "unspecified",
-          "source": "NLM DailyMed FDA Prescribing Information"
+          "source": "US FDA Drugs@FDA NDA/BLA Review"
         },
         {
           "name": "Teriparatide",
@@ -4396,7 +4414,7 @@
           "value_display": "5.5 L",
           "unit": "L",
           "route": "IV",
-          "source": "NLM DailyMed FDA Prescribing Information"
+          "source": "US FDA Drugs@FDA NDA/BLA Review"
         },
         {
           "name": "Terlipressin",
