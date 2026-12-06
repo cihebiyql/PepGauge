@@ -1273,10 +1273,13 @@ export const AD_LABEL_MAP = {
 };
 
 export function getInitialLang() {
-  const saved = localStorage.getItem("omnipanel_lang");
-  if (saved === "zh" || saved === "en") return saved;
-  const navLang = (navigator.language || "").toLowerCase();
-  return navLang.startsWith("zh") ? "zh" : "en";
+  try {
+    const params = new URLSearchParams(window.location.search || "");
+    const q = (params.get("lang") || "").trim().toLowerCase();
+    if (q === "zh" || q === "zh-cn" || q === "cn") return "zh";
+    if (q === "en" || q === "en-us" || q === "en-gb") return "en";
+  } catch {}
+  return "en";
 }
 
 export function t(lang, key, vars = null) {

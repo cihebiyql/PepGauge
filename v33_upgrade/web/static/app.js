@@ -10,7 +10,7 @@
  */
 
 import { buildIntervalBarHtml, escapeHtml, renderAdmetRadar, renderBatchRadarOverlay, renderCase17ParityChart } from "./charts.js?v=1.32";
-import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.14";
+import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.15";
 import {
   animateKpiValue,
   initHeroMolecularCanvas,
@@ -20,7 +20,7 @@ import {
   renderModTemplateGrid,
   setHeroCanvasPaused,
   syncAdmetSvgStats,
-} from "./visuals.js?v=1.41";
+} from "./visuals.js?v=1.42";
 
 const API_BASE = (() => {
   const p = window.location.pathname || "/";
@@ -482,13 +482,31 @@ function renderAllCase17Charts() {
 }
 
 // ==================== THEME & LANGUAGE ====================
+function syncLangUrlParam(lang) {
+  try {
+    const url = new URL(window.location.href);
+    if (lang === "zh") {
+      url.searchParams.set("lang", "zh");
+    } else {
+      const cur = (url.searchParams.get("lang") || "").trim().toLowerCase();
+      if (cur === "zh" || cur === "zh-cn" || cur === "cn") {
+        url.searchParams.delete("lang");
+      }
+    }
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  } catch {}
+}
+
 function initThemeAndLang() {
   const savedTheme = localStorage.getItem("omnipanel_theme");
   applyTheme(savedTheme === "dark" ? "dark" : "light", false);
-  applyLanguage(state.lang, false);
+  try {
+    localStorage.removeItem("omnipanel_lang");
+  } catch {}
+  applyLanguage(state.lang, false, { syncUrl: false });
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
-    btn.addEventListener("click", () => applyLanguage(btn.dataset.lang, true));
+    btn.addEventListener("click", () => applyLanguage(btn.dataset.lang, true, { syncUrl: true }));
   });
   document.getElementById("btn-theme-toggle")?.addEventListener("click", () => {
     applyTheme(state.theme === "dark" ? "light" : "dark", true);
@@ -519,11 +537,13 @@ function applyTheme(theme, reRenderCharts = true) {
   }
 }
 
-function applyLanguage(lang, reRenderDynamic = true) {
-  state.lang = lang === "en" ? "en" : "zh";
-  localStorage.setItem("omnipanel_lang", state.lang);
+function applyLanguage(lang, reRenderDynamic = true, { syncUrl = false } = {}) {
+  state.lang = lang === "zh" ? "zh" : "en";
+  if (syncUrl) syncLangUrlParam(state.lang);
   document.querySelectorAll(".lang-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.lang === state.lang);
+    const isActive = b.dataset.lang === state.lang;
+    b.classList.toggle("active", isActive);
+    b.setAttribute("aria-pressed", String(isActive));
   });
   applyStaticI18n(state.lang);
 
@@ -609,6 +629,11 @@ function wireNavigation() {
       }
     });
   });
+
+  const initHash = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
+  if (["predict", "opt", "batch", "tasks", "validation", "api", "help"].includes(initHash)) {
+    switchTab(initHash);
+  }
 }
 
 function switchTab(tab) {

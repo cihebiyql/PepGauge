@@ -305,7 +305,8 @@ def test_spa_root_serves_subpath_safe_html_without_internal_codenames():
     # Zero hardcoded stale counts, zero internal codenames, zero institution naming
     for forbidden in ("58,932", "213,800", "V32", "V33", "v33_remote", "中检院", "叶老师", "NIFDC", "Prof. Ye"):
         assert forbidden not in html, f"Found forbidden UI string: {forbidden}"
-    # Bilingual toggle, Dark/Light theme toggle, Tasks Center tab, Return Context Bar & v1.1 visual showcase hooks
+    # English-first default HTML, bilingual toggle (EN / 中文), Dark/Light theme toggle, Tasks Center & v1.1 visual showcase hooks
+    assert '<html lang="en"' in html
     assert 'data-tab="tasks"' in html
     assert 'id="btn-theme-toggle"' in html
     assert 'data-lang="zh"' in html and 'data-lang="en"' in html
@@ -316,9 +317,15 @@ def test_spa_root_serves_subpath_safe_html_without_internal_codenames():
     assert 'id="landing-case17-chart"' in html
     assert 'id="svg-view-toggle"' in html
     assert 'card_semaglutide.png?v=1.1' in html
-    assert '版权归华东理工大学药学院LMMD所有' in html
+    assert 'East China University of Science and Technology (ECUST)' in html
     assert 'data-i18n="footer_copyright"' in html
     assert 'data-i18n="footer_policy"' in html
+
+    # Default language must strictly be English regardless of browser locale (no navigator.language auto-switch)
+    r_i18n = client.get("/static/i18n.js")
+    assert r_i18n.status_code == 200
+    assert "navigator.language" not in r_i18n.text
+    assert 'return "en";' in r_i18n.text
 
 
 def test_v11_scientific_static_assets_served():

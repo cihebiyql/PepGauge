@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,23 +23,23 @@
       </a>
 
       <nav class="main-nav" role="tablist" aria-label="Primary Workspace">
-        <button class="nav-tab active" data-tab="predict" role="tab" aria-selected="true" data-i18n="nav_predict">单分子预测</button>
-        <button class="nav-tab" data-tab="opt" role="tab" aria-selected="false" data-i18n="nav_opt">改构优化</button>
-        <button class="nav-tab" data-tab="batch" role="tab" aria-selected="false" data-i18n="nav_batch">批量与 MPO</button>
+        <button class="nav-tab active" data-tab="predict" role="tab" aria-selected="true" data-i18n="nav_predict">Predict</button>
+        <button class="nav-tab" data-tab="opt" role="tab" aria-selected="false" data-i18n="nav_opt">PeptideOpt</button>
+        <button class="nav-tab" data-tab="batch" role="tab" aria-selected="false" data-i18n="nav_batch">Batch &amp; MPO</button>
         <button class="nav-tab" data-tab="tasks" role="tab" aria-selected="false">
-          <span data-i18n="nav_tasks">任务中心</span>
+          <span data-i18n="nav_tasks">Tasks</span>
           <span id="nav-tasks-badge" class="nav-badge hidden">0</span>
         </button>
-        <button class="nav-tab" data-tab="validation" role="tab" aria-selected="false" data-i18n="nav_validation">端点与验证</button>
-        <button class="nav-tab" data-tab="api" role="tab" aria-selected="false" data-i18n="nav_api">接口文档</button>
+        <button class="nav-tab" data-tab="validation" role="tab" aria-selected="false" data-i18n="nav_validation">Endpoints &amp; Validation</button>
+        <button class="nav-tab" data-tab="api" role="tab" aria-selected="false" data-i18n="nav_api">API Docs</button>
         <button class="nav-tab" data-tab="help" role="tab" aria-selected="false" data-i18n="nav_help">Help / Tutorial</button>
       </nav>
 
       <div class="topbar-meta">
-        <!-- Bilingual Toggle (中文 / EN) -->
+        <!-- Bilingual Toggle (EN / 中文) -->
         <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" class="lang-btn" data-lang="zh">中</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
         </div>
 
         <!-- Light / Dark Mode Toggle -->
@@ -53,10 +53,10 @@
           </svg>
         </button>
 
-        <span class="pill-ruo" data-i18n="ruo_pill" data-i18n-title="ruo_title">仅限科研</span>
+        <span class="pill-ruo" data-i18n="ruo_pill" data-i18n-title="ruo_title">Research Use Only</span>
         <span class="status-pill" id="backend-status">
           <span class="status-dot"></span>
-          <span class="status-text" data-i18n="status_connecting">连接中…</span>
+          <span class="status-text" data-i18n="status_connecting">Connecting…</span>
         </span>
       </div>
     </div>
@@ -72,7 +72,7 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span id="ctx-back-label" data-i18n="ctx_back_task">返回任务结果</span>
+            <span id="ctx-back-label" data-i18n="ctx_back_task">Back to Task Results</span>
           </button>
           <span class="ctx-divider"></span>
           <span class="ctx-task-chip" id="ctx-task-title">—</span>
@@ -82,13 +82,13 @@
           <select id="ctx-mol-jump" class="select-sm ctx-jump-select" aria-label="Jump to compound in batch"></select>
           <div class="ctx-nav-btns">
             <button type="button" id="btn-ctx-prev" class="btn-ghost btn-sm" title="←">
-              ‹ <span data-i18n="ctx_prev">上一个</span>
+              ‹ <span data-i18n="ctx_prev">Previous</span>
             </button>
             <button type="button" id="btn-ctx-next" class="btn-ghost btn-sm" title="→">
-              <span data-i18n="ctx_next">下一个</span> ›
+              <span data-i18n="ctx_next">Next</span> ›
             </button>
           </div>
-          <span class="ctx-shortcut-hint" data-i18n="ctx_shortcut_hint">快捷键：← / → 切换分子 · Esc 返回列表</span>
+          <span class="ctx-shortcut-hint" data-i18n="ctx_shortcut_hint">Shortcuts: ← / → switch compound · Esc return to list</span>
         </div>
       </div>
 
@@ -99,9 +99,9 @@
 
         <div class="hero-content-layer">
           <div class="hero-intro">
-            <div class="hero-eyebrow" data-i18n="hero_eyebrow">华东理工大学药学院 LMMD · 学术开放多肽预测服务器</div>
-            <h1 class="hero-title"><span class="hero-brand-serif">PepGauge</span><span class="hero-title-sub" data-i18n="hero_title_zh">多肽证据分级 ADMET、抗菌选择性与重设计平台</span></h1>
-            <p class="hero-sub" data-i18n="hero_sub">覆盖标准 20-AA 序列、大环肽与化学修饰多肽 — 一次计算输出 40 项证据分级端点、80%/90% 适用域分层置信区间、精确 Tanimoto 适用域与 US FDA 公开药代参照。</p>
+            <div class="hero-eyebrow" data-i18n="hero_eyebrow">ECUST LMMD · ACADEMIC PEPTIDE WEB SERVER</div>
+            <h1 class="hero-title"><span class="hero-brand-serif">PepGauge</span><span class="hero-title-sub" data-i18n="hero_title_zh">Evidence-Graded Peptide ADMET, Selectivity &amp; Redesign</span></h1>
+            <p class="hero-sub" data-i18n="hero_sub">Canonical 20-AA sequences, cyclic macrocycles, and lipidated peptides — 40 evidence-graded endpoints with 80%/90% AD-stratified conformal intervals, exact Tanimoto applicability domain, and US FDA clinical PK references.</p>
           </div>
 
           <div class="query-bar-wrap">
@@ -117,12 +117,12 @@
                 id="smart-query-input"
                 class="smart-input"
                 data-i18n-ph="query_placeholder"
-                placeholder="输入多肽药物名称（司美格鲁肽 / Cyclosporine A）、20AA 序列或 SMILES…"
+                placeholder="Enter peptide drug name (Semaglutide, Cyclosporine A), 20-AA sequence, or SMILES…"
                 aria-label="Peptide drug name, sequence, or SMILES"
               />
               <span id="detected-type-chip" class="detect-chip hidden">Auto</span>
               <button type="submit" id="btn-predict" class="btn-primary btn-predict">
-                <span class="btn-label" data-i18n="btn_predict">开始预测</span>
+                <span class="btn-label" data-i18n="btn_predict">Predict</span>
                 <span class="btn-spinner hidden" aria-hidden="true"></span>
               </button>
             </form>
@@ -132,20 +132,20 @@
 
             <!-- Compact action buttons visible in results mode -->
             <div id="compact-actions" class="compact-actions hidden">
-              <button type="button" class="btn-ghost btn-sm" id="btn-export-csv" data-i18n="btn_csv">导出 CSV</button>
-              <button type="button" class="btn-ghost btn-sm" id="btn-export-json" data-i18n="btn_json">导出 JSON</button>
-              <button type="button" class="btn-ghost btn-sm" id="btn-print-report" data-i18n="btn_print">打印报告</button>
+              <button type="button" class="btn-ghost btn-sm" id="btn-export-csv" data-i18n="btn_csv">CSV</button>
+              <button type="button" class="btn-ghost btn-sm" id="btn-export-json" data-i18n="btn_json">JSON</button>
+              <button type="button" class="btn-ghost btn-sm" id="btn-print-report" data-i18n="btn_print">Print</button>
             </div>
           </div>
 
           <!-- Single-Row Compact Pill Examples + Curated Library + Mod Template Helper + Advanced Options -->
           <div class="examples-row">
             <div class="examples-pills" id="example-pills">
-              <span class="examples-label" data-i18n="examples_label">快捷示例：</span>
+              <span class="examples-label" data-i18n="examples_label">Examples:</span>
             </div>
             <div class="examples-actions">
               <button type="button" id="btn-toggle-exlib" class="btn-exlib-toggle" aria-expanded="false">
-                <span id="exlib-btn-label" data-i18n="exlib_btn_default">全部 25 个示例</span>
+                <span id="exlib-btn-label" data-i18n="exlib_btn_default">All 25 Examples</span>
                 <span class="exlib-chevron">▾</span>
               </button>
               <button type="button" id="btn-toggle-modhelper" class="btn-link-subtle" aria-expanded="false">
@@ -153,13 +153,13 @@
                   <polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/>
                   <circle cx="12" cy="12" r="2.5"/>
                 </svg>
-                <span data-i18n="btn_mod_helper">修饰模板</span>
+                <span data-i18n="btn_mod_helper">Mod Templates</span>
               </button>
               <button type="button" id="btn-toggle-advanced" class="btn-link-subtle" aria-expanded="false">
                 <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" stroke-linecap="round"/>
                 </svg>
-                <span data-i18n="btn_advanced">高级设置</span>
+                <span data-i18n="btn_advanced">Advanced</span>
               </button>
             </div>
           </div>
@@ -168,8 +168,8 @@
           <div id="mod-template-panel" class="mod-template-panel hidden">
             <div class="exlib-head">
               <div>
-                <strong data-i18n="mod_helper_title">快速修饰模板助手</strong>
-                <span class="exlib-sub" data-i18n="mod_helper_sub">一键填入代表性修饰骨架（长效脂化 / 大环 N-甲基化 / 二硫键 / 棘白菌素 / 抗菌螺旋）</span>
+                <strong data-i18n="mod_helper_title">Quick Modification Template Helper</strong>
+                <span class="exlib-sub" data-i18n="mod_helper_sub">Insert representative peptide scaffolds (fatty-diacid, N-methyl macrocycle, disulfide, echinocandin, or AMP)</span>
               </div>
               <button type="button" id="btn-close-modhelper" class="icon-btn" aria-label="Close template helper">✕</button>
             </div>
@@ -180,8 +180,8 @@
           <div id="example-library-panel" class="example-library-panel hidden">
             <div class="exlib-head">
               <div>
-                <strong data-i18n="exlib_title">精选临床与研究多肽示例库</strong>
-                <span class="exlib-sub" data-i18n="exlib_sub">17 个经典临床多肽案例 · 棘白菌素类环肽全家族 (4) · 经典抗菌肽序列 (5)</span>
+                <strong data-i18n="exlib_title">Curated Clinical &amp; Research Peptide Library</strong>
+                <span class="exlib-sub" data-i18n="exlib_sub">17 Classic Clinical Cases · Complete Echinocandin Class (4) · Canonical AMPs (5)</span>
               </div>
               <button type="button" id="btn-close-exlib" class="icon-btn" aria-label="Close examples library">✕</button>
             </div>
@@ -192,36 +192,36 @@
           <div id="advanced-panel" class="advanced-panel hidden">
             <div class="adv-grid">
               <div class="adv-field">
-                <label for="adv-sequence" data-i18n="adv_seq_label">指定天然序列（20 种标准氨基酸）</label>
-                <textarea id="adv-sequence" rows="2" data-i18n-ph="adv_seq_ph" placeholder="可选 — 例如 HISEAVKIFGCKWKENWKWNSNC"></textarea>
+                <label for="adv-sequence" data-i18n="adv_seq_label">Explicit Sequence (20 Standard AA)</label>
+                <textarea id="adv-sequence" rows="2" data-i18n-ph="adv_seq_ph" placeholder="Optional — e.g. HISEAVKIFGCKWKENWKWNSNC"></textarea>
               </div>
               <div class="adv-field">
-                <label for="adv-smiles" data-i18n="adv_smi_label">指定共价结构 SMILES</label>
-                <textarea id="adv-smiles" rows="2" data-i18n-ph="adv_smi_ph" placeholder="可选 — 环肽或脂化修饰多肽推荐提供 SMILES"></textarea>
+                <label for="adv-smiles" data-i18n="adv_smi_label">Explicit Covalent SMILES</label>
+                <textarea id="adv-smiles" rows="2" data-i18n-ph="adv_smi_ph" placeholder="Optional — recommended for cyclic, disulfide, or lipidated peptides"></textarea>
               </div>
               <div class="adv-field adv-conditions">
-                <label data-i18n="adv_cond_label">实验条件与预测范围</label>
+                <label data-i18n="adv_cond_label">Assay Conditions &amp; Scope</label>
                 <div class="cond-row">
-                  <span class="cond-label" data-i18n="adv_rbc">红细胞物种</span>
+                  <span class="cond-label" data-i18n="adv_rbc">RBC Species</span>
                   <div class="seg-group" id="rbc-species-group">
-                    <button type="button" class="seg-btn active" data-val="human" data-i18n="rbc_human">人源</button>
-                    <button type="button" class="seg-btn" data-val="horse" data-i18n="rbc_horse">马源</button>
-                    <button type="button" class="seg-btn" data-val="mouse" data-i18n="rbc_mouse">鼠源</button>
+                    <button type="button" class="seg-btn active" data-val="human" data-i18n="rbc_human">Human</button>
+                    <button type="button" class="seg-btn" data-val="horse" data-i18n="rbc_horse">Horse</button>
+                    <button type="button" class="seg-btn" data-val="mouse" data-i18n="rbc_mouse">Mouse</button>
                   </div>
                 </div>
                 <div class="cond-row">
-                  <span class="cond-label" data-i18n="adv_pk_ctx">药代给药场景</span>
+                  <span class="cond-label" data-i18n="adv_pk_ctx">PK Context</span>
                   <select id="pk-context-select" class="select-sm">
-                    <option value="human_plasma" data-i18n="pk_human_plasma">人血浆 (IV)</option>
-                    <option value="human_sc" data-i18n="pk_human_sc">人皮下注射 (SC)</option>
-                    <option value="human_po" data-i18n="pk_human_po">人口服 (PO)</option>
-                    <option value="rat_iv" data-i18n="pk_rat_iv">大鼠 (IV)</option>
-                    <option value="mouse_sc" data-i18n="pk_mouse_sc">小鼠 (SC)</option>
+                    <option value="human_plasma" data-i18n="pk_human_plasma">Human Plasma (IV)</option>
+                    <option value="human_sc" data-i18n="pk_human_sc">Human Subcutaneous (SC)</option>
+                    <option value="human_po" data-i18n="pk_human_po">Human Oral (PO)</option>
+                    <option value="rat_iv" data-i18n="pk_rat_iv">Rat IV</option>
+                    <option value="mouse_sc" data-i18n="pk_mouse_sc">Mouse SC</option>
                   </select>
                 </div>
                 <label class="checkbox-inline">
                   <input type="checkbox" id="toggle-tier2-req" checked />
-                  <span id="adv-tier2-label" data-i18n="adv_tier2_default">包含 Tier 2 抗菌、杀菌与抗生物膜端点</span>
+                  <span id="adv-tier2-label" data-i18n="adv_tier2_default">Include Tier-2 Antimicrobial, Bactericidal &amp; Biofilm Endpoints</span>
                 </label>
               </div>
             </div>
@@ -233,22 +233,22 @@
           <div class="kpi-ribbon hero-kpi-ribbon">
             <div class="kpi-item">
               <span class="kpi-val" id="kpi-compounds" data-count-target="51007">51,007</span>
-              <span class="kpi-lbl" data-i18n="kpi_compounds">标准化多肽</span>
+              <span class="kpi-lbl" data-i18n="kpi_compounds">Curated Peptides</span>
             </div>
             <div class="kpi-divider"></div>
             <div class="kpi-item">
               <span class="kpi-val" id="kpi-ep-count" data-count-target="40">40</span>
-              <span class="kpi-lbl" id="kpi-ep-lbl" data-i18n="kpi_ep_default">全端点模型</span>
+              <span class="kpi-lbl" id="kpi-ep-lbl" data-i18n="kpi_ep_default">Unified Endpoints</span>
             </div>
             <div class="kpi-divider"></div>
             <div class="kpi-item">
               <span class="kpi-val" id="kpi-records" data-count-target="81589">81,589</span>
-              <span class="kpi-lbl" id="kpi-records-lbl" data-i18n="kpi_records_default">实验记录</span>
+              <span class="kpi-lbl" id="kpi-records-lbl" data-i18n="kpi_records_default">Curated Records</span>
             </div>
             <div class="kpi-divider"></div>
             <div class="kpi-item">
               <span class="kpi-val" id="kpi-uq" data-count-target="80" data-count-suffix="%">80%</span>
-              <span class="kpi-lbl" data-i18n="kpi_uq">AD 分层经验区间 · Tanimoto AD</span>
+              <span class="kpi-lbl" data-i18n="kpi_uq">AD Empirical UQ · Tanimoto AD</span>
             </div>
           </div>
         </div>
@@ -262,9 +262,9 @@
           <div class="landing-sec-head">
             <div>
               <span class="landing-kicker" data-i18n="sec_modalities_kicker">REPRESENTATIVE MODALITIES</span>
-              <h2 class="landing-sec-title" data-i18n="sec_modalities_title">代表性临床多肽模态与一键实时预测</h2>
+              <h2 class="landing-sec-title" data-i18n="sec_modalities_title">Representative Clinical Peptide Modalities</h2>
             </div>
-            <span class="landing-sec-sub" data-i18n="sec_modalities_sub">点击任意化学结构图版，运行完整 40 端点预测与二维修饰高亮</span>
+            <span class="landing-sec-sub" data-i18n="sec_modalities_sub">Select any chemical structure plate to run full 40-endpoint profiling and 2D motif attribution</span>
           </div>
 
           <div class="modality-grid">
@@ -273,10 +273,10 @@
                 <img src="static/assets/card_semaglutide.png?v=1.12" alt="Semaglutide 2D chemical structure highlighting C18 fatty diacid side chain" width="960" height="600" loading="eager" />
               </div>
               <div class="modality-body">
-                <span class="modality-meta-tag tone-amber" data-i18n="mc1_pill">T½ 120–168 h · C18 脂化</span>
-                <h3 data-i18n="mc1_title">司美格鲁肽 · Semaglutide</h3>
-                <p data-i18n="mc1_sub">C18 脂肪二酸 · 白蛋白长效锚定</p>
-                <span class="modality-cta" data-i18n="mod_card_run">运行 40 端点 →</span>
+                <span class="modality-meta-tag tone-amber" data-i18n="mc1_pill">T½ 120–168 h · C18 Diacid</span>
+                <h3 data-i18n="mc1_title">Semaglutide</h3>
+                <p data-i18n="mc1_sub">C18 Fatty Diacid · Albumin Binding</p>
+                <span class="modality-cta" data-i18n="mod_card_run">Run 40 EPs →</span>
               </div>
             </article>
 
@@ -285,10 +285,10 @@
                 <img src="static/assets/card_cyclosporine.png?v=1.12" alt="Cyclosporine A 2D macrocycle structure highlighting N-methylated amides" width="960" height="600" loading="eager" />
               </div>
               <div class="modality-body">
-                <span class="modality-meta-tag tone-cobalt" data-i18n="mc2_pill">33-Atom 大环</span>
-                <h3 data-i18n="mc2_title">环孢素 A · Cyclosporine A</h3>
-                <p data-i18n="mc2_sub">7× N-甲基化 · 跨磷脂膜渗透</p>
-                <span class="modality-cta" data-i18n="mod_card_run">运行 40 端点 →</span>
+                <span class="modality-meta-tag tone-cobalt" data-i18n="mc2_pill">33-Atom Ring</span>
+                <h3 data-i18n="mc2_title">Cyclosporine A</h3>
+                <p data-i18n="mc2_sub">7× N-Methyl · Membrane Traversal</p>
+                <span class="modality-cta" data-i18n="mod_card_run">Run 40 EPs →</span>
               </div>
             </article>
 
@@ -297,10 +297,10 @@
                 <img src="static/assets/card_micafungin.png?v=1.12" alt="Micafungin echinocandin 2D structure highlighting aromatic lipid tail" width="960" height="600" loading="eager" />
               </div>
               <div class="modality-body">
-                <span class="modality-meta-tag tone-emerald" data-i18n="mc3_pill">抗真菌脂环肽</span>
-                <h3 data-i18n="mc3_title">米卡芬净 · Micafungin</h3>
-                <p data-i18n="mc3_sub">棘白菌素 · 靶向真菌细胞壁</p>
-                <span class="modality-cta" data-i18n="mod_card_run">运行 40 端点 →</span>
+                <span class="modality-meta-tag tone-emerald" data-i18n="mc3_pill">Echinocandin</span>
+                <h3 data-i18n="mc3_title">Micafungin</h3>
+                <p data-i18n="mc3_sub">Cyclic Lipopeptide · Fungal Barrier</p>
+                <span class="modality-cta" data-i18n="mod_card_run">Run 40 EPs →</span>
               </div>
             </article>
 
@@ -309,10 +309,10 @@
                 <img src="static/assets/card_magainin.png?v=1.12" alt="Magainin 2 Schiffer-Edmundson amphipathic alpha-helical wheel projection" width="960" height="600" loading="eager" />
               </div>
               <div class="modality-body">
-                <span class="modality-meta-tag tone-teal" data-i18n="mc4_pill">18 ESKAPE 端点</span>
-                <h3 data-i18n="mc4_title">爪蟾抗菌肽 · Magainin 2</h3>
-                <p data-i18n="mc4_sub">两亲 α-螺旋 · 扰动细菌外膜</p>
-                <span class="modality-cta" data-i18n="mod_card_run">运行 40 端点 →</span>
+                <span class="modality-meta-tag tone-teal" data-i18n="mc4_pill">18 ESKAPE EPs</span>
+                <h3 data-i18n="mc4_title">Magainin 2</h3>
+                <p data-i18n="mc4_sub">Amphipathic α-Helix · Bacterial Pore</p>
+                <span class="modality-cta" data-i18n="mod_card_run">Run 40 EPs →</span>
               </div>
             </article>
           </div>
@@ -322,10 +322,10 @@
         <section class="landing-section reveal-on-scroll" id="admet-explorer-section">
           <div class="landing-sec-head">
             <div>
-              <span class="landing-kicker" data-i18n="sec_admet_kicker">PHYSIOLOGICAL BARRIERS & SPECTRUM</span>
-              <h2 class="landing-sec-title" data-i18n="sec_admet_title">人体 ADMET 屏障与 ESKAPE 抗菌图谱</h2>
+              <span class="landing-kicker" data-i18n="sec_admet_kicker">PHYSIOLOGICAL BARRIERS &amp; SPECTRUM</span>
+              <h2 class="landing-sec-title" data-i18n="sec_admet_title">Human ADMET Barriers &amp; ESKAPE Spectrum Explorer</h2>
             </div>
-            <span class="landing-sec-sub" data-i18n="sec_admet_sub">悬停或点击 6 大生理节点，实时查看对应端点与 20% 独立留出集精度</span>
+            <span class="landing-sec-sub" data-i18n="sec_admet_sub">Hover or click the 6 physiological hotspots to inspect audited 20% holdout accuracy and launch live samples</span>
           </div>
 
           <div class="admet-explorer-grid card">
@@ -338,10 +338,10 @@
         <section class="landing-section reveal-on-scroll" id="arch-benchmark-section">
           <div class="landing-sec-head">
             <div>
-              <span class="landing-kicker" data-i18n="sec_arch_kicker">ARCHITECTURE & CLINICAL BENCHMARK</span>
-              <h2 class="landing-sec-title" data-i18n="sec_arch_title">4 基座模型超集成架构与 17 临床药实证</h2>
+              <span class="landing-kicker" data-i18n="sec_arch_kicker">ARCHITECTURE &amp; CLINICAL BENCHMARK</span>
+              <h2 class="landing-sec-title" data-i18n="sec_arch_title">4-FM Super-Ensemble Pipeline &amp; 17-Case Clinical Parity</h2>
             </div>
-            <span class="landing-sec-sub" data-i18n="sec_arch_sub">严格零泄漏分组交叉验证 · 16 临床多肽纯 ML 半衰期 Spearman 0.894（LODO 叠加 MAE 0.308）· 0/17 溶血误报</span>
+            <span class="landing-sec-sub" data-i18n="sec_arch_sub">Strict zero-leakage grouped CV · 16 Clinical Cases Pure-ML T½ Spearman 0.894 · 0/17 Hemolysis P&gt;0.5</span>
           </div>
 
           <div class="card arch-flow-card">
@@ -353,40 +353,40 @@
               <div class="c17-chart-col">
                 <div class="c17-chart-bar">
                   <div class="seg-group" id="landing-c17-mode-group">
-                    <button type="button" class="seg-btn active" data-c17mode="hybrid" data-i18n="c17_mode_hybrid">纯 ML + 脂化锚定</button>
-                    <button type="button" class="seg-btn" data-c17mode="pure" data-i18n="c17_mode_pure">纯机器学习路线</button>
+                    <button type="button" class="seg-btn active" data-c17mode="hybrid" data-i18n="c17_mode_hybrid">Pure-ML + True LODO Overlay</button>
+                    <button type="button" class="seg-btn" data-c17mode="pure" data-i18n="c17_mode_pure">Pure-ML Route-Matched</button>
                   </div>
                   <div class="c17-legend-inline">
-                    <span class="c17-leg-item"><i class="c17-leg-dot dot-lip"></i><span data-i18n="c17_legend_lip">长效脂化 (5)</span></span>
-                    <span class="c17-leg-item"><i class="c17-leg-dot dot-cyc"></i><span data-i18n="c17_legend_cyc">环肽 / 二硫键 (6)</span></span>
-                    <span class="c17-leg-item"><i class="c17-leg-dot dot-lin"></i><span data-i18n="c17_legend_lin">线性临床肽 (5)</span></span>
+                    <span class="c17-leg-item"><i class="c17-leg-dot dot-lip"></i><span data-i18n="c17_legend_lip">Lipidated (5)</span></span>
+                    <span class="c17-leg-item"><i class="c17-leg-dot dot-cyc"></i><span data-i18n="c17_legend_cyc">Cyclic / S–S (6)</span></span>
+                    <span class="c17-leg-item"><i class="c17-leg-dot dot-lin"></i><span data-i18n="c17_legend_lin">Linear Clinical (5)</span></span>
                   </div>
                 </div>
                 <div id="landing-case17-chart" class="c17-chart-stage"></div>
-                <div id="landing-case17-readout" class="c17-readout" data-i18n="c17_click_hint">悬停查看药物实测与预测对比，点击任意数据点直接运行实时预测</div>
+                <div id="landing-case17-readout" class="c17-readout" data-i18n="c17_click_hint">Hover any point to inspect FDA vs predicted T½; click to run live 40-endpoint profiling</div>
               </div>
 
               <div class="c17-stats-col">
                 <div class="c17-kpi-stack" id="landing-c17-kpis">
                   <div class="c17-mini-kpi">
-                    <span class="c17-mini-lbl" data-i18n="c17_kpi_rho">16 药纯 ML Spearman</span>
+                    <span class="c17-mini-lbl" data-i18n="c17_kpi_rho">16-Drug Pure-ML Spearman</span>
                     <strong class="c17-mini-val" id="lc17-rho">0.894</strong>
                   </div>
                   <div class="c17-mini-kpi">
-                    <span class="c17-mini-lbl" data-i18n="c17_kpi_r2">纯 ML 对数 R²</span>
+                    <span class="c17-mini-lbl" data-i18n="c17_kpi_r2">Pure-ML Log₁₀ R²</span>
                     <strong class="c17-mini-val" id="lc17-r2">0.771</strong>
                   </div>
                   <div class="c17-mini-kpi">
-                    <span class="c17-mini-lbl" data-i18n="c17_kpi_mae">纯 ML MAE (log₁₀ h)</span>
+                    <span class="c17-mini-lbl" data-i18n="c17_kpi_mae">Pure-ML MAE (log₁₀ h)</span>
                     <strong class="c17-mini-val" id="lc17-mae">0.319</strong>
                   </div>
                   <div class="c17-mini-kpi">
-                    <span class="c17-mini-lbl" data-i18n="c17_kpi_fp">临床药溶血概率 >0.5</span>
+                    <span class="c17-mini-lbl" data-i18n="c17_kpi_fp">Clinical Hemolysis P&gt;0.5</span>
                     <strong class="c17-mini-val" id="lc17-fp" style="color:var(--emerald)">0 / 17</strong>
                   </div>
                 </div>
                 <button type="button" class="btn-ghost btn-sm c17-goto-val" id="btn-landing-goto-val">
-                  <span data-i18n="nav_validation">端点与验证</span> →
+                  <span data-i18n="nav_validation">Endpoints &amp; Validation</span> →
                 </button>
               </div>
             </div>
@@ -400,14 +400,14 @@
           <div class="card structure-card">
             <div class="card-head">
               <div>
-                <h2 class="card-title" data-i18n="card_2d_title">二维结构与修饰高亮</h2>
+                <h2 class="card-title" data-i18n="card_2d_title">2D Structure &amp; Motifs</h2>
                 <span class="card-sub" id="svg-meta-caption">RDKit rdMolDraw2D</span>
               </div>
               <div class="card-actions">
                 <!-- Plan B Future-Proof Hook: Motif Highlights <-> Atom Attribution Heatmap -->
                 <div class="seg-group svg-view-toggle" id="svg-view-toggle" role="group" aria-label="2D Structure Overlay Mode">
-                  <button type="button" class="seg-btn active" data-svg-mode="motifs" data-i18n="svg_tab_motifs">修饰高亮</button>
-                  <button type="button" class="seg-btn" id="btn-svg-attr" data-svg-mode="attribution" disabled data-i18n="svg_tab_attr" data-i18n-title="svg_attr_pending">原子归因热图</button>
+                  <button type="button" class="seg-btn active" data-svg-mode="motifs" data-i18n="svg_tab_motifs">Motif Highlights</button>
+                  <button type="button" class="seg-btn" id="btn-svg-attr" data-svg-mode="attribution" disabled data-i18n="svg_tab_attr" data-i18n-title="svg_attr_pending">Atom Attribution</button>
                 </div>
                 <button type="button" class="icon-btn" id="btn-zoom-svg" data-i18n-title="btn_zoom_svg" title="Zoom">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -444,13 +444,13 @@
           <div class="card radar-card">
             <div class="card-head">
               <div>
-                <h2 class="card-title" data-i18n="card_radar_title">ADMET 六维雷达画像</h2>
-                <span class="card-sub" data-i18n="card_radar_sub">6 项综合成药性平衡评分（0–100）</span>
+                <h2 class="card-title" data-i18n="card_radar_title">ADMET Profile Radar</h2>
+                <span class="card-sub" data-i18n="card_radar_sub">6-Axis Favorable Balance (0–100)</span>
               </div>
               <span class="runtime-chip mono" id="res-runtime-chip">— ms</span>
             </div>
             <div class="radar-stage" id="res-radar-stage"></div>
-            <div class="radar-readout" id="res-radar-readout" data-i18n="radar_hover_hint">鼠标悬停雷达顶点查看各维度详细得分。</div>
+            <div class="radar-readout" id="res-radar-readout" data-i18n="radar_hover_hint">Hover any axis vertex to inspect metric balance.</div>
           </div>
         </div>
 
@@ -460,21 +460,21 @@
         <div class="dashboard-toolbar">
           <div class="tier-tabs" role="tablist">
             <button type="button" class="tier-tab active" data-tier="1" id="tab-tier-1">
-              <span data-i18n="tier1_tab">核心 ADMET 与药代</span> <span class="count-pill" id="count-tier-1">0</span>
+              <span data-i18n="tier1_tab">Core ADMET &amp; PK</span> <span class="count-pill" id="count-tier-1">0</span>
             </button>
             <button type="button" class="tier-tab" data-tier="2" id="tab-tier-2">
-              <span data-i18n="tier2_tab">抗菌、杀菌与抗生物膜</span> <span class="count-pill" id="count-tier-2">0</span>
+              <span data-i18n="tier2_tab">Antimicrobial &amp; Biofilm</span> <span class="count-pill" id="count-tier-2">0</span>
             </button>
           </div>
 
           <div class="toolbar-filters">
             <div class="ad-filter-group" id="ad-filter-group">
-              <button type="button" class="filter-chip active" data-ad="all" data-i18n="filter_all">全部</button>
-              <button type="button" class="filter-chip" data-ad="in_domain" data-i18n="filter_in_domain">适用域内</button>
-              <button type="button" class="filter-chip" data-ad="borderline" data-i18n="filter_borderline">边界区域</button>
-              <button type="button" class="filter-chip" data-ad="ood" data-i18n="filter_ood">适用域外</button>
+              <button type="button" class="filter-chip active" data-ad="all" data-i18n="filter_all">All</button>
+              <button type="button" class="filter-chip" data-ad="in_domain" data-i18n="filter_in_domain">In-Domain</button>
+              <button type="button" class="filter-chip" data-ad="borderline" data-i18n="filter_borderline">Borderline</button>
+              <button type="button" class="filter-chip" data-ad="ood" data-i18n="filter_ood">OOD</button>
             </div>
-            <input type="search" id="endpoint-search" class="search-sm" data-i18n-ph="filter_ep_ph" placeholder="搜索端点名称…" />
+            <input type="search" id="endpoint-search" class="search-sm" data-i18n-ph="filter_ep_ph" placeholder="Filter endpoints…" />
           </div>
         </div>
 
@@ -487,24 +487,24 @@
     <section id="view-opt" class="view-section">
       <div class="section-header">
         <div>
-          <h1 class="page-title" data-i18n="opt_title">PeptideOpt 多目标多肽改构优化工作台</h1>
-          <p class="page-sub" data-i18n="opt_sub"></p>
+          <h1 class="page-title" data-i18n="opt_title">PeptideOpt Multi-Objective Optimization Workbench</h1>
+          <p class="page-sub" data-i18n="opt_sub">Generate RDKit-sanitized peptide variants (Ala scan, point mutations, N-methylation, cyclization, C16/C18 lipidation), visualize the Objective X vs Y Pareto frontier, and load any variant into the full 40-endpoint panel.</p>
         </div>
       </div>
 
       <div class="card opt-config-card">
         <div class="opt-mode-bar" role="tablist" aria-label="Optimization Mode">
-          <button type="button" class="opt-mode-btn active" data-opt-mode="single" role="tab" aria-selected="true" data-i18n="opt_mode_single">单轮改构扫描 (PeptideOpt)</button>
-          <button type="button" class="opt-mode-btn" data-opt-mode="harness" role="tab" aria-selected="false" data-i18n="opt_mode_harness">多轮受控演化 (Peptide-Harness)</button>
-          <span class="opt-mode-badge" id="opt-mode-desc" data-i18n="opt_mode_single_desc">单步快速枚举并绘制 2D Pareto 前沿</span>
+          <button type="button" class="opt-mode-btn active" data-opt-mode="single" role="tab" aria-selected="true" data-i18n="opt_mode_single">Single-Round Scan (PeptideOpt)</button>
+          <button type="button" class="opt-mode-btn" data-opt-mode="harness" role="tab" aria-selected="false" data-i18n="opt_mode_harness">Multi-Round Harness (Controlled Evolution)</button>
+          <span class="opt-mode-badge" id="opt-mode-desc" data-i18n="opt_mode_single_desc">Fast single-step enumeration with 2D Pareto frontier</span>
         </div>
 
         <div class="opt-input-row">
           <div class="opt-input-col">
-            <label class="field-label" for="opt-query-input" data-i18n="opt_input_lbl">母体多肽（药物名 / 20AA 序列 / SMILES）</label>
-            <input type="text" id="opt-query-input" class="text-input-sm opt-query-input" data-i18n-ph="opt_input_ph" placeholder="输入药物名（如 Octreotide）、20AA 序列或共价 SMILES…" value="Octreotide" />
+            <label class="field-label" for="opt-query-input" data-i18n="opt_input_lbl">Parent Peptide (Drug Name / 20-AA Sequence / SMILES)</label>
+            <input type="text" id="opt-query-input" class="text-input-sm opt-query-input" data-i18n-ph="opt_input_ph" placeholder="Enter drug name (e.g. Octreotide), 20-AA sequence, or covalent SMILES…" value="Octreotide" />
             <div class="opt-quick-row">
-              <span class="examples-label" data-i18n="opt_quick_lbl">快捷母体：</span>
+              <span class="examples-label" data-i18n="opt_quick_lbl">Quick Parents:</span>
               <button type="button" class="example-pill opt-quick-btn" data-opt-q="Octreotide">Octreotide <span class="pill-tag">S–S</span></button>
               <button type="button" class="example-pill opt-quick-btn" data-opt-q="Cyclosporine A">Cyclosporine A <span class="pill-tag">Cyclic</span></button>
               <button type="button" class="example-pill opt-quick-btn" data-opt-q="Liraglutide">Liraglutide <span class="pill-tag">GLP-1</span></button>
@@ -514,22 +514,22 @@
 
           <div class="opt-obj-col">
             <div class="opt-obj-box">
-              <label class="field-label" for="opt-obj-x-ep" data-i18n="opt_obj_x_lbl">X 轴优化目标</label>
+              <label class="field-label" for="opt-obj-x-ep" data-i18n="opt_obj_x_lbl">Objective X</label>
               <div class="opt-obj-pair">
                 <select id="opt-obj-x-ep" class="select-sm opt-ep-select"></select>
                 <select id="opt-obj-x-dir" class="select-sm opt-dir-select">
-                  <option value="max" data-i18n="opt_dir_max">最大化 ↑</option>
-                  <option value="min" data-i18n="opt_dir_min">最小化 ↓</option>
+                  <option value="max" data-i18n="opt_dir_max">Maximize ↑</option>
+                  <option value="min" data-i18n="opt_dir_min">Minimize ↓</option>
                 </select>
               </div>
             </div>
             <div class="opt-obj-box">
-              <label class="field-label" for="opt-obj-y-ep" data-i18n="opt_obj_y_lbl">Y 轴优化目标</label>
+              <label class="field-label" for="opt-obj-y-ep" data-i18n="opt_obj_y_lbl">Objective Y</label>
               <div class="opt-obj-pair">
                 <select id="opt-obj-y-ep" class="select-sm opt-ep-select"></select>
                 <select id="opt-obj-y-dir" class="select-sm opt-dir-select">
-                  <option value="max" data-i18n="opt_dir_max">最大化 ↑</option>
-                  <option value="min" data-i18n="opt_dir_min">最小化 ↓</option>
+                  <option value="max" data-i18n="opt_dir_max">Maximize ↑</option>
+                  <option value="min" data-i18n="opt_dir_min">Minimize ↓</option>
                 </select>
               </div>
             </div>
@@ -538,17 +538,17 @@
 
         <div class="opt-strat-row">
           <div class="opt-strat-group">
-            <span class="field-label" style="margin:0 8px 0 0;" data-i18n="opt_strat_lbl">改构策略（可多选）</span>
-            <label class="strat-chip"><input type="checkbox" class="opt-strat-chk" value="ala_scan" checked /><span data-i18n="opt_strat_ala">丙氨酸扫描 (Ala Scan)</span></label>
-            <label class="strat-chip"><input type="checkbox" class="opt-strat-chk" value="point_mutation" checked /><span data-i18n="opt_strat_mut">极性/电荷定点突变</span></label>
-            <label class="strat-chip"><input type="checkbox" class="opt-strat-chk" value="n_methylation" checked /><span data-i18n="opt_strat_nmeth">骨架 N-甲基化</span></label>
-            <label class="strat-chip"><input type="checkbox" class="opt-strat-chk" value="cyclization" checked /><span data-i18n="opt_strat_cyc">头尾/二硫键环化</span></label>
-            <label class="strat-chip"><input type="checkbox" class="opt-strat-chk" value="lipidation_c16_c18" checked /><span data-i18n="opt_strat_lip">C16/C18 脂化长效</span></label>
+            <span class="field-label" style="margin:0 8px 0 0;" data-i18n="opt_strat_lbl">Modification Strategies</span>
+            <label class="strat-chip"><input type="checkbox" class="opt-strat-chk" value="ala_scan" checked /><span data-i18n="opt_strat_ala">Alanine Scan</span></label>
+            <label class="strat-chip"><input type="checkbox" class="opt-strat-chk" value="point_mutation" checked /><span data-i18n="opt_strat_mut">Point Mutation</span></label>
+            <label class="strat-chip"><input type="checkbox" class="opt-strat-chk" value="n_methylation" checked /><span data-i18n="opt_strat_nmeth">N-Methylation</span></label>
+            <label class="strat-chip"><input type="checkbox" class="opt-strat-chk" value="cyclization" checked /><span data-i18n="opt_strat_cyc">Cyclization</span></label>
+            <label class="strat-chip"><input type="checkbox" class="opt-strat-chk" value="lipidation_c16_c18" checked /><span data-i18n="opt_strat_lip">C16/C18 Lipidation</span></label>
           </div>
           <div class="opt-run-controls">
             <div id="opt-single-controls" class="opt-run-controls">
               <label class="opt-max-lbl">
-                <span data-i18n="opt_max_var_lbl">最大变体数</span>:
+                <span data-i18n="opt_max_var_lbl">Max Variants</span>:
                 <select id="opt-max-variants" class="select-sm">
                   <option value="12">12</option>
                   <option value="20" selected>20</option>
@@ -557,14 +557,14 @@
                 </select>
               </label>
               <button type="button" id="btn-run-opt" class="btn-primary">
-                <span class="btn-label" data-i18n="opt_btn_run">运行多目标改构优化</span>
+                <span class="btn-label" data-i18n="opt_btn_run">Run PeptideOpt</span>
                 <span class="btn-spinner hidden" aria-hidden="true"></span>
               </button>
             </div>
             <div id="opt-harness-run-controls" class="opt-run-controls hidden">
-              <button type="button" id="btn-cancel-harness" class="btn-ghost btn-sm hidden" data-i18n="harness_btn_cancel">取消任务</button>
+              <button type="button" id="btn-cancel-harness" class="btn-ghost btn-sm hidden" data-i18n="harness_btn_cancel">Cancel Job</button>
               <button type="button" id="btn-run-harness" class="btn-primary">
-                <span class="btn-label" data-i18n="harness_btn_run">启动多轮受控演化</span>
+                <span class="btn-label" data-i18n="harness_btn_run">Run Multi-Round Harness</span>
                 <span class="btn-spinner hidden" aria-hidden="true"></span>
               </button>
             </div>
@@ -574,15 +574,15 @@
         <div id="opt-harness-controls" class="harness-controls-panel hidden">
           <div class="harness-controls-grid">
             <div class="harness-ctrl-item">
-              <label class="field-label" for="harness-func-ep" data-i18n="harness_func_lbl">功能活性保真约束（可选，Tier A 不恶化门控）</label>
+              <label class="field-label" for="harness-func-ep" data-i18n="harness_func_lbl">Functional Activity Preservation (Optional Tier-A Non-Worsening Gate)</label>
               <select id="harness-func-ep" class="select-sm">
-                <option value="" data-i18n="harness_func_none">无功能约束（developability_only · 仅限 ≤2 位点替换）</option>
-                <option value="MIC_E_coli" data-i18n="harness_func_ecoli">MIC_E_coli（大肠杆菌抗菌活性不恶化 · Tier A）</option>
+                <option value="" data-i18n="harness_func_none">None (developability_only · capped at ≤2 AA edits)</option>
+                <option value="MIC_E_coli" data-i18n="harness_func_ecoli">MIC_E_coli (E. coli antimicrobial non-worsening · Tier A)</option>
               </select>
             </div>
             <div class="harness-ctrl-pair">
               <label class="opt-max-lbl">
-                <span data-i18n="harness_rounds_lbl">演化轮数</span>:
+                <span data-i18n="harness_rounds_lbl">Rounds</span>:
                 <select id="harness-rounds" class="select-sm">
                   <option value="2">2</option>
                   <option value="3" selected>3</option>
@@ -590,7 +590,7 @@
                 </select>
               </label>
               <label class="opt-max-lbl">
-                <span data-i18n="harness_budget_lbl">评估上限</span>:
+                <span data-i18n="harness_budget_lbl">Eval Budget</span>:
                 <select id="harness-budget" class="select-sm">
                   <option value="16">16</option>
                   <option value="24">24</option>
@@ -600,17 +600,17 @@
               </label>
               <label class="strat-chip">
                 <input type="checkbox" id="harness-lock-ss" checked />
-                <span data-i18n="harness_lock_ss_lbl">锁定天然二硫键 (S–S)</span>
+                <span data-i18n="harness_lock_ss_lbl">Lock Native Disulfides (S–S)</span>
               </label>
             </div>
           </div>
 
           <div class="harness-lock-box">
             <div class="harness-lock-head">
-              <span class="field-label" style="margin:0;" data-i18n="harness_lock_title">核心药效团残基锁（点击锁定不可突变位点）</span>
+              <span class="field-label" style="margin:0;" data-i18n="harness_lock_title">Core Pharmacophore Residue Locks (click residues to lock)</span>
               <div class="harness-lock-actions">
                 <span id="harness-lock-count" class="badge badge-info">0 locked</span>
-                <button type="button" id="btn-harness-clear-locks" class="btn-ghost btn-xs" data-i18n="harness_clear_locks">清空锁定</button>
+                <button type="button" id="btn-harness-clear-locks" class="btn-ghost btn-xs" data-i18n="harness_clear_locks">Clear Locks</button>
               </div>
             </div>
             <div id="harness-lock-strip" class="harness-lock-strip"></div>
@@ -636,14 +636,14 @@
     <section id="view-batch" class="view-section">
       <div class="section-header">
         <div>
-          <h1 class="page-title" data-i18n="batch_title">批量多肽性质筛选与任务提交</h1>
-          <p class="page-sub" data-i18n="batch_sub"></p>
+          <h1 class="page-title" data-i18n="batch_title">Batch Screening &amp; Background Task Submission</h1>
+          <p class="page-sub" data-i18n="batch_sub">Upload .csv, .tsv, .txt, or .fasta (up to 500 molecules) or paste names, sequences, and SMILES. Runs asynchronously with live progress and full archiving in the Task Center.</p>
         </div>
         <div class="section-actions preset-btn-group">
-          <button type="button" class="btn-ghost btn-sm" id="btn-batch-demo" data-i18n="preset_demo">综合示例 (7)</button>
-          <button type="button" class="btn-ghost btn-sm" id="btn-batch-case17" data-i18n="preset_case17">17 个案例 (17)</button>
-          <button type="button" class="btn-ghost btn-sm" id="btn-batch-echino" data-i18n="preset_echino">棘白菌素与大环肽 (6)</button>
-          <button type="button" class="btn-ghost btn-sm" id="btn-batch-clear" data-i18n="btn_clear">清空</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-batch-demo" data-i18n="preset_demo">Mixed Demo (7)</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-batch-case17" data-i18n="preset_case17">17 Clinical Cases (17)</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-batch-echino" data-i18n="preset_echino">Echinocandins &amp; Macrocycles (6)</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-batch-clear" data-i18n="btn_clear">Clear</button>
         </div>
       </div>
 
@@ -655,17 +655,17 @@
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <div class="dropzone-text">
-              <strong data-i18n="drop_strong">拖拽上传 CSV / TSV / TXT / FASTA</strong>
-              <span data-i18n="drop_or">或</span>
-              <button type="button" class="link-inline" id="btn-browse-file" data-i18n="drop_browse">点击选择文件</button>
+              <strong data-i18n="drop_strong">Drop CSV / TSV / TXT / FASTA</strong>
+              <span data-i18n="drop_or">or</span>
+              <button type="button" class="link-inline" id="btn-browse-file" data-i18n="drop_browse">browse files</button>
             </div>
-            <span class="dropzone-hint" id="batch-file-label" data-i18n="drop_hint">自动识别 FASTA 标题、表格列、药物名、20AA 序列与 SMILES</span>
+            <span class="dropzone-hint" id="batch-file-label" data-i18n="drop_hint">Auto-detects FASTA headers, table columns, drug names, sequences &amp; SMILES</span>
           </div>
 
-          <label class="field-label" for="batch-task-title" data-i18n="batch_task_name_lbl">任务名称（可选，便于在任务中心检索）</label>
-          <input type="text" id="batch-task-title" class="text-input-sm" data-i18n-ph="batch_task_name_ph" placeholder="例如：17 个案例筛选" />
+          <label class="field-label" for="batch-task-title" data-i18n="batch_task_name_lbl">Task Name (optional — displayed in Task Center)</label>
+          <input type="text" id="batch-task-title" class="text-input-sm" data-i18n-ph="batch_task_name_ph" placeholder="e.g. 17 Clinical Cases / Macrocycle Library Round 1" />
 
-          <label class="field-label" for="batch-paste-area" data-i18n="batch_paste_lbl">或直接粘贴分子列表（每行一条、CSV 或 FASTA）</label>
+          <label class="field-label" for="batch-paste-area" data-i18n="batch_paste_lbl">Or paste molecules (one per line, CSV, or FASTA)</label>
           <textarea
             id="batch-paste-area"
             class="mono-textarea"
@@ -677,41 +677,41 @@
           <div class="mpo-config-box">
             <div class="mpo-config-head">
               <div>
-                <strong data-i18n="mpo_panel_title">Peptide-MPO 多参数成药性权重配置</strong>
-                <span class="mpo-config-sub" data-i18n="mpo_panel_sub"></span>
+                <strong data-i18n="mpo_panel_title">Peptide-MPO Multi-Parameter Weighting</strong>
+                <span class="mpo-config-sub" data-i18n="mpo_panel_sub">Customize 4 ADMET pillar weights for instant 0–100 ranked screening (up to 100 peptides) with 1-click CSV &amp; JSON export.</span>
               </div>
               <div class="mpo-preset-pills">
-                <button type="button" class="filter-chip active mpo-preset-btn" data-mpo-preset="balanced" data-i18n="mpo_preset_bal">均衡默认</button>
-                <button type="button" class="filter-chip mpo-preset-btn" data-mpo-preset="oral" data-i18n="mpo_preset_oral">口服/大环渗透</button>
-                <button type="button" class="filter-chip mpo-preset-btn" data-mpo-preset="long_acting" data-i18n="mpo_preset_la">长效注射</button>
-                <button type="button" class="filter-chip mpo-preset-btn" data-mpo-preset="amp_safe" data-i18n="mpo_preset_amp">抗菌安全优先</button>
+                <button type="button" class="filter-chip active mpo-preset-btn" data-mpo-preset="balanced" data-i18n="mpo_preset_bal">Balanced</button>
+                <button type="button" class="filter-chip mpo-preset-btn" data-mpo-preset="oral" data-i18n="mpo_preset_oral">Oral / Macrocycle</button>
+                <button type="button" class="filter-chip mpo-preset-btn" data-mpo-preset="long_acting" data-i18n="mpo_preset_la">Long-Acting SC</button>
+                <button type="button" class="filter-chip mpo-preset-btn" data-mpo-preset="amp_safe" data-i18n="mpo_preset_amp">AMP Safety-First</button>
               </div>
             </div>
             <div class="mpo-sliders-grid">
               <div class="mpo-slider-item">
                 <div class="mpo-slider-top">
-                  <label for="mpo-w-perm" data-i18n="mpo_w_perm">膜渗透 (Permeability)</label>
+                  <label for="mpo-w-perm" data-i18n="mpo_w_perm">Permeability</label>
                   <span class="mono mpo-w-pct" id="mpo-w-perm-val">25%</span>
                 </div>
                 <input type="range" id="mpo-w-perm" class="mpo-range" min="0" max="100" step="5" value="25" />
               </div>
               <div class="mpo-slider-item">
                 <div class="mpo-slider-top">
-                  <label for="mpo-w-hl" data-i18n="mpo_w_hl">半衰期 (Half-Life)</label>
+                  <label for="mpo-w-hl" data-i18n="mpo_w_hl">Half-Life</label>
                   <span class="mono mpo-w-pct" id="mpo-w-hl-val">25%</span>
                 </div>
                 <input type="range" id="mpo-w-hl" class="mpo-range" min="0" max="100" step="5" value="25" />
               </div>
               <div class="mpo-slider-item">
                 <div class="mpo-slider-top">
-                  <label for="mpo-w-hem" data-i18n="mpo_w_hem">低溶血 (Low Hemolysis)</label>
+                  <label for="mpo-w-hem" data-i18n="mpo_w_hem">Low Hemolysis</label>
                   <span class="mono mpo-w-pct" id="mpo-w-hem-val">25%</span>
                 </div>
                 <input type="range" id="mpo-w-hem" class="mpo-range" min="0" max="100" step="5" value="25" />
               </div>
               <div class="mpo-slider-item">
                 <div class="mpo-slider-top">
-                  <label for="mpo-w-tox" data-i18n="mpo_w_tox">低毒性 (Low Toxicity)</label>
+                  <label for="mpo-w-tox" data-i18n="mpo_w_tox">Low Toxicity</label>
                   <span class="mono mpo-w-pct" id="mpo-w-tox-val">25%</span>
                 </div>
                 <input type="range" id="mpo-w-tox" class="mpo-range" min="0" max="100" step="5" value="25" />
@@ -720,42 +720,42 @@
             <div class="mpo-toggles-row">
               <label class="checkbox-inline">
                 <input type="checkbox" id="mpo-penalize-ood" checked />
-                <span data-i18n="mpo_penalize_ood">适用域外 (OOD) 自动扣分</span>
+                <span data-i18n="mpo_penalize_ood">Penalize OOD Compounds</span>
               </label>
               <label class="checkbox-inline">
                 <input type="checkbox" id="mpo-weight-grade" checked />
-                <span data-i18n="mpo_weight_grade">按证据等级 (Evidence Grade) 加权</span>
+                <span data-i18n="mpo_weight_grade">Weight by Evidence Grade</span>
               </label>
             </div>
           </div>
 
           <div class="batch-controls">
             <div class="batch-cond-inline">
-              <label><span data-i18n="batch_rbc_lbl">红细胞物种：</span>
+              <label><span data-i18n="batch_rbc_lbl">RBC:</span>
                 <select id="batch-rbc" class="select-sm">
-                  <option value="human" data-i18n="rbc_human">人源</option>
-                  <option value="horse" data-i18n="rbc_horse">马源</option>
-                  <option value="mouse" data-i18n="rbc_mouse">鼠源</option>
+                  <option value="human" data-i18n="rbc_human">Human</option>
+                  <option value="horse" data-i18n="rbc_horse">Horse</option>
+                  <option value="mouse" data-i18n="rbc_mouse">Mouse</option>
                 </select>
               </label>
               <label class="checkbox-inline">
                 <input type="checkbox" id="batch-tier2" checked />
-                <span data-i18n="batch_tier2_lbl">包含 Tier 2 抗菌与生物膜端点</span>
+                <span data-i18n="batch_tier2_lbl">Include Tier-2 Antimicrobial &amp; Biofilm</span>
               </label>
             </div>
             <div class="batch-submit-group">
               <button type="button" id="btn-run-batch-mpo" class="btn-primary">
-                <span class="btn-label" data-i18n="mpo_btn_run">运行 Peptide-MPO 排名筛选</span>
+                <span class="btn-label" data-i18n="mpo_btn_run">Run Peptide-MPO Ranking</span>
                 <span class="btn-spinner hidden" aria-hidden="true"></span>
               </button>
-              <button type="button" id="btn-run-batch" class="btn-ghost" data-i18n="btn_submit_batch">提交批量预测任务</button>
+              <button type="button" id="btn-run-batch" class="btn-ghost" data-i18n="btn_submit_batch">Submit Batch Task</button>
             </div>
           </div>
 
           <div id="batch-active-banner" class="batch-active-banner hidden">
             <div class="bab-top">
               <strong id="bab-title">—</strong>
-              <button type="button" class="link-inline" id="btn-goto-tasks-from-batch" data-i18n="batch_view_in_tasks">在任务中心查看全部任务 →</button>
+              <button type="button" class="link-inline" id="btn-goto-tasks-from-batch" data-i18n="batch_view_in_tasks">Manage all jobs in Task Center →</button>
             </div>
             <div class="progress-bar-track"><div class="progress-bar-fill" id="batch-progress-fill"></div></div>
             <span class="progress-label" id="batch-progress-label">Running…</span>
@@ -766,8 +766,8 @@
         <div class="card batch-preview-card">
           <div class="card-head">
             <div>
-              <h2 class="card-title" data-i18n="batch_preview_title">输入解析实时预览</h2>
-              <span class="card-sub" id="batch-preview-meta" data-i18n="batch_preview_wait">等待上传文件或粘贴分子</span>
+              <h2 class="card-title" data-i18n="batch_preview_title">Parsed Input Preview</h2>
+              <span class="card-sub" id="batch-preview-meta" data-i18n="batch_preview_wait">Waiting for file or pasted molecules</span>
             </div>
             <div class="preview-badges" id="batch-preview-badges"></div>
           </div>
@@ -776,14 +776,14 @@
               <thead>
                 <tr>
                   <th data-i18n="th_idx">#</th>
-                  <th data-i18n="th_name">名称</th>
-                  <th data-i18n="th_type">识别类型</th>
-                  <th data-i18n="th_struct">序列 / SMILES 预览</th>
-                  <th data-i18n="th_status">状态</th>
+                  <th data-i18n="th_name">Name</th>
+                  <th data-i18n="th_type">Type</th>
+                  <th data-i18n="th_struct">Sequence / SMILES</th>
+                  <th data-i18n="th_status">Status</th>
                 </tr>
               </thead>
               <tbody id="batch-preview-tbody">
-                <tr><td colspan="5" class="empty-cell" data-i18n="batch_preview_empty"></td></tr>
+                <tr><td colspan="5" class="empty-cell" data-i18n="batch_preview_empty">Click "17 Clinical Cases (17)" above or paste peptides to preview parsed inputs.</td></tr>
               </tbody>
             </table>
           </div>
@@ -801,12 +801,12 @@
     <section id="view-tasks" class="view-section">
       <div class="section-header">
         <div>
-          <h1 class="page-title" data-i18n="tasks_title">预测任务中心</h1>
-          <p class="page-sub" data-i18n="tasks_sub"></p>
+          <h1 class="page-title" data-i18n="tasks_title">Prediction Task Center</h1>
+          <p class="page-sub" data-i18n="tasks_sub">Track live progress for large background batches, inspect historical runs, compare compounds across endpoint views, export 40-endpoint tables, and drill into any molecule instantaneously.</p>
         </div>
         <div class="section-actions">
-          <button type="button" class="btn-primary btn-sm" id="btn-tasks-new-batch" data-i18n="tasks_new_batch">+ 新建批量任务</button>
-          <button type="button" class="btn-ghost btn-sm" id="btn-tasks-refresh" data-i18n="tasks_refresh">刷新</button>
+          <button type="button" class="btn-primary btn-sm" id="btn-tasks-new-batch" data-i18n="tasks_new_batch">+ New Batch Task</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-tasks-refresh" data-i18n="tasks_refresh">Refresh</button>
         </div>
       </div>
 
@@ -814,25 +814,25 @@
         <!-- Left Sidebar: Persistent Task Queue -->
         <aside class="card tasks-sidebar">
           <div class="tasks-summary-strip" id="tasks-summary-strip">
-            <div class="ts-pill"><span data-i18n="tasks_stat_running">运行中</span><strong id="ts-running" style="color:var(--cobalt)">0</strong></div>
-            <div class="ts-pill"><span data-i18n="tasks_stat_completed">已完成</span><strong id="ts-completed" style="color:var(--emerald)">0</strong></div>
-            <div class="ts-pill"><span data-i18n="tasks_stat_total">任务总数</span><strong id="ts-total">0</strong></div>
+            <div class="ts-pill"><span data-i18n="tasks_stat_running">Running</span><strong id="ts-running" style="color:var(--cobalt)">0</strong></div>
+            <div class="ts-pill"><span data-i18n="tasks_stat_completed">Completed</span><strong id="ts-completed" style="color:var(--emerald)">0</strong></div>
+            <div class="ts-pill"><span data-i18n="tasks_stat_total">Total Tasks</span><strong id="ts-total">0</strong></div>
           </div>
 
           <div class="tasks-filters">
             <div class="seg-group tasks-status-seg" id="tasks-status-filter">
-              <button type="button" class="seg-btn active" data-st="all" data-i18n="tasks_filter_all">全部</button>
-              <button type="button" class="seg-btn" data-st="running" data-i18n="tasks_filter_running">运行中</button>
-              <button type="button" class="seg-btn" data-st="completed" data-i18n="tasks_filter_completed">已完成</button>
-              <button type="button" class="seg-btn" data-st="failed" data-i18n="tasks_filter_failed">失败/取消</button>
+              <button type="button" class="seg-btn active" data-st="all" data-i18n="tasks_filter_all">All</button>
+              <button type="button" class="seg-btn" data-st="running" data-i18n="tasks_filter_running">Running</button>
+              <button type="button" class="seg-btn" data-st="completed" data-i18n="tasks_filter_completed">Completed</button>
+              <button type="button" class="seg-btn" data-st="failed" data-i18n="tasks_filter_failed">Failed / Cancelled</button>
             </div>
             <div class="tasks-filter-row2">
               <select id="tasks-type-filter" class="select-sm">
-                <option value="all" data-i18n="tasks_type_all">全部类型</option>
-                <option value="batch" data-i18n="tasks_type_batch">批量任务</option>
-                <option value="single" data-i18n="tasks_type_single">单分子</option>
+                <option value="all" data-i18n="tasks_type_all">All Types</option>
+                <option value="batch" data-i18n="tasks_type_batch">Batch</option>
+                <option value="single" data-i18n="tasks_type_single">Single</option>
               </select>
-              <input type="search" id="tasks-search" class="search-sm" style="flex:1;width:auto;" data-i18n-ph="tasks_search_ph" placeholder="搜索任务名称或编号…" />
+              <input type="search" id="tasks-search" class="search-sm" style="flex:1;width:auto;" data-i18n-ph="tasks_search_ph" placeholder="Search task title or ID…" />
             </div>
           </div>
 
@@ -842,8 +842,8 @@
         <!-- Right Main Area: Selected Task Result Inspector -->
         <div class="tasks-main" id="tasks-detail-host">
           <div class="card tasks-empty-panel">
-            <h3 data-i18n="tasks_empty_title">暂无预测任务</h3>
-            <p data-i18n="tasks_select_hint"></p>
+            <h3 data-i18n="tasks_empty_title">No prediction tasks yet</h3>
+            <p data-i18n="tasks_select_hint">Select any task from the left queue to inspect its screening matrix and multi-peptide radar comparison.</p>
           </div>
         </div>
       </div>
@@ -853,8 +853,8 @@
     <section id="view-validation" class="view-section">
       <div class="section-header">
         <div>
-          <h1 class="page-title" data-i18n="val_title">端点目录与验证透明度</h1>
-          <p class="page-sub" id="val-manifest-subtitle" data-i18n="val_sub"></p>
+          <h1 class="page-title" data-i18n="val_title">Endpoints, Censored Modeling &amp; Validation Transparency</h1>
+          <p class="page-sub" id="val-manifest-subtitle" data-i18n="val_sub">Audited metrics evaluated under strict zero-holdout-peeking grouped CV and untouched 20% scaffold cluster holdout.</p>
         </div>
         <span class="scope-badge mono">scope: internal_research_only</span>
       </div>
@@ -862,8 +862,8 @@
       <div class="scope-notice-card">
         <div class="scope-notice-icon">i</div>
         <div>
-          <strong data-i18n="val_scope_title">科研边界与验证声明（internal_research_only）：</strong>
-          <span data-i18n="val_scope_body"></span>
+          <strong data-i18n="val_scope_title">Scientific Scope &amp; Validation Disclosure (internal_research_only):</strong>
+          <span data-i18n="val_scope_body">All models are intended strictly for early-stage preclinical prioritization and hypothesis generation — not clinical or regulatory decision-making. Champion selection uses nested 5-fold grouped cross-validation with zero peeking at the untouched 20% cluster holdout. 80%/90% intervals use AD-stratified Empirical-Bayes shrinkage (empirically calibrated on nested OOF residuals; not an exact finite-sample conformal guarantee). Small-N tracks with empirical holdout 80% coverage &lt;70% are explicitly flagged 'Low Cov (&lt;70%)' and should be interpreted alongside exact Morgan Tanimoto AD tiers for rank ordering only.</span>
         </div>
       </div>
 
@@ -878,12 +878,12 @@
       <div class="card val-c17-chart-card">
         <div class="card-head" style="margin-bottom:8px;">
           <div>
-            <h2 class="card-title" data-i18n="val_c17_plot_title">17 临床多肽半衰期一致性散点图</h2>
-            <span class="card-sub" data-i18n="c17_click_hint">悬停查看药物实测与预测对比，点击任意数据点直接运行实时预测</span>
+            <h2 class="card-title" data-i18n="val_c17_plot_title">17-Case Clinical Half-Life Parity Plot</h2>
+            <span class="card-sub" data-i18n="c17_click_hint">Hover any point to inspect FDA vs predicted T½; click to run live 40-endpoint profiling</span>
           </div>
           <div class="seg-group" id="val-c17-mode-group">
-            <button type="button" class="seg-btn active" data-c17mode="hybrid" data-i18n="c17_mode_hybrid">纯 ML + 脂化锚定</button>
-            <button type="button" class="seg-btn" data-c17mode="pure" data-i18n="c17_mode_pure">纯机器学习路线</button>
+            <button type="button" class="seg-btn active" data-c17mode="hybrid" data-i18n="c17_mode_hybrid">Pure-ML + True LODO Overlay</button>
+            <button type="button" class="seg-btn" data-c17mode="pure" data-i18n="c17_mode_pure">Pure-ML Route-Matched</button>
           </div>
         </div>
         <div id="val-case17-chart" class="c17-chart-stage c17-chart-wide"></div>
@@ -893,9 +893,9 @@
       <!-- Hard-Audit Benchmarks: Published Tools, FDA 2019-2023 Blind Set & Prospective Temporal Splits -->
       <div id="val-hard-audit-section" class="val-hard-audit-section">
         <div class="val-audit-header">
-          <span class="landing-kicker" data-i18n="val_audit_kicker">EXTERNAL & PROSPECTIVE HARD-AUDIT BENCHMARKS</span>
-          <h2 class="landing-sec-title" data-i18n="val_audit_title">外部同划分基准、FDA 2019–2023 盲测与前瞻时间切分审计</h2>
-          <p class="val-audit-sub" data-i18n="val_audit_sub"></p>
+          <span class="landing-kicker" data-i18n="val_audit_kicker">EXTERNAL &amp; PROSPECTIVE RIGOR AUDITS</span>
+          <h2 class="landing-sec-title" data-i18n="val_audit_title">Same-Split External Benchmarks, FDA 2019–2023 Blind Set &amp; Temporal Splits</h2>
+          <p class="val-audit-sub" data-i18n="val_audit_sub">Strict zero-leakage audits against published peptide tools, post-2019 FDA approvals, and prospective release cohorts (including negative PAMPA generalization).</p>
         </div>
         <div id="val-ext-baselines-card" class="card val-audit-card"></div>
         <div id="val-fda-blind-card" class="card val-audit-card"></div>
@@ -905,20 +905,20 @@
       <div class="card val-table-card">
         <div class="val-toolbar">
           <div class="seg-group" id="val-tier-filter">
-            <button type="button" class="seg-btn active" data-tier="all" id="val-btn-all" data-i18n="filter_all">全部</button>
+            <button type="button" class="seg-btn active" data-tier="all" id="val-btn-all" data-i18n="filter_all">All</button>
             <button type="button" class="seg-btn" data-tier="1" id="val-btn-t1">Tier 1</button>
             <button type="button" class="seg-btn" data-tier="2" id="val-btn-t2">Tier 2</button>
           </div>
           <div class="val-toolbar-right">
             <select id="val-domain-filter" class="select-sm">
-              <option value="all" data-i18n="val_dom_all">全部领域</option>
-              <option value="pk" data-i18n="val_dom_pk">药代动力学 (PK)</option>
-              <option value="permeability" data-i18n="val_dom_perm">膜渗透与外排</option>
-              <option value="safety" data-i18n="val_dom_safety">安全、溶血与细胞毒</option>
-              <option value="physicochemical" data-i18n="val_dom_phys">理化与溶解度</option>
-              <option value="antimicrobial" data-i18n="val_dom_micro">抗菌、杀菌与生物膜</option>
+              <option value="all" data-i18n="val_dom_all">All Domains</option>
+              <option value="pk" data-i18n="val_dom_pk">Pharmacokinetics &amp; PK</option>
+              <option value="permeability" data-i18n="val_dom_perm">Permeability &amp; Efflux</option>
+              <option value="safety" data-i18n="val_dom_safety">Safety, Hemolysis &amp; Cyto</option>
+              <option value="physicochemical" data-i18n="val_dom_phys">Physicochemical &amp; In Vitro</option>
+              <option value="antimicrobial" data-i18n="val_dom_micro">Antimicrobial &amp; Biofilm</option>
             </select>
-            <input type="search" id="val-search" class="search-sm" data-i18n-ph="val_search_ph" placeholder="搜索端点或模型家族…" />
+            <input type="search" id="val-search" class="search-sm" data-i18n-ph="val_search_ph" placeholder="Search endpoint or family…" />
           </div>
         </div>
 
@@ -926,16 +926,16 @@
           <table class="data-table val-table">
             <thead>
               <tr>
-                <th data-i18n="val_th_ep">端点</th>
-                <th data-i18n="val_th_tier">层级 / 领域</th>
-                <th data-i18n="val_th_kind">任务类型与单位</th>
-                <th class="num" data-i18n="val_th_cv_n">训练/CV 样本</th>
-                <th class="num" data-i18n="val_th_ho_n">留出集样本</th>
-                <th class="num" data-i18n="val_th_cens">删失记录</th>
-                <th data-i18n="val_th_fam">冠军模型与集成权重</th>
-                <th class="num" data-i18n="val_th_cv">5 折分组 CV</th>
-                <th class="num" data-i18n="val_th_ho">20% 独立留出</th>
-                <th class="num" data-i18n="val_th_cal">80% 覆盖 / 校准</th>
+                <th data-i18n="val_th_ep">Endpoint</th>
+                <th data-i18n="val_th_tier">Tier / Domain</th>
+                <th data-i18n="val_th_kind">Kind &amp; Unit</th>
+                <th class="num" data-i18n="val_th_cv_n">Train/CV N</th>
+                <th class="num" data-i18n="val_th_ho_n">Holdout N</th>
+                <th class="num" data-i18n="val_th_cens">Censored</th>
+                <th data-i18n="val_th_fam">Champion Family &amp; Weights</th>
+                <th class="num" data-i18n="val_th_cv">5-Fold Grouped CV</th>
+                <th class="num" data-i18n="val_th_ho">20% Cluster Holdout</th>
+                <th class="num" data-i18n="val_th_cal">80% Cov. / Cal.</th>
               </tr>
             </thead>
             <tbody id="val-tbody"></tbody>
@@ -948,8 +948,8 @@
     <section id="view-api" class="view-section">
       <div class="section-header">
         <div>
-          <h1 class="page-title" data-i18n="api_title">RESTful OpenAPI 接口与在线调试</h1>
-          <p class="page-sub" data-i18n="api_sub"></p>
+          <h1 class="page-title" data-i18n="api_title">RESTful OpenAPI &amp; Async Task Integration</h1>
+          <p class="page-sub" data-i18n="api_sub">FastAPI scientific platform providing single-peptide inference, background task queues, and RDKit 2D rendering.</p>
         </div>
         <div class="section-actions">
           <a href="docs" target="_blank" rel="noopener" class="btn-primary">Swagger UI (/docs) ↗</a>
@@ -959,80 +959,80 @@
 
       <div class="api-grid">
         <div class="card api-ref-card">
-          <h2 class="card-title" data-i18n="api_rest_title">核心 REST 接口</h2>
+          <h2 class="card-title" data-i18n="api_rest_title">REST Endpoints</h2>
           <div class="api-endpoint-list">
             <div class="api-ep-item">
               <span class="http-method method-post">POST</span>
               <code class="api-path">api/v1/predict</code>
-              <span class="api-desc" data-i18n="api_desc_predict"></span>
+              <span class="api-desc" data-i18n="api_desc_predict">Single-peptide 40-endpoint prediction, 2D SVG, 80% CI, AD, chameleonicity &amp; clinical evidence</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-post">POST</span>
               <code class="api-path">api/v1/jobs</code>
-              <span class="api-desc" data-i18n="api_desc_jobs"></span>
+              <span class="api-desc" data-i18n="api_desc_jobs">Submit asynchronous background batch prediction task with progress tracking</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-get">GET</span>
               <code class="api-path">api/v1/jobs</code>
-              <span class="api-desc" data-i18n="api_desc_jobs_list"></span>
+              <span class="api-desc" data-i18n="api_desc_jobs_list">List session tasks, poll live progress, or inspect saved results</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-post">POST</span>
               <code class="api-path">api/v1/batch</code>
-              <span class="api-desc" data-i18n="api_desc_batch"></span>
+              <span class="api-desc" data-i18n="api_desc_batch">Synchronous batched inference up to 500 molecules (JSON or CSV/TSV/FASTA)</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-post">POST</span>
               <code class="api-path">api/v1/render-svg</code>
-              <span class="api-desc" data-i18n="api_desc_svg"></span>
+              <span class="api-desc" data-i18n="api_desc_svg">Server-side RDKit 2D SVG with motif substructure highlights</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-post">POST</span>
               <code class="api-path">api/v1/peptide-opt</code>
-              <span class="api-desc" data-i18n="api_desc_opt"></span>
+              <span class="api-desc" data-i18n="api_desc_opt">Multi-objective peptide optimization engine (Ala scan / mutation / N-methylation / cyclization / lipidation + Pareto frontier)</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-post">POST</span>
               <code class="api-path">api/v1/peptide-harness/jobs</code>
-              <span class="api-desc" data-i18n="api_desc_harness"></span>
+              <span class="api-desc" data-i18n="api_desc_harness">Asynchronous multi-round controlled evolution (Pure-ML geometric MPO, core locks, fail-closed gates, negative memory &amp; cross-track audit)</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-post">POST</span>
               <code class="api-path">api/v1/batch-screen</code>
-              <span class="api-desc" data-i18n="api_desc_batch_screen"></span>
+              <span class="api-desc" data-i18n="api_desc_batch_screen">Synchronous batch screening up to 100 peptides with customizable Peptide-MPO [0–100] leaderboard &amp; CSV export</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-post">POST</span>
               <code class="api-path">api/v1/direct-attribution</code>
-              <span class="api-desc" data-i18n="api_desc_direct_attr"></span>
+              <span class="api-desc" data-i18n="api_desc_direct_attr">100% production-faithful direct ensemble residue/substituent perturbation attribution &amp; 2D SVG across all 40 endpoints</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-post">POST</span>
               <code class="api-path">api/v1/atom-attribution</code>
-              <span class="api-desc" data-i18n="api_desc_attr"></span>
+              <span class="api-desc" data-i18n="api_desc_attr">Live Pure-PyTorch E-GAT per-atom attribution heatmap SVG across 8 core endpoints (&lt;100 ms)</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-get">GET</span>
               <code class="api-path">api/v1/clinical-evidence</code>
-              <span class="api-desc" data-i18n="api_desc_clinical"></span>
+              <span class="api-desc" data-i18n="api_desc_clinical">Query US FDA DailyMed SPL &amp; Drugs@FDA public-domain clinical PK records across 57 marketed peptide drugs (17 U.S.C. § 105)</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-get">GET</span>
               <code class="api-path">api/v1/endpoints</code>
-              <span class="api-desc" data-i18n="api_desc_endpoints"></span>
+              <span class="api-desc" data-i18n="api_desc_endpoints">Audited 40-endpoint catalog, 17-case benchmark &amp; representation summary</span>
             </div>
             <div class="api-ep-item">
               <span class="http-method method-get">GET</span>
               <code class="api-path">api/v1/health</code>
-              <span class="api-desc" data-i18n="api_desc_health"></span>
+              <span class="api-desc" data-i18n="api_desc_health">Service readiness, RDKit version &amp; curated corpus summary</span>
             </div>
           </div>
 
-          <h3 class="sub-heading" data-i18n="api_quick_title">快速调用示例</h3>
+          <h3 class="sub-heading" data-i18n="api_quick_title">Quickstart Snippets</h3>
           <div class="code-tabs">
             <button type="button" class="code-tab active" data-lang="curl">cURL</button>
             <button type="button" class="code-tab" data-lang="python">Python (httpx)</button>
-            <button type="button" class="btn-link-subtle ml-auto" id="btn-copy-snippet" data-i18n="api_copy">复制</button>
+            <button type="button" class="btn-link-subtle ml-auto" id="btn-copy-snippet" data-i18n="api_copy">Copy</button>
           </div>
           <pre class="code-block" id="api-code-snippet"></pre>
         </div>
@@ -1040,10 +1040,10 @@
         <div class="card api-playground-card">
           <div class="card-head">
             <div>
-              <h2 class="card-title" data-i18n="api_play_title">在线 API 调试台</h2>
-              <span class="card-sub" data-i18n="api_play_sub">直接向当前服务发送真实 HTTP 请求</span>
+              <h2 class="card-title" data-i18n="api_play_title">Live API Explorer</h2>
+              <span class="card-sub" data-i18n="api_play_sub">Execute live requests against this FastAPI server</span>
             </div>
-            <button type="button" class="btn-primary btn-sm" id="btn-api-try" data-i18n="api_send">发送请求</button>
+            <button type="button" class="btn-primary btn-sm" id="btn-api-try" data-i18n="api_send">Send Request</button>
           </div>
           <div class="playground-controls">
             <select id="api-preset-select" class="select-sm">
@@ -1059,10 +1059,10 @@
               <option value="health">GET api/v1/health</option>
               <option value="endpoints">GET api/v1/endpoints</option>
             </select>
-            <span class="mono playground-status" id="api-play-status" data-i18n="api_ready">就绪</span>
+            <span class="mono playground-status" id="api-play-status" data-i18n="api_ready">Ready</span>
           </div>
           <textarea id="api-play-body" class="mono-textarea" rows="5"></textarea>
-          <label class="field-label" data-i18n="api_resp_lbl">实时响应 JSON</label>
+          <label class="field-label" data-i18n="api_resp_lbl">Live JSON Response</label>
           <pre class="code-block response-block" id="api-play-output">{ "hint": "Click Send Request to inspect the live JSON contract." }</pre>
         </div>
       </div>
@@ -1160,12 +1160,12 @@
               </li>
               <li>
                 <strong data-i18n="help_s1_drug_lbl">Approved Reference Peptide Names:</strong>
-                <span data-i18n="help_s1_drug_desc">Type any of 57 US FDA/DailyMed-indexed peptide drugs (e.g., Semaglutide, Octreotide, Cyclosporine A) or choose a Mod Template / one-click example card.</span>
+                <span data-i18n="help_s1_drug_desc">Type any of 57 US FDA/DailyMed-indexed peptide drugs (e.g., Semaglutide, Octreotide, Cyclosporine A) or launch directly from the Mod Templates and one-click modality cards.</span>
               </li>
             </ul>
             <div class="help-callout help-callout-amber">
               <strong data-i18n="help_s1_helm_lbl">Format Scope (No HELM/BILN Parser Yet):</strong>
-              <span data-i18n="help_s1_helm_desc">Native HELM and BILN notation parsing is not included in the current release. For cyclic or chemically modified peptides, please submit the valid covalent SMILES string.</span>
+              <span data-i18n="help_s1_helm_desc">Native HELM and BILN notation parsing is not included in the current release. For cyclic or chemically modified peptides, please submit a valid covalent SMILES string.</span>
             </div>
           </article>
 
@@ -1181,15 +1181,15 @@
             <ul class="help-list">
               <li>
                 <strong data-i18n="help_s2_grade_lbl">Quantitative (20 EPs) vs. Rank-Only (20 EPs):</strong>
-                <span data-i18n="help_s2_grade_desc">Every endpoint is graded automatically using cluster-block bootstrap 95% CIs on untouched holdouts (7 weak endpoints were retired; 0 exploratory endpoints are served). Use Quantitative endpoints for numeric prioritization and Rank-Only endpoints for relative ordering within a series.</span>
+                <span data-i18n="help_s2_grade_desc">Every endpoint is graded automatically from cluster-block bootstrap 95% CIs on untouched holdouts (7 underpowered endpoints were retired; 0 exploratory endpoints are served). Use Quantitative endpoints for numeric prioritization and Rank-Only endpoints for relative ranking within a series.</span>
               </li>
               <li>
                 <strong data-i18n="help_s2_ad_lbl">Applicability Domain (AD) &amp; Nearest Analogs:</strong>
-                <span data-i18n="help_s2_ad_desc">Exact Morgan Tanimoto similarity against 50,994 reference peptides grades each query as In-Domain (≥0.65), Borderline (0.40–0.65), or OOD (&lt;0.40). Restricted upstream analogs are shown safely as license-compliant source pointers only.</span>
+                <span data-i18n="help_s2_ad_desc">Exact Morgan Tanimoto similarity against 50,994 reference peptides classifies each query as In-Domain (≥0.65), Borderline (0.40–0.65), or OOD (&lt;0.40). Restricted upstream training analogs are shown safely as license-compliant source pointers only.</span>
               </li>
               <li>
                 <strong data-i18n="help_s2_cqr_lbl">80% / 90% Conformal Intervals &amp; Track Tags:</strong>
-                <span data-i18n="help_s2_cqr_desc">Cluster-weighted AD-stratified conformal prediction intervals widen automatically when a scaffold moves out of domain. Each result header explicitly displays Track: Dual-Modality or Track: SMILES-Only; click any endpoint row to inspect Direct Ensemble Perturbation Attribution and route-stratified US FDA clinical percentiles.</span>
+                <span data-i18n="help_s2_cqr_desc">Cluster-weighted AD-stratified conformal intervals (CW-CQR) widen automatically out of domain. Each result card explicitly displays Track: Dual-Modality or Track: SMILES-Only; expand any endpoint row for Direct Ensemble Perturbation Attribution and route-stratified US FDA clinical percentiles.</span>
               </li>
             </ul>
           </article>
@@ -1206,11 +1206,11 @@
             <ul class="help-list">
               <li>
                 <strong data-i18n="help_s3_batch_lbl">Batch Upload &amp; Peptide-MPO Screening:</strong>
-                <span data-i18n="help_s3_batch_desc">Upload CSV, TSV, or FASTA in Batch &amp; MPO: run up to 500 peptides asynchronously across all 40 endpoints in the Task Center, or rank up to 100 peptides instantly with customizable 4-pillar Peptide-MPO [0–100] scores and CSV/JSON export.</span>
+                <span data-i18n="help_s3_batch_desc">Upload CSV, TSV, or FASTA in Batch &amp; MPO: run up to 500 peptides asynchronously across all 40 endpoints in Tasks, or rank up to 100 peptides immediately with customizable 4-pillar Peptide-MPO [0–100] scores and CSV/JSON export.</span>
               </li>
               <li>
                 <strong data-i18n="help_s3_opt_lbl">Motif-Locked Redesign (PeptideOpt &amp; Peptide-Harness):</strong>
-                <span data-i18n="help_s3_opt_desc">Open PeptideOpt, click residue chips to lock pharmacophores or disulfides (CoreLock), select strategies (Ala scan, point mutation, N-methylation, cyclization, C16/C18 lipidation), and explore Pareto-optimal variants screened by deterministic safety and AD gates.</span>
+                <span data-i18n="help_s3_opt_desc">Open PeptideOpt, click residue chips to lock pharmacophores or disulfides (CoreLock), select strategies (Ala scan, point mutation, N-methylation, cyclization, C16/C18 lipidation), and inspect Pareto-optimal variants filtered by deterministic safety and AD gates.</span>
               </li>
               <li>
                 <strong data-i18n="help_s3_api_lbl">REST API Quick Example:</strong>
@@ -1239,20 +1239,20 @@
             <ul class="help-list">
               <li>
                 <strong data-i18n="help_s4_notrack_lbl">No Tracking Cookies &amp; No Registration:</strong>
-                <span data-i18n="help_s4_notrack_desc">PepGauge requires no account, login, or email and sets zero third-party analytics or tracking cookies. Browser localStorage keeps only UI language/theme settings and a random local session token for your Task Center.</span>
+                <span data-i18n="help_s4_notrack_desc">PepGauge requires no account, login, or email and sets zero third-party analytics or tracking cookies. Browser localStorage stores only UI language/theme preferences and a random local session token for your Task Center.</span>
               </li>
               <li>
                 <strong data-i18n="help_s4_noretrain_lbl">User Queries Are Never Retrained or Published:</strong>
-                <span data-i18n="help_s4_noretrain_desc">Single-peptide predictions are stateless. Sequences, SMILES, and prediction outputs submitted by users are never stored for model retraining, never redistributed, and never publicly displayed.</span>
+                <span data-i18n="help_s4_noretrain_desc">Single-peptide predictions are stateless. Sequences, SMILES, and prediction outputs submitted by users are never used for model retraining, never indexed, and never publicly displayed or shared.</span>
               </li>
               <li>
                 <strong data-i18n="help_s4_jobs_lbl">Session-Isolated &amp; Deletable Async Jobs:</strong>
-                <span data-i18n="help_s4_jobs_desc">Batch and redesign jobs are scoped strictly to your browser's session token (inaccessible from other sessions) and can be permanently deleted with one click in Tasks.</span>
+                <span data-i18n="help_s4_jobs_desc">Batch and redesign jobs are isolated strictly to your browser's session token (cross-session access returns 404) and can be permanently deleted with one click in Tasks.</span>
               </li>
             </ul>
             <div class="help-callout help-callout-teal">
               <strong data-i18n="help_s4_scope_lbl">Preclinical Academic Scope (internal_research_only):</strong>
-              <span data-i18n="help_s4_scope_desc">Intended exclusively for basic and preclinical peptide research and in-silico prioritization — not for clinical diagnosis, patient dosing, or regulatory submissions. Experimental confirmation remains essential.</span>
+              <span data-i18n="help_s4_scope_desc">Intended exclusively for basic and preclinical peptide engineering and in-silico prioritization — not for clinical diagnosis, patient dosing, or regulatory submissions. Experimental confirmation remains essential.</span>
             </div>
           </article>
         </div>
@@ -1263,16 +1263,16 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-row">
-        <span><strong data-i18n="footer_brand">PepGauge</strong> · <span data-i18n="footer_desc">多肽与环肽证据分级 ADMET、抗菌选择性与重设计平台</span></span>
+        <span><strong data-i18n="footer_brand">PepGauge</strong> · <span data-i18n="footer_desc">Evidence-Graded Peptide ADMET, Antimicrobial Selectivity &amp; Redesign Platform</span></span>
         <span class="footer-sep">·</span>
-        <span data-i18n="footer_tech">RDKit 二维高亮 · 直接集成归因 · 4 基座超集成 · 适用域分层共形不确定性 · 精确 Tanimoto 适用域</span>
+        <span data-i18n="footer_tech">RDKit 2D Highlights · Qualitative E-GAT Surrogate · 4-FM Super-Ensemble · AD Empirical UQ · Exact Tanimoto AD</span>
       </div>
       <div class="footer-row footer-legal">
-        <span class="footer-copyright" data-i18n="footer_copyright">© 2026 版权归华东理工大学药学院LMMD所有</span>
+        <span class="footer-copyright" data-i18n="footer_copyright">© 2026 Laboratory of Molecular Modeling and Design (LMMD), School of Pharmacy, East China University of Science and Technology (ECUST). All rights reserved.</span>
         <span class="footer-sep">·</span>
-        <span data-i18n="footer_policy">免费开放 · 无需登录 · 单次预测无状态 · 异步任务按会话隔离且可随时删除 · 仅供非商业学术科研使用</span>
+        <span data-i18n="footer_policy">Free academic web server · No login required · Stateless single queries; async batch jobs session-isolated &amp; deletable · Non-commercial research use only</span>
         <span class="footer-sep">·</span>
-        <span data-i18n="footer_scope">仅供学术科研使用</span>
+        <span data-i18n="footer_scope">Academic research use only</span>
       </div>
     </div>
   </footer>
@@ -1282,11 +1282,11 @@
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <h3 id="modal-mol-title" data-i18n="modal_title">二维分子结构大图</h3>
+          <h3 id="modal-mol-title" data-i18n="modal_title">2D Molecular Structure</h3>
           <span class="card-sub" id="modal-mol-sub">RDKit rdMolDraw2D · Vector SVG</span>
         </div>
         <div class="card-actions">
-          <button type="button" class="btn-ghost btn-sm" id="modal-download-svg" data-i18n="modal_dl">下载 SVG</button>
+          <button type="button" class="btn-ghost btn-sm" id="modal-download-svg" data-i18n="modal_dl">Download SVG</button>
           <button type="button" class="icon-btn" id="modal-close" aria-label="Close modal">✕</button>
         </div>
       </div>
@@ -1295,6 +1295,6 @@
     </div>
   </div>
 
-  <script type="module" src="static/app.js?v=1.4.14"></script>
+  <script type="module" src="static/app.js?v=1.4.15"></script>
 </body>
 </html>
