@@ -339,6 +339,15 @@ def test_spa_root_serves_subpath_safe_html_without_internal_codenames():
     r_jobs = client.get("/api/v1/jobs")
     assert r_jobs.status_code == 200 and "no-store" in (r_jobs.headers.get("cache-control") or "")
 
+    # Verify root_path=/peptide-omnipanel prefixed requests still receive exact Cache-Control headers
+    c_rp = TestClient(app, root_path="/peptide-omnipanel")
+    r_rp_static = c_rp.get("/peptide-omnipanel/static/i18n.js?v=1.15")
+    assert r_rp_static.status_code == 200 and "immutable" in (r_rp_static.headers.get("cache-control") or "")
+    r_rp_root = c_rp.get("/peptide-omnipanel/")
+    assert r_rp_root.status_code == 200 and "max-age=60" in (r_rp_root.headers.get("cache-control") or "")
+    r_rp_ep = c_rp.get("/peptide-omnipanel/api/v1/endpoints")
+    assert r_rp_ep.status_code == 200 and "max-age=600" in (r_rp_ep.headers.get("cache-control") or "")
+
 
 def test_v11_scientific_static_assets_served():
     for png_name in ("card_semaglutide.png", "card_cyclosporine.png", "card_micafungin.png", "card_magainin.png"):

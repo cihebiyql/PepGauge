@@ -145,13 +145,20 @@ app.add_middleware(
 
 @app.middleware("http")
 async def _add_cache_control_headers(request: Request, call_next):
+    raw_path = request.scope.get("path") or request.url.path or "/"
+    rp = (request.scope.get("root_path") or ROOT_PATH or "").rstrip("/")
+    if rp and raw_path.startswith(rp):
+        path = raw_path[len(rp):] or "/"
+    else:
+        path = raw_path
+    method = request.method.upper()
+    has_version_q = "v" in request.query_params
+
     response = await call_next(request)
     if "cache-control" in response.headers:
         return response
-    path = request.url.path or "/"
-    method = request.method.upper()
     if method in ("GET", "HEAD") and response.status_code in (200, 206, 304):
-        if path.startswith("/static/fonts/") or (path.startswith("/static/") and "v" in request.query_params):
+        if path.startswith("/static/fonts/") or (path.startswith("/static/") and has_version_q):
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         elif path.startswith("/static/"):
             response.headers["Cache-Control"] = "public, max-age=604800"
