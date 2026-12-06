@@ -388,18 +388,19 @@ async function initInlineScientificSvgs() {
   const archHost = document.getElementById("arch-flow-host");
 
   await Promise.all([
-    loadInlineSvgAsset(apiUrl("/static/assets/admet_human_map.svg?v=1.4"), mapHost),
-    loadInlineSvgAsset(apiUrl("/static/assets/arch_4fm_flow.svg?v=1.21"), archHost),
+    loadInlineSvgAsset(apiUrl("/static/assets/admet_human_map.svg?v=1.5"), mapHost).then(() => {
+      if (!mapHost) return;
+      const anatImg = mapHost.querySelector("#admet-anatomy-img");
+      if (anatImg) {
+        anatImg.setAttribute("href", apiUrl("/static/assets/admet_human_anatomy.png?v=1.3"));
+      }
+      applySvgI18n(state.lang, mapHost);
+      syncAdmetSvgStats(mapHost, state.catalogData || {}, state.lang);
+    }),
+    loadInlineSvgAsset(apiUrl("/static/assets/arch_4fm_flow.svg?v=1.22"), archHost).then(() => {
+      if (archHost) applySvgI18n(state.lang, archHost);
+    }),
   ]);
-
-  if (mapHost) {
-    const anatImg = mapHost.querySelector("#admet-anatomy-img");
-    if (anatImg) {
-      anatImg.setAttribute("href", apiUrl("/static/assets/admet_human_anatomy.png?v=1.3"));
-    }
-    applySvgI18n(state.lang, mapHost);
-  }
-  if (archHost) applySvgI18n(state.lang, archHost);
 
   if (mapHost) {
     const activate = (hsId) => {

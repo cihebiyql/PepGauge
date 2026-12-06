@@ -22,8 +22,8 @@
     <g class="hs-card">
       <rect x="8" y="34" width="182" height="68" rx="6" fill="var(--surface, #FFFFFF)" stroke="var(--border, #DCE1E7)" stroke-width="1.15"/>
       <circle cx="22" cy="54" r="3" fill="var(--violet, #6D4C9E)"/>
-      <text class="hs-title" x="32" y="58" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_bbb_t">血脑屏障 · BBB</text>
-      <text class="hs-sub" x="20" y="75" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_bbb_s">CNS 入脑渗透评估</text>
+      <text class="hs-title" x="32" y="58" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_bbb_t">Blood-Brain · BBB</text>
+      <text class="hs-sub" x="20" y="75" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_bbb_s">CNS Penetration Screening</text>
       <text class="hs-stat" x="20" y="92" font-size="10.2" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace" fill="var(--cobalt, #164E87)" data-svg-stat="bbb">ROC 0.899</text>
     </g>
   </g>
@@ -36,9 +36,9 @@
     <g class="hs-card">
       <rect x="8" y="164" width="182" height="68" rx="6" fill="var(--surface, #FFFFFF)" stroke="var(--border, #DCE1E7)" stroke-width="1.15"/>
       <circle cx="22" cy="184" r="3" fill="var(--rose, #B43448)"/>
-      <text class="hs-title" x="32" y="188" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_safety_t">溶血与细胞毒</text>
-      <text class="hs-sub" x="20" y="205" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_safety_s">HC50 · MHC · CC50 · 毒性</text>
-      <text class="hs-stat" x="20" y="222" font-size="10.2" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace" fill="var(--cobalt, #164E87)" data-svg-stat="safety">0/17 临床误报</text>
+      <text class="hs-title" x="32" y="188" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_safety_t">Hemolysis &amp; Cyto</text>
+      <text class="hs-sub" x="20" y="205" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_safety_s">HC50 · MHC · CC50 · Tox</text>
+      <text class="hs-stat" x="20" y="222" font-size="10.2" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace" fill="var(--cobalt, #164E87)" data-svg-stat="safety">0/17 Clinical FP</text>
     </g>
   </g>
 
@@ -50,8 +50,8 @@
     <g class="hs-card">
       <rect x="8" y="329" width="182" height="68" rx="6" fill="var(--surface, #FFFFFF)" stroke="var(--border, #DCE1E7)" stroke-width="1.15"/>
       <circle cx="22" cy="349" r="3" fill="var(--cobalt, #164E87)"/>
-      <text class="hs-title" x="32" y="353" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_gut_t">肠膜渗透与外排</text>
-      <text class="hs-sub" x="20" y="370" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_gut_s">PAMPA · Caco-2 · ER</text>
+      <text class="hs-title" x="32" y="353" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_gut_t">GI &amp; Membrane</text>
+      <text class="hs-sub" x="20" y="370" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_gut_s">PAMPA · Caco-2 · Efflux</text>
       <text class="hs-stat" x="20" y="387" font-size="10.2" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace" fill="var(--cobalt, #164E87)" data-svg-stat="gut">Caco-2 ρ 0.853</text>
     </g>
   </g>
@@ -64,9 +64,9 @@
     <g class="hs-card">
       <rect x="450" y="120" width="182" height="68" rx="6" fill="var(--surface, #FFFFFF)" stroke="var(--border, #DCE1E7)" stroke-width="1.15"/>
       <circle cx="464" cy="140" r="3" fill="var(--amber, #A16207)"/>
-      <text class="hs-title" x="474" y="144" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_pk_t">白蛋白长效 T½</text>
-      <text class="hs-sub" x="462" y="161" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_pk_s">脂化锚定 · 蛋白结合 PPB</text>
-      <text class="hs-stat" x="462" y="178" font-size="10.2" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace" fill="var(--cobalt, #164E87)" data-svg-stat="pk">16 药 ρ 0.894</text>
+      <text class="hs-title" x="474" y="144" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_pk_t">Albumin T½ &amp; PPB</text>
+      <text class="hs-sub" x="462" y="161" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_pk_s">Acylation Anchor · Binding</text>
+      <text class="hs-stat" x="462" y="178" font-size="10.2" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace" fill="var(--cobalt, #164E87)" data-svg-stat="pk">16-Case ρ 0.894</text>
     </g>
   </g>
 
@@ -79,8 +79,8 @@
     <g class="hs-card">
       <rect x="450" y="254" width="182" height="68" rx="6" fill="var(--surface, #FFFFFF)" stroke="var(--border, #DCE1E7)" stroke-width="1.15"/>
       <circle cx="464" cy="274" r="3" fill="var(--teal, #146C65)"/>
-      <text class="hs-title" x="474" y="278" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_cl_t">肝肾清除与分布</text>
-      <text class="hs-sub" x="462" y="295" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_cl_s">CL · Vd · F · LogD / 溶解</text>
+      <text class="hs-title" x="474" y="278" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_cl_t">Clearance &amp; Vd</text>
+      <text class="hs-sub" x="462" y="295" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_cl_s">CL · Vd · F · LogD / Sol</text>
       <text class="hs-stat" x="462" y="312" font-size="10.2" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace" fill="var(--cobalt, #164E87)" data-svg-stat="clearance">CL/kg ρ 0.832</text>
     </g>
   </g>
@@ -93,12 +93,12 @@
     <g class="hs-card">
       <rect x="450" y="375" width="182" height="68" rx="6" fill="var(--surface, #FFFFFF)" stroke="var(--border, #DCE1E7)" stroke-width="1.15"/>
       <circle cx="464" cy="395" r="3" fill="var(--emerald, #1E7A56)"/>
-      <text class="hs-title" x="474" y="399" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_micro_t">ESKAPE 抗菌选择性</text>
-      <text class="hs-sub" x="462" y="416" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_micro_s">MIC · MBC · 抗真菌选择性</text>
-      <text class="hs-stat" x="462" y="433" font-size="10.2" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace" fill="var(--cobalt, #164E87)" data-svg-stat="micro">18 病原体端点</text>
+      <text class="hs-title" x="474" y="399" font-size="12" font-weight="650" fill="var(--ink, #14191F)" data-svg-i18n="map_micro_t">ESKAPE &amp; Biofilm</text>
+      <text class="hs-sub" x="462" y="416" font-size="10" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_micro_s">MIC · MBC · MFC · MBIC</text>
+      <text class="hs-stat" x="462" y="433" font-size="10.2" font-weight="600" font-family="IBM Plex Mono, Consolas, monospace" fill="var(--cobalt, #164E87)" data-svg-stat="micro">18 Pathogen EPs</text>
     </g>
   </g>
 
   <!-- Quiet Bottom Caption -->
-  <text x="320" y="498" text-anchor="middle" font-size="10.2" font-weight="500" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_flow_strip">给药入体 (SC / IV / PO)  →  白蛋白循环  →  屏障渗透与清除  →  安全窗与靶向抗菌</text>
+  <text x="320" y="498" text-anchor="middle" font-size="10.2" font-weight="500" fill="var(--ink-muted, #5A6472)" data-svg-i18n="map_flow_strip">Entry (SC / IV / PO)  →  Albumin Circulation  →  Barrier Crossing &amp; CL  →  Safety &amp; ESKAPE Target</text>
 </svg>
