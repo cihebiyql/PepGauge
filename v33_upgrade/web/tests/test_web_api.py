@@ -322,10 +322,22 @@ def test_spa_root_serves_subpath_safe_html_without_internal_codenames():
     assert 'data-i18n="footer_policy"' in html
 
     # Default language must strictly be English regardless of browser locale (no navigator.language auto-switch)
-    r_i18n = client.get("/static/i18n.js")
+    r_i18n = client.get("/static/i18n.js?v=1.15")
     assert r_i18n.status_code == 200
     assert "navigator.language" not in r_i18n.text
     assert 'return "en";' in r_i18n.text
+    assert "immutable" in (r_i18n.headers.get("cache-control") or "")
+
+    # HEAD / must return 200 (never 405), static fonts/versioned assets immutable, dynamic jobs no-store
+    r_head = client.head("/")
+    assert r_head.status_code == 200
+    assert "max-age=60" in (res.headers.get("cache-control") or "")
+    r_font = client.get("/static/fonts/ibm-plex-sans-400.woff2")
+    assert r_font.status_code == 200 and "immutable" in (r_font.headers.get("cache-control") or "")
+    r_ex = client.get("/api/v1/examples")
+    assert r_ex.status_code == 200 and "max-age=600" in (r_ex.headers.get("cache-control") or "")
+    r_jobs = client.get("/api/v1/jobs")
+    assert r_jobs.status_code == 200 and "no-store" in (r_jobs.headers.get("cache-control") or "")
 
 
 def test_v11_scientific_static_assets_served():

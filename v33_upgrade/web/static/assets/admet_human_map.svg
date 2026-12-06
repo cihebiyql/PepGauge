@@ -7,7 +7,7 @@
   <!-- Publication-Grade Medical-Atlas Human Anatomy Illustration (Alpha-Matted RGBA PNG) -->
   <image id="admet-anatomy-img"
          class="admet-anatomy-img"
-         href="static/assets/admet_human_anatomy.png?v=1.3"
+         href="static/assets/admet_human_anatomy.png?v=1.4"
          x="199.7" y="24" width="240.6" height="432"
          preserveAspectRatio="xMidYMid meet"
          pointer-events="none"/>

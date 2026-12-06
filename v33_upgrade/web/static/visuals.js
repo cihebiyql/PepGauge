@@ -121,16 +121,28 @@ export function renderModTemplateGrid(containerEl, lang, onSelect) {
 // ==================== 5. INLINE SCIENTIFIC SVG LOADER ====================
 export async function loadInlineSvgAsset(url, hostEl) {
   if (!hostEl) return null;
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const svgText = await res.text();
-    hostEl.innerHTML = svgText;
-    return hostEl.querySelector("svg");
-  } catch (err) {
-    console.error("Failed to inline SVG:", url, err);
-    return null;
+  const delays = [0, 400, 1000];
+  for (let attempt = 0; attempt < delays.length; attempt++) {
+    if (delays[attempt] > 0) {
+      await new Promise((r) => setTimeout(r, delays[attempt]));
+    }
+    try {
+      const res = await fetch(url);
+      if (!res.ok) {
+        if (res.status >= 502 && res.status <= 504 && attempt < delays.length - 1) continue;
+        return null;
+      }
+      const svgText = await res.text();
+      hostEl.innerHTML = svgText;
+      return hostEl.querySelector("svg");
+    } catch (err) {
+      if (attempt === delays.length - 1) {
+        console.error("Failed to inline SVG:", url, err);
+        return null;
+      }
+    }
   }
+  return null;
 }
 
 // ==================== 6. INTERACTIVE HUMAN ADMET MAP DATA & RENDERER ====================

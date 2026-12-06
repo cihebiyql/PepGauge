@@ -143,6 +143,31 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def _add_cache_control_headers(request: Request, call_next):
+    response = await call_next(request)
+    if "cache-control" in response.headers:
+        return response
+    path = request.url.path or "/"
+    method = request.method.upper()
+    if method in ("GET", "HEAD") and response.status_code in (200, 206, 304):
+        if path.startswith("/static/fonts/") or (path.startswith("/static/") and "v" in request.query_params):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif path.startswith("/static/"):
+            response.headers["Cache-Control"] = "public, max-age=604800"
+        elif path in ("/", ""):
+            response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+        elif path in ("/api/v1/examples", "/api/v1/endpoints"):
+            response.headers["Cache-Control"] = "public, max-age=600, stale-while-revalidate=3600"
+        elif path == "/api/v1/health":
+            response.headers["Cache-Control"] = "public, max-age=30"
+        elif path.startswith("/api/v1/"):
+            response.headers["Cache-Control"] = "no-store"
+    elif path.startswith("/api/v1/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 def _resolve_client_id(header_id: Optional[str], query_id: Optional[str] = None) -> str:
     cid = (header_id or query_id or "").strip()
     if cid and CLIENT_ID_RE.fullmatch(cid):
@@ -908,7 +933,7 @@ if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
-@app.get("/", include_in_schema=False)
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 def serve_index() -> FileResponse:
     index_path = STATIC_DIR / "index.html"
     if not index_path.exists():

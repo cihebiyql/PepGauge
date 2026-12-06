@@ -20,7 +20,7 @@ import {
   renderModTemplateGrid,
   setHeroCanvasPaused,
   syncAdmetSvgStats,
-} from "./visuals.js?v=1.42";
+} from "./visuals.js?v=1.43";
 
 const API_BASE = (() => {
   const p = window.location.pathname || "/";
@@ -43,9 +43,30 @@ function getClientId() {
   return id;
 }
 
-function apiFetch(path, opts = {}) {
+async function apiFetch(path, opts = {}) {
   const headers = { ...(opts.headers || {}), "X-Client-Id": getClientId() };
-  return fetch(apiUrl(path), { ...opts, headers });
+  const method = (opts.method || "GET").toUpperCase();
+  const isIdempotent = method === "GET" || method === "HEAD";
+  const maxAttempts = isIdempotent ? 3 : 1;
+  const backoffMs = [0, 350, 900];
+  let lastErr = null;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    if (attempt > 0) {
+      await new Promise((r) => setTimeout(r, backoffMs[attempt] || 900));
+    }
+    try {
+      const res = await fetch(apiUrl(path), { ...opts, headers });
+      if (isIdempotent && (res.status === 502 || res.status === 503 || res.status === 504) && attempt < maxAttempts - 1) {
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (opts.signal?.aborted || attempt === maxAttempts - 1) throw err;
+    }
+  }
+  throw lastErr;
 }
 
 const DOMAIN_META = {
@@ -291,13 +312,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   initHeroMolecularCanvas();
   initScrollReveals();
 
-  await Promise.all([
-    loadHealth(),
-    loadExamples(),
-    loadEndpointsCatalog(),
-    initInlineScientificSvgs(),
-    refreshJobsList({ autoSelectFirst: true }),
-  ]);
+  // Stagger initial requests gently to stay well below perimeter HTTP/1.1 burst limits
+  await Promise.all([loadHealth(), loadExamples()]);
+  scheduleInlineScientificSvgs();
+  loadEndpointsCatalog();
+
+  if (state.activeTab === "tasks") {
+    refreshJobsList({ autoSelectFirst: true });
+  } else {
+    let hasJobs = false;
+    try {
+      hasJobs = localStorage.getItem("omnipanel_has_jobs") === "1";
+    } catch {}
+    if (hasJobs) {
+      setTimeout(() => refreshJobsList({ autoSelectFirst: true }), 1800);
+    }
+  }
 });
 
 // ==================== v1.1 LANDING VISUALS, ADMET MAP & C17 BENCHMARK ====================
@@ -383,16 +413,49 @@ function applyModTemplate(tpl) {
   runExampleQuery(tpl.query);
 }
 
+let _inlineSvgsLoaded = false;
+function scheduleInlineScientificSvgs() {
+  if (_inlineSvgsLoaded) return;
+  const trigger = () => {
+    if (_inlineSvgsLoaded) return;
+    _inlineSvgsLoaded = true;
+    initInlineScientificSvgs();
+  };
+  const targets = [
+    document.getElementById("admet-explorer-section"),
+    document.getElementById("arch-benchmark-section"),
+  ].filter(Boolean);
+
+  if (typeof IntersectionObserver !== "undefined" && targets.length > 0) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          trigger();
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+    targets.forEach((el) => io.observe(el));
+    setTimeout(() => {
+      io.disconnect();
+      trigger();
+    }, 1400);
+  } else {
+    setTimeout(trigger, 300);
+  }
+}
+
 async function initInlineScientificSvgs() {
   const mapHost = document.getElementById("admet-map-host");
   const archHost = document.getElementById("arch-flow-host");
 
   await Promise.all([
-    loadInlineSvgAsset(apiUrl("/static/assets/admet_human_map.svg?v=1.5"), mapHost).then(() => {
+    loadInlineSvgAsset(apiUrl("/static/assets/admet_human_map.svg?v=1.6"), mapHost).then(() => {
       if (!mapHost) return;
       const anatImg = mapHost.querySelector("#admet-anatomy-img");
       if (anatImg) {
-        anatImg.setAttribute("href", apiUrl("/static/assets/admet_human_anatomy.png?v=1.3"));
+        anatImg.setAttribute("href", apiUrl("/static/assets/admet_human_anatomy.png?v=1.4"));
       }
       applySvgI18n(state.lang, mapHost);
       syncAdmetSvgStats(mapHost, state.catalogData || {}, state.lang);
@@ -4142,6 +4205,9 @@ async function submitAsyncBatchTask() {
 
     state.batchJobId = job.job_id;
     state.selectedTaskId = job.job_id;
+    try {
+      localStorage.setItem("omnipanel_has_jobs", "1");
+    } catch {}
     state.inspectorUi.batch = makeInspectorUiState();
     state.inspectorUi.tasks = makeInspectorUiState();
 
@@ -4241,6 +4307,10 @@ async function refreshJobsList({ autoSelectFirst = false } = {}) {
     const data = await res.json();
     state.jobs = data.jobs || [];
     state.activeJobCount = data.active_count || 0;
+    try {
+      if (state.jobs.length > 0) localStorage.setItem("omnipanel_has_jobs", "1");
+      else localStorage.removeItem("omnipanel_has_jobs");
+    } catch {}
 
     // Update topbar Tasks nav badge
     const navBadge = document.getElementById("nav-tasks-badge");
