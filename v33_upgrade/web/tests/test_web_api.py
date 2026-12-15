@@ -323,7 +323,7 @@ def test_spa_root_serves_subpath_safe_html_without_internal_codenames():
     assert 'data-i18n="footer_policy"' in html
 
     # Default language must strictly be English regardless of browser locale (no navigator.language auto-switch)
-    r_i18n = client.get("/static/i18n.js?v=1.16")
+    r_i18n = client.get("/static/i18n.js?v=1.17")
     assert r_i18n.status_code == 200
     assert "中国药品检定研究院" in r_i18n.text
     assert "navigator.language" not in r_i18n.text

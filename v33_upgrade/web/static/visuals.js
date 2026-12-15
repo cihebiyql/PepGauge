@@ -4,7 +4,7 @@
  */
 
 import { escapeHtml } from "./charts.js?v=1.32";
-import { t } from "./i18n.js?v=1.16";
+import { t } from "./i18n.js?v=1.17";
 
 // ==================== 1. HERO CANVAS NO-OP (EDITORIAL FLAT STAGE) ====================
 export function setHeroCanvasPaused() {
