@@ -302,8 +302,8 @@ def test_spa_root_serves_subpath_safe_html_without_internal_codenames():
     assert 'href="static/styles.css?v=1.4' in html
     assert 'src="static/app.js?v=1.4' in html
     assert 'href="docs"' in html
-    # Zero hardcoded stale counts, zero internal codenames, zero institution naming
-    for forbidden in ("58,932", "213,800", "V32", "V33", "v33_remote", "中检院", "叶老师", "NIFDC", "Prof. Ye"):
+    # Zero hardcoded stale counts, zero internal codenames, zero informal shorthand/personal naming
+    for forbidden in ("58,932", "213,800", "V32", "V33", "v33_remote", "中检院", "叶老师", "Prof. Ye"):
         assert forbidden not in html, f"Found forbidden UI string: {forbidden}"
     # English-first default HTML, bilingual toggle (EN / 中文), Dark/Light theme toggle, Tasks Center & v1.1 visual showcase hooks
     assert '<html lang="en"' in html
@@ -318,12 +318,14 @@ def test_spa_root_serves_subpath_safe_html_without_internal_codenames():
     assert 'id="svg-view-toggle"' in html
     assert 'card_semaglutide.png?v=1.1' in html
     assert 'East China University of Science and Technology (ECUST)' in html
+    assert 'National Institutes for Food and Drug Control (NIFDC)' in html
     assert 'data-i18n="footer_copyright"' in html
     assert 'data-i18n="footer_policy"' in html
 
     # Default language must strictly be English regardless of browser locale (no navigator.language auto-switch)
-    r_i18n = client.get("/static/i18n.js?v=1.15")
+    r_i18n = client.get("/static/i18n.js?v=1.16")
     assert r_i18n.status_code == 200
+    assert "中国药品检定研究院" in r_i18n.text
     assert "navigator.language" not in r_i18n.text
     assert 'return "en";' in r_i18n.text
     assert "immutable" in (r_i18n.headers.get("cache-control") or "")

@@ -10,7 +10,7 @@
  */
 
 import { buildIntervalBarHtml, escapeHtml, renderAdmetRadar, renderBatchRadarOverlay, renderCase17ParityChart } from "./charts.js?v=1.32";
-import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.15";
+import { applyStaticI18n, applySvgI18n, getInitialLang, t, trAd, trRisk } from "./i18n.js?v=1.16";
 import {
   animateKpiValue,
   initHeroMolecularCanvas,
@@ -20,7 +20,7 @@ import {
   renderModTemplateGrid,
   setHeroCanvasPaused,
   syncAdmetSvgStats,
-} from "./visuals.js?v=1.43";
+} from "./visuals.js?v=1.44";
 
 const API_BASE = (() => {
   const p = window.location.pathname || "/";
