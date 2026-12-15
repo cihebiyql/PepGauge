@@ -573,7 +573,7 @@ def run_direct_attribution(
         BatchParsedRow(
             index=0,
             name=resolved.query_name,
-            detected_type=resolved.resolved_type,
+            detected_type="sequence" if use_residue_mode else "smiles",
             sequence=resolved.sequence if use_residue_mode else None,
             smiles=can_smi,
             valid=True,

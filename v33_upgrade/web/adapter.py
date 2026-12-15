@@ -74,7 +74,11 @@ UPGRADE_DIR = WEB_DIR.parent
 #    CL_absolute (n=54, 15x error; superseded by CL_per_kg), Cmax (dose-dependent, CV R²<0)
 #  - Tier-2 sparse/unreliable (4): MBEC_biofilm, MBIC_biofilm, MFC_C_albicans, MBC_E_faecalis
 # Active serving panel = 40 endpoints (22 core ADMET/PK/safety + 18 optional antimicrobial
-# selectivity; 20 quantitative + 20 rank-only + 0 exploratory).
+# selectivity). Objective V37 minimum rank-only validity floor (requires holdout R² >= 0 and
+# Spearman ρ >= 0.30) partitions the 40 active endpoints into:
+#   - 20 quantitative (n_cl >= 10, R² >= 0.25, ρ >= 0.50 / AUC >= 0.75, CI_lo >= 0.35 / 0.70)
+#   - 18 rank-only (R² >= 0 and ρ >= 0.30, below quantitative floor)
+#   - 2 exploratory_not_recommended (MDCK: R² = -0.171, n_cl = 7; MIC_P_aeruginosa: R² = -0.162, ρ = 0.133)
 RETIRED_ENDPOINTS: frozenset[str] = frozenset({
     "Vd_absolute",
     "CL_absolute",
@@ -83,6 +87,11 @@ RETIRED_ENDPOINTS: frozenset[str] = frozenset({
     "MFC_C_albicans",
     "MBIC_biofilm",
     "MBC_E_faecalis",
+})
+
+EXPLORATORY_DEMOTED_ENDPOINTS: frozenset[str] = frozenset({
+    "MDCK",
+    "MIC_P_aeruginosa",
 })
 
 _CLINICAL_PERCENTILE_FN: Optional[Any] = None
@@ -1713,7 +1722,11 @@ class OmniPanelAdapter:
 
             ho_ci_doc = dm.get("holdout_bootstrap_ci95") or {}
             ho_ci95 = (ho_ci_doc.get("roc_auc_ci95") if is_cls else ho_ci_doc.get("spearman_ci95")) if ho_ci_doc.get("ci_reliable", True) else None
-            ev_grade = doc.get("evidence_grade") if doc.get("evidence_grade") in ("quantitative", "rank_only", "exploratory_not_recommended") else None
+            ev_grade = (
+                "exploratory_not_recommended"
+                if ep in EXPLORATORY_DEMOTED_ENDPOINTS
+                else (doc.get("evidence_grade") if doc.get("evidence_grade") in ("quantitative", "rank_only", "exploratory_not_recommended") else None)
+            )
 
             items.append(
                 EndpointCatalogItem(
@@ -1759,7 +1772,11 @@ class OmniPanelAdapter:
         active_keys = self._ordered_endpoints()
         grade_counts = {"quantitative": 0, "rank_only": 0, "exploratory_not_recommended": 0}
         for ep in active_keys:
-            g = str((eps_map.get(ep) or {}).get("evidence_grade") or "")
+            g = (
+                "exploratory_not_recommended"
+                if ep in EXPLORATORY_DEMOTED_ENDPOINTS
+                else str((eps_map.get(ep) or {}).get("evidence_grade") or "")
+            )
             if g in grade_counts:
                 grade_counts[g] += 1
         overall = dict(self.manifest.get("overall_summary") or {})
@@ -2349,11 +2366,15 @@ class OmniPanelAdapter:
 
             analogs = [_format_analog_entry(a, ep_doc or r, endpoint=ep) for a in (r.get("top3_analogs") or [])]
 
-            ev_g = ep_doc.get("evidence_grade") if ep_doc.get("evidence_grade") in ("quantitative", "rank_only", "exploratory_not_recommended") else None
+            ev_g = (
+                "exploratory_not_recommended"
+                if ep in EXPLORATORY_DEMOTED_ENDPOINTS
+                else (ep_doc.get("evidence_grade") if ep_doc.get("evidence_grade") in ("quantitative", "rank_only", "exploratory_not_recommended") else None)
+            )
             not_rec_warn = None
             if ev_g == "exploratory_not_recommended":
                 risk_level, risk_label = "caution", "Exploratory / Not Recommended"
-                not_rec_warn = "Negative holdout correlation/R² on small corpus; numeric output is exploratory only and NOT recommended for prioritization."
+                not_rec_warn = "Holdout R² < 0 or Spearman ρ < 0.30; numeric output is exploratory only and NOT recommended for quantitative or rank-order prioritization."
             elif ep == "LogD_decadiene" and (len(physchem.macrocycle_rings) == 0 or ad_status == "ood"):
                 risk_level, risk_label = "info", "Out of Scope (Non-Macrocycle)"
 
@@ -2705,11 +2726,15 @@ class OmniPanelAdapter:
             if source_tag == "offline_fallback":
                 note_txt = f"[Offline preview mode — live inference engine disconnected] {note_txt}"
 
-            ev_g_off = ep_doc.get("evidence_grade") if ep_doc.get("evidence_grade") in ("quantitative", "rank_only", "exploratory_not_recommended") else None
+            ev_g_off = (
+                "exploratory_not_recommended"
+                if ep in EXPLORATORY_DEMOTED_ENDPOINTS
+                else (ep_doc.get("evidence_grade") if ep_doc.get("evidence_grade") in ("quantitative", "rank_only", "exploratory_not_recommended") else None)
+            )
             not_rec_off = None
             if ev_g_off == "exploratory_not_recommended":
                 risk_level, risk_label = "caution", "Exploratory / Not Recommended"
-                not_rec_off = "Negative holdout correlation/R² on small corpus; numeric output is exploratory only and NOT recommended for prioritization."
+                not_rec_off = "Holdout R² < 0 or Spearman ρ < 0.30; numeric output is exploratory only and NOT recommended for quantitative or rank-order prioritization."
             elif ep == "LogD_decadiene" and (len(physchem.macrocycle_rings) == 0 or ad_status == "ood"):
                 risk_level, risk_label = "info", "Out of Scope (Non-Macrocycle)"
             off_ci_doc = (ep_doc.get("smiles_only" if not (resolved.sequence and resolved.canonical_smiles) else "dual_modality") or dm).get("holdout_bootstrap_ci95") or {}

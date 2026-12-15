@@ -573,10 +573,12 @@ def test_audit_regressions_uq_reliability_strict_remote_422_413_and_csv_source(m
     # Retired endpoints (incl. Vd_absolute, CL_absolute, Cmax, biofilm/sparse Tier-2) must be excluded from active serving panel
     for retired in RETIRED_ENDPOINTS:
         assert retired not in by_ep
+    assert by_ep["MDCK"]["evidence_grade"] == "exploratory_not_recommended"
+    assert by_ep["MIC_P_aeruginosa"]["evidence_grade"] == "exploratory_not_recommended"
     assert ep_data["overall_summary"]["evidence_grade_counts"] == {
         "quantitative": 20,
-        "rank_only": 20,
-        "exploratory_not_recommended": 0,
+        "rank_only": 18,
+        "exploratory_not_recommended": 2,
     }
     assert isinstance(by_ep["PAMPA"]["holdout_ci95"], list) and len(by_ep["PAMPA"]["holdout_ci95"]) == 2
 

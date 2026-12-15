@@ -155,6 +155,9 @@ def classify_endpoint_tier(
 
     ep_meta = ep_map[endpoint]
     grade = str(ep_meta.get("evidence_grade") or "rank_only")
+    if endpoint in ("MDCK", "MIC_P_aeruginosa"):
+        # V37 objective validity floor: negative holdout R^2 (MDCK R^2=-0.171, n_cl=7) or Spearman < 0.30 (MIC_P_aeruginosa R^2=-0.162, rho=0.133)
+        grade = "exploratory_not_recommended"
     task_type = str(ep_meta.get("task_type") or "regression")
     if track not in ep_meta or not isinstance(ep_meta[track], dict):
         return EndpointTierInfo(

@@ -2449,7 +2449,7 @@ function buildEndpointItemHtml(p) {
   const hoCiTxt = Array.isArray(p.holdout_ci95) && p.holdout_ci95.length === 2 ? ` [${p.holdout_ci95[0].toFixed(2)}, ${p.holdout_ci95[1].toFixed(2)}]` : "";
   const holdDisplay = p.holdout_score != null ? `${p.holdout_score.toFixed(3)}${hoCiTxt}` : "—";
   const gradeNotRecTip =
-    state.lang === "zh" ? "留出集相关性为负，仅供探索，不推荐定量使用" : p.not_recommended_warning || "Negative holdout correlation; exploratory only";
+    state.lang === "zh" ? "留出集 R² < 0 或 ρ < 0.30，仅供探索参考，不推荐定量使用" : p.not_recommended_warning || "Holdout R² < 0 or ρ < 0.30; exploratory only, not recommended";
   const gradeRankTip =
     state.lang === "zh" ? "基于 95% 置信区间的证据分级：仅建议用于同系列相对排序" : "CI-aware evidence grade: rank-ordering guidance only";
   const gradePillHtml =
@@ -2510,7 +2510,7 @@ function buildEndpointItemHtml(p) {
           <span class="ep-risk risk-${escapeHtml(p.risk_level)}" title="${escapeHtml(trRisk(state.lang, p.risk_label))}">
             <span class="risk-dot"></span>${escapeHtml(trRisk(state.lang, p.risk_label))}
           </span>
-          ${p.evidence_grade === "exploratory_not_recommended" ? `<span style="font-size:10px;color:var(--amber);font-weight:600;display:block;margin-top:2px;">⚠ ${escapeHtml(state.lang === "zh" ? "仅供探索（留出相关性为负）" : "Exploratory only (negative holdout ρ)")}</span>` : ""}
+          ${p.evidence_grade === "exploratory_not_recommended" ? `<span style="font-size:10px;color:var(--amber);font-weight:600;display:block;margin-top:2px;">⚠ ${escapeHtml(state.lang === "zh" ? "仅供探索（留出 R² < 0 或 ρ < 0.30）" : "Exploratory only (holdout R² < 0 or ρ < 0.30)")}</span>` : ""}
         </div>
         <div class="ep-ci-col">${buildIntervalBarHtml(p, state.lang)}${pctlMiniHtml}</div>
         <span class="ad-pill ad-${escapeHtml(p.ad_status)}">${escapeHtml(adTxt)}${tcTxt}</span>
@@ -5421,8 +5421,8 @@ function renderValidationTable() {
       const namePrimary = state.lang === "zh" ? e.display_zh : e.display_en;
       const notRecTip =
         state.lang === "zh"
-          ? "独立留出集相关性或 R² 为负：仅探索性参考，不推荐定量使用"
-          : "Negative holdout correlation/R²: exploratory only, not recommended";
+          ? "独立留出集 R² < 0 或 ρ < 0.30：仅探索性参考，不推荐定量使用"
+          : "Holdout R² < 0 or ρ < 0.30: exploratory only, not recommended";
       const rankOnlyTip =
         state.lang === "zh"
           ? "基于置信区间的证据分级：仅作排序参考"

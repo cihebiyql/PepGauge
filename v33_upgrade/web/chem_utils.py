@@ -710,11 +710,13 @@ def render_molecule_svg(
 
 
 def morgan_fp(mol: Optional[Chem.Mol]) -> Optional[Any]:
-    """Compute Morgan r=2, 2048-bit fingerprint for Tanimoto AD & analog lookup."""
+    """Compute chiral Morgan r=2, 2048-bit fingerprint for offline clinical-reference matching.
+    Note: Production live AD lookup against the 50,994-peptide corpus uses chiral Morgan r=2, 1024-bit
+    in `v33_live_encoders.py` (with `useChirality=True`)."""
     if mol is None:
         return None
     try:
-        return AllChem.GetMorganFingerprintAsBitVect(mol, 2, nBits=2048)
+        return AllChem.GetMorganFingerprintAsBitVect(mol, 2, nBits=2048, useChirality=True)
     except Exception:
         return None
 
